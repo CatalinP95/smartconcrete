@@ -1,0 +1,108 @@
+{
+  "template": "app",
+  "imports": {
+    "Volo.Abp.LeptonXLiteTheme": {
+      "version": "4.3.5",
+      "isInstalled": true
+    },
+    "Volo.Abp.Account": {
+      "version": "9.3.5",
+      "isInstalled": true,
+      "creationTime": "11/14/2025 16:18:33 +00:00"
+    },
+    "Volo.Abp.OpenIddict": {
+      "version": "9.3.5",
+      "isInstalled": true,
+      "creationTime": "11/14/2025 16:18:33 +00:00"
+    },
+    "Volo.Abp.Identity": {
+      "version": "9.3.5",
+      "isInstalled": true,
+      "creationTime": "11/14/2025 16:18:33 +00:00"
+    },
+    "Volo.Abp.TenantManagement": {
+      "version": "9.3.5",
+      "isInstalled": true,
+      "creationTime": "11/14/2025 16:18:33 +00:00"
+    },
+    "Volo.Abp.SettingManagement": {
+      "version": "9.3.5",
+      "isInstalled": true,
+      "creationTime": "11/14/2025 16:18:33 +00:00"
+    },
+    "Volo.Abp.PermissionManagement": {
+      "version": "9.3.5",
+      "isInstalled": true,
+      "creationTime": "11/14/2025 16:18:33 +00:00"
+    },
+    "Volo.Abp.FeatureManagement": {
+      "version": "9.3.5",
+      "isInstalled": true,
+      "creationTime": "11/14/2025 16:18:33 +00:00"
+    }
+  },
+  "folders": {
+    "items": {
+      "src": {},
+      "test": {}
+    }
+  },
+  "packages": {
+    "MOPS.SmartConcrete.Application": {
+      "path": "src/MOPS.SmartConcrete.Application/MOPS.SmartConcrete.Application.abppkg",
+      "folder": "src"
+    },
+    "MOPS.SmartConcrete.Application.Tests": {
+      "path": "test/MOPS.SmartConcrete.Application.Tests/MOPS.SmartConcrete.Application.Tests.abppkg",
+      "folder": "test"
+    },
+    "MOPS.SmartConcrete.Domain.Shared": {
+      "path": "src/MOPS.SmartConcrete.Domain.Shared/MOPS.SmartConcrete.Domain.Shared.abppkg",
+      "folder": "src"
+    },
+    "MOPS.SmartConcrete.Application.Contracts": {
+      "path": "src/MOPS.SmartConcrete.Application.Contracts/MOPS.SmartConcrete.Application.Contracts.abppkg",
+      "folder": "src"
+    },
+    "MOPS.SmartConcrete.HttpApi": {
+      "path": "src/MOPS.SmartConcrete.HttpApi/MOPS.SmartConcrete.HttpApi.abppkg",
+      "folder": "src"
+    },
+    "MOPS.SmartConcrete.HttpApi.Client": {
+      "path": "src/MOPS.SmartConcrete.HttpApi.Client/MOPS.SmartConcrete.HttpApi.Client.abppkg",
+      "folder": "src"
+    },
+    "MOPS.SmartConcrete.EntityFrameworkCore.Tests": {
+      "path": "test/MOPS.SmartConcrete.EntityFrameworkCore.Tests/MOPS.SmartConcrete.EntityFrameworkCore.Tests.abppkg",
+      "folder": "test"
+    },
+    "MOPS.SmartConcrete.EntityFrameworkCore": {
+      "path": "src/MOPS.SmartConcrete.EntityFrameworkCore/MOPS.SmartConcrete.EntityFrameworkCore.abppkg",
+      "folder": "src"
+    },
+    "MOPS.SmartConcrete.TestBase": {
+      "path": "test/MOPS.SmartConcrete.TestBase/MOPS.SmartConcrete.TestBase.abppkg",
+      "folder": "test"
+    },
+    "MOPS.SmartConcrete.Domain.Tests": {
+      "path": "test/MOPS.SmartConcrete.Domain.Tests/MOPS.SmartConcrete.Domain.Tests.abppkg",
+      "folder": "test"
+    },
+    "MOPS.SmartConcrete.HttpApi.Client.ConsoleTestApp": {
+      "path": "test/MOPS.SmartConcrete.HttpApi.Client.ConsoleTestApp/MOPS.SmartConcrete.HttpApi.Client.ConsoleTestApp.abppkg",
+      "folder": "test"
+    },
+    "MOPS.SmartConcrete.DbMigrator": {
+      "path": "src/MOPS.SmartConcrete.DbMigrator/MOPS.SmartConcrete.DbMigrator.abppkg",
+      "folder": "src"
+    },
+    "MOPS.SmartConcrete.HttpApi.Host": {
+      "path": "src/MOPS.SmartConcrete.HttpApi.Host/MOPS.SmartConcrete.HttpApi.Host.abppkg",
+      "folder": "src"
+    },
+    "MOPS.SmartConcrete.Domain": {
+      "path": "src/MOPS.SmartConcrete.Domain/MOPS.SmartConcrete.Domain.abppkg",
+      "folder": "src"
+    }
+  }
+}
