@@ -1,0 +1,342 @@
+<style>
+  ::ng-deep .modal-dialog.fullscreen-modal {
+    max-width: 100vw !important;
+    height: 100vh !important;
+    margin: 0;
+  }
+
+  ::ng-deep .modal-content {
+    height: 100vh;
+    border-radius: 0;
+  }
+</style>
+<div class="card">
+  <div class="card-header">
+    <div class="row">
+      <div class="col col-md-6">
+        <h5 class="card-title">
+          {{ '::Menu:ClientLists' | abpLocalization }}
+        </h5>
+      </div>
+      <div class="text-end col col-md-6">
+
+        <div class="text-lg-end pt-2">
+          <button *abpPermission="'SmartConcrete.ClientLists.Create'" id="create" class="btn btn-primary" type="button"
+            (click)="createClientList()">
+            <i class="fa fa-plus me-1"></i>
+            <span>{{ '::NewClientList' | abpLocalization }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <ngx-datatable [rows]="clientLists">
+      <ngx-datatable-column [name]="'::Actions' | abpLocalization" [maxWidth]="150" [sortable]="false">
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          <div ngbDropdown container="body" class="d-inline-block">
+            <button class="btn btn-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
+              ngbDropdownToggle>
+              <i class="fa fa-cog me-1"></i>{{ '::Actions' | abpLocalization }}
+            </button>
+            <div ngbDropdownMenu>
+              <button *abpPermission="'SmartConcrete.ClientLists.Edit'" ngbDropdownItem
+                (click)="editClientList(row.clientList.id)">
+                {{ '::Edit' | abpLocalization }}
+              </button>
+              <button *abpPermission="'SmartConcrete.ClientLists.Delete'" ngbDropdownItem
+                (click)="delete(row.clientList.id)">
+                {{ '::Delete' | abpLocalization }}
+              </button>
+            </div>
+          </div>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column [name]="'::PartnerType' | abpLocalization" prop="partnerName"></ngx-datatable-column>
+      <ngx-datatable-column [name]="'::FirstName' | abpLocalization" prop="clientList.firstName"></ngx-datatable-column>
+      <ngx-datatable-column [name]="'::LastName' | abpLocalization" prop="clientList.lastName"></ngx-datatable-column>
+      <ngx-datatable-column [name]="'::NumeClient' | abpLocalization"
+        prop="clientList.numeClient"></ngx-datatable-column>
+      <ngx-datatable-column [name]="'::E_Mail' | abpLocalization" prop="clientList.e_Mail"></ngx-datatable-column>
+      <ngx-datatable-column [name]="'::Telefon' | abpLocalization" prop="clientList.telefon"></ngx-datatable-column>
+      <ngx-datatable-column [name]="'::CodFiscal_CI' | abpLocalization"
+        prop="clientList.codFiscal_CI"></ngx-datatable-column>
+      <ngx-datatable-column [name]="'::NrInreg_CNP' | abpLocalization"
+        prop="clientList.nrInreg_CNP"></ngx-datatable-column>
+      <ngx-datatable-column [name]="'::ObsModifyByContract' | abpLocalization"
+        prop="clientList.obsModifyByContract"></ngx-datatable-column>
+
+
+
+
+    </ngx-datatable>
+  </div>
+</div>
+
+<!-- Add the modal here -->
+<abp-modal [(visible)]="isModalOpen" [options]="{ size: 'fullscreen' }">
+  <ng-template #abpHeader>
+    <h3>{{ (selectedClientList.clientList.id ? '::Edit' : '::NewClientList' ) | abpLocalization }}</h3>
+  </ng-template>
+
+  <ng-template #abpBody>
+    <form [formGroup]="form" (ngSubmit)="save()">
+
+      <div class="container-fluid">
+        <div class="row g-2">
+          <div class="col-lg-2 col-md-3 col-sm-6">
+            <label for="partner" class="form-label">PartnerType<span class="text-danger"> *</span></label>
+            <select id="partner" class="form-control" formControlName="partnerId">
+              <option [ngValue]="null" disabled>Select a partner type</option>
+              <option *ngFor="let st of partners" [value]="st.id">{{ st.displayName }}</option>
+            </select>
+          </div>
+
+          <div class="col-lg-2 col-md-3 col-sm-6">
+            <div class="row">
+              <div class="col-md-10 col-lg-10" style="padding: 0px; ">
+                <label for="clientList-codFiscal_CI" class="form-label">CodFiscal_CI<span class="text-danger">
+                    *</span></label>
+                <input type="text" id="clientList-codFiscal_CI" class="form-control" formControlName="codFiscal_CI" />
+              </div>
+              <div class="col-md-2 col-lg-2" style="padding: 0px;">
+                <button class="form-control" type="button" (click)="searchCui()" style="height: 25px;margin-top: 35px;">
+                  <i class="fa fa-search" style="color:red;position: relative;left: -5px;top: -10px;"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-2 col-md-3 col-sm-6">
+            <label for="clientList-nrInreg_CNP" class="form-label">NrInreg_CNP<span class="text-danger">
+                *</span></label>
+            <input type="text" id="clientList-nrInreg_CNP" class="form-control" formControlName="nrInreg_CNP" />
+          </div>
+
+          <div class="col-lg-2 col-md-3 col-sm-6">
+            <label for="clientList-firstName" class="form-label">FirstName<span class="text-danger"> *</span></label>
+            <input type="text" id="clientList-firstName" class="form-control" formControlName="firstName" />
+          </div>
+
+          <div class="col-lg-2 col-md-3 col-sm-6">
+            <label for="clientList-lastName" class="form-label">LastName<span class="text-danger"> *</span></label>
+            <input type="text" id="clientList-lastName" class="form-control" formControlName="lastName" />
+          </div>
+
+          <div class="col-lg-2 col-md-3 col-sm-6">
+            <label for="clientList-numeClient" class="form-label">NumeClient<span class="text-danger">
+                *</span></label>
+            <input type="text" id="clientList-numeClient" class="form-control" formControlName="numeClient" />
+          </div>
+
+          <div class="col-lg-3 col-md-4">
+            <label for="clientList-e_Mail" class="form-label">E_Mail<span class="text-danger"> *</span></label>
+            <input type="text" id="clientList-e_Mail" class="form-control" formControlName="e_Mail" />
+          </div>
+
+          <div class="col-lg-3 col-md-4">
+            <label for="clientList-telefon" class="form-label">Telefon<span class="text-danger"> *</span></label>
+            <input type="text" id="clientList-telefon" class="form-control" formControlName="telefon" />
+          </div>
+
+          <div class="col-lg-6 col-md-12">
+            <label for="clientList-obsModifyByContract" class="form-label">ObsModifyByContract<span class="text-danger">
+                *</span></label>
+            <textarea id="clientList-obsModifyByContract" rows="3" class="form-control"
+              formControlName="obsModifyByContract"></textarea>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- 🔹 Upload fișiere -->
+      <div class="row mb-3">
+        <div class="col-md-12">
+          <label class="form-label" for="UploadFileInput">Atașamente</label>
+          <input id="UploadFileInput" type="file" multiple class="form-control" (change)="onFileSelected($event)" />
+
+          <ul class="mt-2" *ngIf="uploadedFiles.length">
+            <li *ngFor="let file of uploadedFiles" class="d-flex justify-content-between align-items-center">
+              <span>{{ file.name }} - {{ file.size | number }} bytes</span>
+              <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeFile(file)">
+                <i class="fa fa-trash"></i>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 🔹 Lista fișiere atașate -->
+      <div class="row mt-3">
+        <div class="col-12">
+          <ul class="list-group">
+            <li *ngFor="let file of uploadedFiles"
+              class="list-group-item d-flex justify-content-between align-items-center">
+              <button type="button" class="btn btn-link p-0" (click)="openFile(file)">
+                File-{{ file.name }}
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeFileList(file)">
+                <i class="fa fa-recycle"></i>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 🔹 Adrese -->
+      <div class="card mb-3">
+        <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+          <span>Adrese</span>
+          <button type="button" class="btn btn-sm btn-primary" (click)="addAddress()">
+            <i class="fa fa-plus"></i> Adaugă adresă
+          </button>
+        </div>
+
+        <div class="card-body p-2">
+          <table class="table table-sm table-bordered align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Țara</th>
+                <th>Județ</th>
+                <th>Oraș</th>
+                <th>Stradă</th>
+                <th>Număr</th>
+                <th>Info adiționale</th>
+                <th>Acțiuni</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let addr of selectedClientList.clientList.addresses; let i = index"
+                [class.table-active]="addr === selectedAddress">
+                <td>
+                  <input class="form-control form-control-sm" [(ngModel)]="addr.country" name="country{{i}}" [ngModelOptions]="{standalone: true}"/>
+                </td>
+
+                <!-- Județ -->
+                <td>
+                  <select class="form-select form-select-sm" [(ngModel)]="addr.districtCodeId" name="district{{i}}"
+                    [ngModelOptions]="{standalone: true}" (ngModelChange)="onDistrictChange(addr.districtCodeId)">
+                    <option [ngValue]="null" disabled>Selectează județ</option>
+                    <option *ngFor="let d of districts" [value]="d.id">{{ d.denumire }}</option>
+                  </select>
+                </td>
+
+                <!-- Oraș -->
+                <td>
+                  <select class="form-select form-select-sm" [(ngModel)]="addr.cityCodeId" name="city{{i}}"
+                    [ngModelOptions]="{standalone: true}">
+                    <option [ngValue]="null" disabled>Selectează oraș</option>
+                    <option *ngFor="let c of getCitiesForDistrict(addr.districtCodeId)" [value]="c.id">{{ c.denumire }}
+                    </option>
+                  </select>
+                </td>
+
+                <td><input class="form-control form-control-sm" [(ngModel)]="addr.street" name="street{{i}}"  [ngModelOptions]="{standalone: true}"/></td>
+                <td><input class="form-control form-control-sm" [(ngModel)]="addr.no" name="no{{i}}"  [ngModelOptions]="{standalone: true}"/></td>
+                <td><input class="form-control form-control-sm" [(ngModel)]="addr.additionalInfo" name="info{{i}}" [ngModelOptions]="{standalone: true}" />
+                </td>
+
+                <td class="text-nowrap">
+                  <button type="button" class="btn btn-sm btn-outline-primary" (click)="selectAddress(addr)">
+                    <i class="fa fa-list"></i>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteAddress(addr)">
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 🔹 Detalii adresă selectată -->
+      <div *ngIf="selectedAddress" class="card mb-3">
+        <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+          <span>Detalii adresă: {{ selectedAddress.cityName || '-' }} / {{ selectedAddress.street || '-' }}</span>
+          <button type="button" class="btn btn-sm btn-secondary" (click)="selectedAddress = null">
+            <i class="fa fa-times"></i> Închide
+          </button>
+        </div>
+
+        <div class="card-body">
+
+          <!-- Coduri produse -->
+          <h6 class="fw-bold mt-2">Coduri produse</h6>
+          <button type="button" class="btn btn-sm btn-primary mb-2" (click)="addCode()">
+            <i class="fa fa-plus"></i> Cod nou
+          </button>
+          <table class="table table-sm table-bordered align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Cod produs</th>
+                <th>Acțiuni</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let code of selectedAddress.clientXCodes; let i = index">
+                <td>
+                  <select class="form-select form-select-sm" [(ngModel)]="code.productId"
+                    [ngModelOptions]="{standalone: true}" (change)="onProductSelected(code)" name="product{{i}}">
+                    <option [ngValue]="null" disabled>Selectează produs</option>
+                    <option *ngFor="let p of allProducts" [ngValue]="p.id">{{ p.name }}</option>
+                  </select>
+                </td>
+                <td class="text-center">
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteCode(code)">
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Persoane contact -->
+          <h6 class="fw-bold mt-4">Persoane de contact</h6>
+          <button type="button" class="btn btn-sm btn-primary mb-2" (click)="addContact()">
+            <i class="fa fa-plus"></i> Contact nou
+          </button>
+          <table class="table table-sm table-bordered align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Prenume</th>
+                <th>Nume</th>
+                <th>Poziție</th>
+                <th>Telefon</th>
+                <th>Email</th>
+                <th>Comentarii</th>
+                <th>Acțiuni</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let contact of selectedAddress.contactLists; let ci = index">
+                <td><input class="form-control form-control-sm" [(ngModel)]="contact.firstName" name="cf{{ci}}" [ngModelOptions]="{standalone: true}" /></td>
+                <td><input class="form-control form-control-sm" [(ngModel)]="contact.lastName" name="cl{{ci}}" [ngModelOptions]="{standalone: true}"/></td>
+                <td><input class="form-control form-control-sm" [(ngModel)]="contact.position" name="cp{{ci}}" [ngModelOptions]="{standalone: true}"/></td>
+                <td><input class="form-control form-control-sm" [(ngModel)]="contact.phone" name="cph{{ci}}" [ngModelOptions]="{standalone: true}"/></td>
+                <td><input class="form-control form-control-sm" [(ngModel)]="contact.email" name="ce{{ci}}" [ngModelOptions]="{standalone: true}"/></td>
+                <td><input class="form-control form-control-sm" [(ngModel)]="contact.coments" name="cc{{ci}}" [ngModelOptions]="{standalone: true}"/></td>
+                <td><button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteContact(contact)"><i
+                      class="fa fa-trash"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </form>
+  </ng-template>
+
+  <ng-template #abpFooter>
+    <button type="button" class="btn btn-secondary" abpClose>
+      {{ '::Close' | abpLocalization }}
+    </button>
+    <!-- [disabled]="form.invalid" -->
+    <button class="btn btn-primary" (click)="save()">
+      <i class="fa fa-check mr-1"></i>
+      {{ '::Save' | abpLocalization }}
+    </button>
+  </ng-template>
+
+</abp-modal>

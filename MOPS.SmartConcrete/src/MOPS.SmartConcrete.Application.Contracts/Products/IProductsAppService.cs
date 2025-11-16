@@ -22,9 +22,6 @@ namespace MOPS.SmartConcrete.Products
 
         Task DeleteAsync(Guid Id);
 
-        Task<List<ProductItemTypeLookupTableDto>> GetAllItemTypeForTableDropdown();
-
-        Task<List<ProductMeasuringUnitLookupTableDto>> GetAllMeasuringUnitForTableDropdown();
 
         Task<List<ProductLookupTableDto>> GetAllProductsForTableDropdown();
 

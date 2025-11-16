@@ -14,6 +14,8 @@ using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using Volo.Abp.OpenIddict.EntityFrameworkCore;
 using Volo.Abp.TenantManagement;
 using Volo.Abp.TenantManagement.EntityFrameworkCore;
+using MOPS.SmartConcrete.Anafs;
+using MOPS.SmartConcrete.Cars;
 
 namespace MOPS.SmartConcrete.EntityFrameworkCore;
 
@@ -26,8 +28,27 @@ public class SmartConcreteDbContext :
     IIdentityDbContext
 {
     /* Add DbSet properties for your Aggregate Roots / Entities here. */
+    public DbSet<AnafRegistru> AnafRegistru { get; set; }
+    public DbSet<Address.Address> Addresses { get; set; }
+    public DbSet<ClientAttachs.ClientAttachs> ClientAttachs { get; set; }
+    public DbSet<ClientLists.ClientList> ClientLists { get; set; }
+    public DbSet<ClientTypes.ClientType> ClientTypes { get; set; }
+    public DbSet<ClientXCodes.ClientXCode> ClientXCodes { get; set; }
+    public DbSet<ContactLists.ContactList> ContactLists { get; set; }
+    public DbSet<NomenclatureCities.NomenclatureCity> NomenclatureCities { get; set; }
+    public DbSet<NomenclatureDistricts.NomenclatureDistrict> NomenclatureDistricts { get; set; }
+    public DbSet<Products.Product> Products { get; set; }
+    public DbSet<Stations.Station> Stations { get; set; }
+    public DbSet<Elements.Element> Element { get; set; }
+
+    public DbSet<Partners.Partner> Partners { get; set; }
+
+    public DbSet<Car> Cars { get; set; }
 
 
+    public DbSet<Drivers.Driver> Drivers { get; set; }
+
+    public DbSet<Positions.Position> Positions { get; set; }
     #region Entities from the modules
 
     /* Notice: We only implemented IIdentityProDbContext and ISaasDbContext

@@ -3,12 +3,12 @@ import { Environment } from '@abp/ng.core';
 const baseUrl = 'http://localhost:4200';
 
 const oAuthConfig = {
-  issuer: 'https://localhost:44390/',
+  issuer: 'http://localhost:22745/',
   redirectUri: baseUrl,
   clientId: 'SmartConcrete_App',
   responseType: 'code',
   scope: 'offline_access SmartConcrete',
-  requireHttps: true,
+  requireHttps: false,
 };
 
 export const environment = {
@@ -20,7 +20,7 @@ export const environment = {
   oAuthConfig,
   apis: {
     default: {
-      url: 'https://localhost:44390',
+      url: 'http://localhost:22745',
       rootNamespace: 'MOPS.SmartConcrete',
     },
     AbpAccountPublic: {

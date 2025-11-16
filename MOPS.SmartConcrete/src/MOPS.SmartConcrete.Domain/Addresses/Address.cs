@@ -22,7 +22,7 @@ public class Address : AuditedAggregateRoot<Guid>
 
         public virtual string No { get; set; }
 
-        public virtual string AdditionalInfo { get; set; }
+        public virtual string? AdditionalInfo { get; set; }
 
         public virtual Guid? ClientListId { get; set; }
 

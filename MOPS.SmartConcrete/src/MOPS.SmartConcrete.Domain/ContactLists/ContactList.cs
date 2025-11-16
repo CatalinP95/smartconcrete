@@ -10,13 +10,13 @@ public class ContactList : AuditedAggregateRoot<Guid>
 
         public virtual string LastName { get; set; }
 
-        public virtual string Position { get; set; }
+        public virtual string? Position { get; set; }
 
         public virtual string Phone { get; set; }
 
-        public virtual string Email { get; set; }
+        public virtual string? Email { get; set; }
 
-        public virtual string Coments { get; set; }
+        public virtual string? Coments { get; set; }
 
         public virtual Guid? AddressId { get; set; }
 

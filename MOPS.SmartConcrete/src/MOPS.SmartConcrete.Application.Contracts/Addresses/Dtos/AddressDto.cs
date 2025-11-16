@@ -19,7 +19,7 @@ namespace MOPS.SmartConcrete.Addresses.Dtos
 
         public string No { get; set; }
 
-        public string AdditionalInfo { get; set; }
+        public string? AdditionalInfo { get; set; }
 
         public Guid? ClientListId { get; set; }
 

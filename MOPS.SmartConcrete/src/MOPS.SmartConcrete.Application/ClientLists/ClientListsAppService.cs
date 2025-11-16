@@ -250,6 +250,7 @@ namespace MOPS.SmartConcrete.ClientLists
         // Get edit model including addresses, attaches, contacts, clientxcodes
         public async Task<GetClientListForEditOutput> GetClientListForEdit(Guid Id)
         {
+
             var client = await _clientListRepository.GetAsync(Id);
             var output = new GetClientListForEditOutput
             {
