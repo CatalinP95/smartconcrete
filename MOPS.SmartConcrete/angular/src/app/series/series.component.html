@@ -1,0 +1,115 @@
+<div class="card">
+  <div class="card-header">
+    <div class="row">
+      <div class="col col-md-6">
+        <h5 class="card-title">
+          {{ '::Menu:Series' | abpLocalization }}
+        </h5>
+      </div>
+      <div class="text-end col col-md-6">
+
+        <div class="text-lg-end pt-2">
+          <button *abpPermission="'SmartConcrete.Series.Create'" id="create" class="btn btn-primary" type="button"
+            (click)="createSerie()">
+            <i class="fa fa-plus me-1"></i>
+            <span>{{ '::NewSerie' | abpLocalization }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <ngx-datatable [rows]="series">
+      <ngx-datatable-column [name]="'::Actions' | abpLocalization" [maxWidth]="150" [sortable]="false">
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          <div ngbDropdown container="body" class="d-inline-block">
+            <button class="btn btn-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
+              ngbDropdownToggle>
+              <i class="fa fa-cog me-1"></i>{{ '::Actions' | abpLocalization }}
+            </button>
+            <div ngbDropdownMenu>
+              <button *abpPermission="'SmartConcrete.Series.Edit'" ngbDropdownItem (click)="editSerie(row.serie.id)">
+                {{ '::Edit' | abpLocalization }}
+              </button>
+              <button *abpPermission="'SmartConcrete.Series.Delete'" ngbDropdownItem (click)="delete(row.serie.id)">
+                {{ '::Delete' | abpLocalization }}
+              </button>
+            </div>
+          </div>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column [name]="'::Code' | abpLocalization" prop="serie.code"></ngx-datatable-column>
+      <ngx-datatable-column [name]="'::Station' | abpLocalization" prop="stationName"></ngx-datatable-column>
+      <ngx-datatable-column [name]="'::From' | abpLocalization" prop="from">
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          {{ row.serie.from | date }}
+        </ng-template>
+      </ngx-datatable-column>
+      <ngx-datatable-column [name]="'::To' | abpLocalization" prop="to">
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          {{ row.serie.to | date }}
+        </ng-template>
+      </ngx-datatable-column>
+    </ngx-datatable>
+  </div>
+</div>
+
+<!-- Add the modal here -->
+<abp-modal [(visible)]="isModalOpen">
+  <ng-template #abpHeader>
+    <h3>{{ (selectedSerie.serie.id ? '::Edit' : '::NewSerie' ) | abpLocalization }}</h3>
+  </ng-template>
+
+  <ng-template #abpBody>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="mt-2">
+        <label for="serie-code">Code</label><span> * </span>
+        <input type="text" id="serie-code" class="form-control" formControlName="code" autofocus />
+      </div>
+
+      <div class="mt-2">
+        <label for="station">Station</label><span> * </span>
+        <select id="station" class="form-control" formControlName="stationId">
+           <option [ngValue]="null" disabled>Select a station</option>
+          <option *ngFor="let st of stations" [value]="st.id">{{ st.displayName }}</option>
+        </select>
+      </div>
+
+      <div class="mt-2">
+        <label>From</label><span> * </span>
+        <div class="input-group">
+          <input class="form-control" name="datepickerFrom" formControlName="from" ngbDatepicker
+            #dFrom="ngbDatepicker" />
+          <button class="btn btn-outline-secondary" type="button" (click)="dFrom.toggle()">
+            <i class="fa fa-calendar"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-2">
+        <label>To</label><span> * </span>
+        <div class="input-group">
+          <input class="form-control" name="datepickerTo" formControlName="to" ngbDatepicker
+            #dTo="ngbDatepicker" />
+          <button class="btn btn-outline-secondary" type="button" (click)="dTo.toggle()">
+            <i class="fa fa-calendar"></i>
+          </button>
+        </div>
+      </div>
+
+    </form>
+  </ng-template>
+
+  <ng-template #abpFooter>
+    <button type="button" class="btn btn-secondary" abpClose>
+      {{ '::Close' | abpLocalization }}
+    </button>
+
+    <button class="btn btn-primary" (click)="save()" [disabled]="form.invalid">
+      <i class="fa fa-check mr-1"></i>
+      {{ '::Save' | abpLocalization }}
+    </button>
+  </ng-template>
+
+</abp-modal>

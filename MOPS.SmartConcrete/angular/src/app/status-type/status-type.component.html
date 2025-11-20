@@ -1,0 +1,80 @@
+<div class="card">
+  <div class="card-header">
+    <div class="row">
+      <div class="col col-md-6">
+        <h5 class="card-title">
+          {{ '::Menu:StatusTypes' | abpLocalization }}
+        </h5>
+      </div>
+      <div class="text-end col col-md-6">
+
+        <div class="text-lg-end pt-2">
+          <button *abpPermission="'SmartConcrete.StatusTypes.Create'" id="create" class="btn btn-primary" type="button"
+            (click)="createStatusType()">
+            <i class="fa fa-plus me-1"></i>
+            <span>{{ '::NewStatusType' | abpLocalization }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <ngx-datatable [rows]="statusTypes">
+      <ngx-datatable-column [name]="'::Actions' | abpLocalization" [maxWidth]="150" [sortable]="false">
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          <div ngbDropdown container="body" class="d-inline-block">
+            <button class="btn btn-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
+              ngbDropdownToggle>
+              <i class="fa fa-cog me-1"></i>{{ '::Actions' | abpLocalization }}
+            </button>
+            <div ngbDropdownMenu>
+              <button *abpPermission="'SmartConcrete.StatusTypes.Edit'" ngbDropdownItem (click)="editStatusType(row.statusType.id)">
+                {{ '::Edit' | abpLocalization }}
+              </button>
+              <button *abpPermission="'SmartConcrete.StatusTypes.Delete'" ngbDropdownItem (click)="delete(row.statusType.id)">
+                {{ '::Delete' | abpLocalization }}
+              </button>
+            </div>
+          </div>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column [name]="'::Name' | abpLocalization" prop="statusType.name"></ngx-datatable-column>
+      <ngx-datatable-column [name]="'::Code' | abpLocalization" prop="statusType.code"></ngx-datatable-column>
+    </ngx-datatable>
+  </div>
+</div>
+
+<!-- Add the modal here -->
+<abp-modal [(visible)]="isModalOpen">
+  <ng-template #abpHeader>
+    <h3>{{ (selectedStatusType.statusType.id ? '::Edit' : '::NewStatusType' ) | abpLocalization }}</h3>
+  </ng-template>
+
+  <ng-template #abpBody>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="mt-2">
+        <label for="statusType-name">Name</label><span> * </span>
+        <input type="text" id="statusType-name" class="form-control" formControlName="name" autofocus />
+      </div>
+
+       <div class="mt-2">
+        <label for="statusType-code">Code</label><span> * </span>
+        <input type="text" id="statusType-code" class="form-control" formControlName="code" autofocus />
+      </div>
+
+    </form>
+  </ng-template>
+
+  <ng-template #abpFooter>
+    <button type="button" class="btn btn-secondary" abpClose>
+      {{ '::Close' | abpLocalization }}
+    </button>
+
+    <button class="btn btn-primary" (click)="save()" [disabled]="form.invalid">
+      <i class="fa fa-check mr-1"></i>
+      {{ '::Save' | abpLocalization }}
+    </button>
+  </ng-template>
+
+</abp-modal>
