@@ -63,10 +63,14 @@ namespace MOPS.SmartConcrete.Anafs {
                         insertNew.iban = resp.date_generale.iban;
                         insertNew.statusRO_e_Factura = resp.date_generale.statusRO_e_Factura;
                         insertNew.scpTVA = resp.inregistrare_scop_Tva.scpTVA;
-                        insertNew.data_inceput_ScpTVA = resp.inregistrare_scop_Tva.perioade_TVA[0].data_inceput_ScpTVA;
-                        insertNew.data_sfarsit_ScpTVA = resp.inregistrare_scop_Tva.perioade_TVA[0].data_sfarsit_ScpTVA;
-                        insertNew.data_anul_imp_ScpTVA = resp.inregistrare_scop_Tva.perioade_TVA[0].data_anul_imp_ScpTVA;
-                        insertNew.mesaj_ScpTVA = resp.inregistrare_scop_Tva.perioade_TVA[0].mesaj_ScpTVA;
+                        if (resp.inregistrare_scop_Tva.perioade_TVA.Count>0)
+                        {
+                            insertNew.data_inceput_ScpTVA = resp.inregistrare_scop_Tva.perioade_TVA[0].data_inceput_ScpTVA;
+                            insertNew.data_sfarsit_ScpTVA = resp.inregistrare_scop_Tva.perioade_TVA[0].data_sfarsit_ScpTVA;
+                            insertNew.data_anul_imp_ScpTVA = resp.inregistrare_scop_Tva.perioade_TVA[0].data_anul_imp_ScpTVA;
+                            insertNew.mesaj_ScpTVA = resp.inregistrare_scop_Tva.perioade_TVA[0].mesaj_ScpTVA;
+                        }
+          
                         insertNew.dataInceputTvaInc = resp.inregistrare_RTVAI.dataInceputTvaInc;
                         insertNew.dataSfarsitTvaInc = resp.inregistrare_RTVAI.dataSfarsitTvaInc;
                         insertNew.dataActualizareTvaInc = resp.inregistrare_RTVAI.dataActualizareTvaInc;

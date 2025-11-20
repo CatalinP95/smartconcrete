@@ -20,12 +20,12 @@ public class Product : AuditedAggregateRoot<Guid>
 
     public virtual Guid? ItemTypeId { get; set; }
 
-    [ForeignKey("ItemTypeId")]
-    public ItemTypes.ItemType ItemTypeFk { get; set; }
+    //[ForeignKey("ItemTypeId")]
+    //public ItemTypes.ItemType ItemTypeFk { get; set; }
 
     public virtual Guid? MeasuringUnitId { get; set; }
 
-    [ForeignKey("MeasuringUnitId")]
-    public MeasuringUnits.MeasuringUnit MeasuringUnitFk { get; set; }
+    //[ForeignKey("MeasuringUnitId")]
+    //public MeasuringUnits.MeasuringUnit MeasuringUnitFk { get; set; }
 
 }

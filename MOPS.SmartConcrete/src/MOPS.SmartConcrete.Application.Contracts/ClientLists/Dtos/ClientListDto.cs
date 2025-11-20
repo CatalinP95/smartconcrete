@@ -22,8 +22,10 @@ namespace MOPS.SmartConcrete.ClientLists.Dtos
 
         public string CodCharisma { get; set; }
 
-        public string ObsModifyByContract { get; set; }
+        public string? ObsModifyByContract { get; set; }
 
+
+        public bool? scpTVA { get; set; }
         public int DestinatieClientId { get; set; }
 
         public int Reverificat { get; set; }

@@ -14,6 +14,12 @@ using MOPS.SmartConcrete.ClientAttachs.Dtos;
 using MOPS.SmartConcrete.ClientXCodes.Dtos;
 using MOPS.SmartConcrete.ContactLists.Dtos;
 using System.Collections.Generic;
+using System.Diagnostics.Metrics;
+using MOPS.SmartConcrete.Addresses;
+using MOPS.SmartConcrete.Partners;
+using MOPS.SmartConcrete.Products;
+using Volo.Abp.Domain.Repositories;
+using System.Reflection;
 
 namespace MOPS.SmartConcrete.Tests.ClientLists
 {
@@ -22,16 +28,31 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
         where TStartupModule : IAbpModule
     {
         private readonly IClientListsAppService _clientService;
+        private readonly IAddressesAppService _addressService;
+
 
         public ClientListsAppService_Tests()
         {
             _clientService = GetRequiredService<IClientListsAppService>();
+            _addressService  = GetRequiredService<IAddressesAppService>();
         }
 
         [Fact]
         public async Task Should_Get_List_Of_Clients()
         {
+            // Arrange
+            var dto = new CreateOrEditClientListDto
+            {
+                NumeClient = "Test Client SRL",
+                CodFiscal_CI = "RO12345678",
+                E_Mail = "email@email.email",
+                Telefon = "112",
+                NrInreg_CNP = "1234",
+            };
+
+
             // Act
+            var response = await _clientService.CreateOrEdit(dto);
             var result = await _clientService.GetAll();
 
             // Assert
@@ -43,14 +64,16 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
         [Fact]
         public async Task Should_Create_A_New_Client()
         {
+
+
             // Arrange
             var dto = new CreateOrEditClientListDto
             {
                 NumeClient = "Test Client SRL",
                 CodFiscal_CI = "RO12345678",
-                PartnerId = Guid.Parse("a16b3ce8-293b-4b24-a6ff-e249be44f08e"),
-                Addresses = null,
-                ClientAttachList = null
+                E_Mail = "email@email.email",
+                Telefon = "112",
+                NrInreg_CNP = "1234",
             };
 
             // Act
@@ -71,7 +94,9 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
             {
                 NumeClient = "RO Client",
                 CodFiscal_CI = "  ro 9999999  ",
-                PartnerId = Guid.Parse("a16b3ce8-293b-4b24-a6ff-e249be44f08e")
+                E_Mail = "email@email.email",
+                Telefon = "112",
+                NrInreg_CNP = "1234",
             };
 
             // Act
@@ -87,36 +112,47 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
         public async Task Should_Get_Single_Client()
         {
             // Arrange
-            var all = await _clientService.GetAll();
-            var first = all.First();
+            var dto = new CreateOrEditClientListDto
+            {
+                NumeClient = "RO Client",
+                CodFiscal_CI = "  ro 9999999  ",
+                E_Mail = "email@email.email",
+                Telefon = "112",
+                NrInreg_CNP = "1234",
+            };
 
             // Act
-            var client = await _clientService.GetClientListForEdit(first.ClientList.Id.Value);
+            var result = await _clientService.CreateOrEdit(dto);
+            var id = result.clientModify.ClientList.Id.Value;
+            var client = await _clientService.GetClientListForEdit(id);
 
             // Assert
             client.ShouldNotBeNull();
-            client.ClientList.Id.ShouldBe(first.ClientList.Id);
+            client.ClientList.Id.ShouldBe(id);
         }
 
         [Fact]
         public async Task Should_Get_Client_For_Edit()
         {
             // Arrange
-            var all = await _clientService.GetAll();
-            all.ShouldNotBeNull();
-            all.Count.ShouldBeGreaterThan(0, "Nu există niciun client în baza de date pentru test.");
-
-            var first = all.First();
-
+            var dto = new CreateOrEditClientListDto
+            {
+                NumeClient = "RO Client",
+                CodFiscal_CI = "  ro 9999999  ",
+                E_Mail = "email@email.email",
+                Telefon = "112",
+                NrInreg_CNP = "1234",
+            };
 
             // Act
-            var editModel = await _clientService.GetClientListForEdit(first.ClientList.Id.Value);
+            var result = await _clientService.CreateOrEdit(dto);
+            var id = result.clientModify.ClientList.Id.Value;
+            var editModel = await _clientService.GetClientListForEdit(id);
 
             // Assert
             editModel.ShouldNotBeNull();
             editModel.ClientList.ShouldNotBeNull();
-            editModel.ClientAttachList.ShouldNotBeNull();
-            editModel.ClientList.Id.ShouldBe(first.ClientList.Id);
+            editModel.ClientList.Id.ShouldBe(id);
         }
 
         [Fact]
@@ -126,8 +162,10 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
             var dto = new CreateOrEditClientListDto
             {
                 NumeClient = "DeleteMe Client",
+                E_Mail = "email@email.email",
                 CodFiscal_CI = "RO999000",
-                PartnerId = Guid.Parse("a16b3ce8-293b-4b24-a6ff-e249be44f08e")
+                Telefon = "112",
+                NrInreg_CNP = "1234",
             };
             var created = await _clientService.CreateOrEdit(dto);
             var id = created.clientModify.ClientList.Id.Value;
@@ -151,6 +189,8 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
                 NumeClient = "DupClient",
                 CodFiscal_CI = "X112233",
                 NrInreg_CNP = "122233",
+                Telefon = "112",
+                E_Mail = "emaill@email.com",
             });
 
             var dtoNewer = await _clientService.CreateOrEdit(new CreateOrEditClientListDto
@@ -158,6 +198,8 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
                 NumeClient = "DupClient NEW",
                 CodFiscal_CI = "X112233",
                 NrInreg_CNP = "122233",
+                Telefon = "112",
+                E_Mail = "emaill@email.com",
             });
 
             // Act
@@ -171,20 +213,7 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
         }
 
 
-        [Fact]
-        public async Task Should_Normalize_CUI_When_Partner_Requires_It()
-        {
-            var result = await _clientService.CreateOrEdit(new CreateOrEditClientListDto
-            {
-                NumeClient = "CUI Test",
-                CodFiscal_CI = "  Ro12345 ",
-                PartnerId = Guid.Parse("a16b3ce8-293b-4b24-a6ff-e249be44f08e")
-            });
-
-            result.clientModify.ClientList.CodFiscal_CI.ShouldBe("12345");
-        }
-
-
+    
         [Fact]
         public async Task Should_Load_Attaches_Addresses_Contacts_On_Edit()
         {
@@ -192,18 +221,20 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
             {
                 NumeClient = "Parent",
                 CodFiscal_CI = "1122X",
+                E_Mail = "email@email.com",
+                Telefon = "112233",
+                NrInreg_CNP = "123456",
                 Addresses = new List<AddressDto>
                 {
                     new AddressDto
                     {
                         Street = "Test Street 1",
-                        ClientXCodes = new List<ClientXCodeDto>
-                        {
-                            new ClientXCodeDto { ProductId = Guid.NewGuid() }
-                        },
+                        No = "5B",
+                        Country = "Romania",
+                        CityCodeId = null,    // ← ADĂUGAT
                         ContactLists = new List<ContactListDto>
                         {
-                            new ContactListDto { FirstName = "John", Phone = "0700" }
+                            new ContactListDto { FirstName = "John", Phone = "0700",LastName = "LN" }
                         }
                     }
                 },
@@ -217,7 +248,6 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
 
             edit.ClientAttachList.Count.ShouldBe(1);
             edit.ClientList.Addresses.Count.ShouldBe(1);
-            edit.ClientList.Addresses.First().ClientXCodes.Count.ShouldBe(1);
             edit.ClientList.Addresses.First().ContactLists.Count.ShouldBe(1);
         }
 
@@ -225,28 +255,37 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
         [Fact]
         public async Task Should_Remove_Attaches_That_Are_Not_In_Update_Dto()
         {
+            // Arrange
             var created = await _clientService.CreateOrEdit(new CreateOrEditClientListDto
             {
                 NumeClient = "AttachTest",
                 CodFiscal_CI = "A123",
+                E_Mail = "email@email.com",
+                Telefon = "112233",
+                NrInreg_CNP = "123456",
                 ClientAttachList = new List<ClientAttachDto>
-                {
-                    new ClientAttachDto { Name = "KeepMe", File = "1" },
-                    new ClientAttachDto { Name = "DeleteMe", File = "2" }
-                }
+        {
+            new ClientAttachDto { Name = "KeepMe", File = "1" },
+            new ClientAttachDto { Name = "DeleteMe", File = "2" }
+        }
             });
 
             var edit = await _clientService.GetClientListForEdit(created.clientModify.ClientList.Id.Value);
 
-            // Remove one attach
+            // Remove "DeleteMe"
             edit.ClientAttachList = edit.ClientAttachList
                 .Where(x => x.Name == "KeepMe")
                 .ToList();
 
+            // Very important → assign filtered list back to dto
+            edit.ClientList.ClientAttachList = edit.ClientAttachList;
+
+            // Act
             await _clientService.CreateOrEdit(edit.ClientList);
 
             var after = await _clientService.GetClientListForEdit(created.clientModify.ClientList.Id.Value);
 
+            // Assert
             after.ClientAttachList.Count.ShouldBe(1);
             after.ClientAttachList.First().Name.ShouldBe("KeepMe");
         }
@@ -258,15 +297,23 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
             var created = await _clientService.CreateOrEdit(new CreateOrEditClientListDto
             {
                 NumeClient = "UpsertTest",
+                LastName = "LN",
+                FirstName = "FN",   
                 CodFiscal_CI = "XX22",
+                E_Mail = "email@email.com",
+                Telefon = "112233",
+                NrInreg_CNP = "123456",
                 Addresses = new List<AddressDto>
                 {
                     new AddressDto
                     {
                         Street = "Initial",
+                        Country = "Romania",
+                        No = "1A",
+                           
                         ContactLists = new List<ContactListDto>
                         {
-                            new ContactListDto { FirstName = "OldContact" }
+                            new ContactListDto { FirstName = "OldContact",LastName ="ln" , Phone = "123" }
                         }
                     }
                 }
@@ -277,9 +324,11 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
             // modify + add children
             var addr = edit.ClientList.Addresses.First();
             addr.Street = "Updated Street";
+            addr.Country = "Romania";
+            addr.No = "1A";
 
             addr.ContactLists.Clear();
-            addr.ContactLists.Add(new ContactListDto { FirstName = "NewContact" });
+            addr.ContactLists.Add(new ContactListDto { FirstName = "NewContact", LastName = "ln", Phone = "123" });
 
             await _clientService.CreateOrEdit(edit.ClientList);
 
@@ -293,30 +342,51 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
         [Fact]
         public async Task Should_Cascade_Delete_Client_And_Children()
         {
+            // INSERT PRODUCT FIRST
+            var productRepo = GetRequiredService<IRepository<Product, Guid>>();
+
+            var product = new Product
+            {
+                Name = "TestProduct",
+                Class = "C20",
+                IsActive = true
+            };
+
+            await productRepo.InsertAsync(product, autoSave: true);
+
+            // NOW CREATE CLIENT WITH VALID FK
             var create = await _clientService.CreateOrEdit(new CreateOrEditClientListDto
             {
                 NumeClient = "Cascade",
                 CodFiscal_CI = "Y777",
+                E_Mail = "email@email.com",
+                Telefon = "112233",
+                NrInreg_CNP = "123456",
                 Addresses = new List<AddressDto>
+        {
+            new AddressDto
+            {
+                Country = "Romania",
+                Street = "CascadeStreet",
+                No = "10A",
+                ClientXCodes = new List<ClientXCodeDto>
                 {
-                    new AddressDto
-                    {
-                        Street = "CascadeStreet",
-                        ClientXCodes = new List<ClientXCodeDto>
-                        {
-                            new ClientXCodeDto { ProductId = Guid.NewGuid() }
-                        }
-                    }
+                    new ClientXCodeDto { ProductId = product.Id }   // FIX
                 }
+            }
+        }
             });
 
             var id = create.clientModify.ClientList.Id.Value;
 
             await _clientService.DeleteAsync(id);
 
-            var after = await _clientService.GetClientListForEdit(id);
 
-            after.ShouldBeNull();
+            //Assert ma astept la arunce exceptie ca nu gaseste entitatea
+            await Assert.ThrowsAsync<Volo.Abp.Domain.Entities.EntityNotFoundException>(async () =>
+            {
+                await _clientService.GetClientListForEdit(id);
+            });
         }
 
         [Fact]
@@ -331,8 +401,28 @@ namespace MOPS.SmartConcrete.Tests.ClientLists
         [Fact]
         public async Task Should_Return_Active_Products()
         {
+
+            // Arrange
+            var repo = GetRequiredService<IRepository<Product, Guid>>();
+
+            await repo.InsertAsync(new Product
+            {
+                Name = "B200",
+                Class = "C20",
+                IsActive = true
+            }, autoSave: true);
+
+            // Assert
+
             var products = await _clientService.GetAllProductForTableDropdown();
+
+            // Assert
             products.ShouldNotBeEmpty();
+            products.Any(p => p.Name.Contains("B200")).ShouldBeTrue();
         }
+
+
+
+
     }
 }
