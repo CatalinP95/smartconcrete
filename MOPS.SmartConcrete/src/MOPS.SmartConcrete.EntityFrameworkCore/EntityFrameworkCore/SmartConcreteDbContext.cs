@@ -16,6 +16,9 @@ using Volo.Abp.TenantManagement;
 using Volo.Abp.TenantManagement.EntityFrameworkCore;
 using MOPS.SmartConcrete.Anafs;
 using MOPS.SmartConcrete.Cars;
+using MOPS.SmartConcrete.Deliveries;
+using MOPS.SmartConcrete.Orders;
+using MOPS.SmartConcrete.OrderXStations;
 
 namespace MOPS.SmartConcrete.EntityFrameworkCore;
 
@@ -28,27 +31,34 @@ public class SmartConcreteDbContext :
     IIdentityDbContext
 {
     /* Add DbSet properties for your Aggregate Roots / Entities here. */
+
+    public DbSet<ElementXProduct.ElementXProduct> ElementXProduct { get; set; }
+    public DbSet<Order> Order { get; set; }
+    public DbSet<Delivery> Delivery { get; set; }
+    public DbSet<OrderXStation> OrderXStation { get; set; }
     public DbSet<AnafRegistru> AnafRegistru { get; set; }
+    public DbSet<Car> Cars { get; set; }
     public DbSet<Address.Address> Addresses { get; set; }
+    public DbSet<Drivers.Driver> Drivers { get; set; }
     public DbSet<ClientAttachs.ClientAttachs> ClientAttachs { get; set; }
     public DbSet<ClientLists.ClientList> ClientLists { get; set; }
     public DbSet<ClientTypes.ClientType> ClientTypes { get; set; }
     public DbSet<ClientXCodes.ClientXCode> ClientXCodes { get; set; }
     public DbSet<ContactLists.ContactList> ContactLists { get; set; }
+    public DbSet<ItemTypes.ItemType> ItemTypes { get; set; }
+    public DbSet<MeasuringUnits.MeasuringUnit> MeasuringUnits { get; set; }
     public DbSet<NomenclatureCities.NomenclatureCity> NomenclatureCities { get; set; }
     public DbSet<NomenclatureDistricts.NomenclatureDistrict> NomenclatureDistricts { get; set; }
-    public DbSet<Products.Product> Products { get; set; }
-    public DbSet<Stations.Station> Stations { get; set; }
-    public DbSet<Elements.Element> Element { get; set; }
-
-    public DbSet<Partners.Partner> Partners { get; set; }
-
-    public DbSet<Car> Cars { get; set; }
-
-
-    public DbSet<Drivers.Driver> Drivers { get; set; }
-
     public DbSet<Positions.Position> Positions { get; set; }
+    public DbSet<Products.Product> Products { get; set; }
+    public DbSet<Partners.Partner> Partners { get; set; }
+    public DbSet<ProductBillOfMaterials.ProductBillOfMaterial> ProductBillOfMaterials { get; set; }
+    public DbSet<Series.Serie> Series { get; set; }
+    public DbSet<Stations.Station> Stations { get; set; }
+    public DbSet<StatusTypes.StatusType> StatusTypes { get; set; }
+    public DbSet<Statuses.Status> Status { get; set; }
+    public DbSet<Mentions.Mention> Mention { get; set; }
+    public DbSet<Elements.Element> Element { get; set; }
     #region Entities from the modules
 
     /* Notice: We only implemented IIdentityProDbContext and ISaasDbContext

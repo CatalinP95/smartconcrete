@@ -6,7 +6,7 @@ import {
   ReactiveFormsModule
 } from '@angular/forms';
 import { Component, inject, OnInit } from '@angular/core';
-import { DatePipe, CurrencyPipe, formatDate } from '@angular/common';
+import { DatePipe, CurrencyPipe, formatDate, CommonModule } from '@angular/common';
 import { NgbDatepickerModule, NgbDateStruct, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import {
@@ -26,12 +26,15 @@ import {
 } from '@abp/ng.theme.shared';
 import { ProductsService } from '../proxy/products';
 import { CreateOrEditProductDto, GetProductForEditOutput, GetProductForViewDto, ProductDto } from '../proxy/products/dtos';
+import { ItemTypeDto } from '../proxy/item-types/dtos';
+import { MeasuringUnitDto } from '../proxy/measuring-units/dtos';
 
 
 @Component({
   selector: 'app-product',
   templateUrl: './product.component.html',
   imports: [
+    CommonModule,
     FormsModule,
     ReactiveFormsModule,
     NgbDatepickerModule,
@@ -55,9 +58,13 @@ export class ProductComponent implements OnInit {
   selectedProduct = {} as GetProductForEditOutput;  // declare selectedProduct
   form: FormGroup;
   isModalOpen = false;
+  itemTypes = [];
+  measuringUnits = [];
 
   ngOnInit() {
     this.getProducts();
+    this.getItemType();
+    this.getMeasuringUnit();
   }
 
 
@@ -65,6 +72,20 @@ export class ProductComponent implements OnInit {
     this.productService.getAll().subscribe((result) => {
       this.products = result.items;
       console.log(this.products);
+    });
+  }
+
+
+  getItemType() {
+    this.productService.getAllItemTypeForTableDropdown().subscribe((result) => {
+      this.itemTypes = result;
+      console.log(this.itemTypes)
+    });
+  }
+
+  getMeasuringUnit() {
+    this.productService.getAllMeasuringUnitForTableDropdown().subscribe((result) => {
+      this.measuringUnits = result;
     });
   }
 
@@ -94,12 +115,16 @@ export class ProductComponent implements OnInit {
   }
 
   buildForm() {
+    const c = this.selectedProduct.product ?? {} as CreateOrEditProductDto;
     this.form = this.fb.group({
-      name: [this.selectedProduct.product.name || '', Validators.required],
-      class: [this.selectedProduct.product.class || '', Validators.required],
-      description: [this.selectedProduct.product.description || ''],
-      isActive: [this.selectedProduct.product.isActive || '', Validators.required],
+      name: [c.name || '', Validators.required],
+      class: [c.class || '', Validators.required],
+      description: [c.description || ''],
+      itemTypeId: [c.itemTypeId || '', Validators.required],
+      measuringUnitId: [c.measuringUnitId || '', Validators.required],
+      isActive: [c.isActive || '', Validators.required],
     });
+    this.selectedProduct.productBillOfMaterialsDtos = this.selectedProduct?.productBillOfMaterialsDtos ?? [];
   }
 
   save() {
@@ -110,8 +135,12 @@ export class ProductComponent implements OnInit {
     const formValue = this.form.value;
     const requestData = {
       ...formValue,
-      id:this.selectedProduct.product.id
+      productBillOfMaterials: this.selectedProduct.productBillOfMaterialsDtos.map(a => ({
+        ...a,
+      })),
+      id: this.selectedProduct.product.id
     };
+
 
     console.log(requestData)
     let request = this.productService.createOrEditByInput(requestData);
@@ -122,6 +151,23 @@ export class ProductComponent implements OnInit {
       this.form.reset();
       this.getProducts();
     });
+  }
+
+
+
+  // ADD NEW ROW
+  addProductMaterial() {
+    this.selectedProduct.productBillOfMaterialsDtos.push({
+      id: null,
+      toConsumeId: null,
+      measuringUnitId: null,
+      qtty: 1
+    });
+  }
+
+  // DELETE ROW
+  deleteProductMaterial(index: number) {
+    this.selectedProduct.productBillOfMaterialsDtos.splice(index, 1);
   }
 
   private parseDate(value: string | Date): NgbDateStruct | null {

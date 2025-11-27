@@ -1,5 +1,5 @@
 ﻿using System;
-
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace MOPS.SmartConcrete.Products.Dtos
@@ -11,6 +11,7 @@ namespace MOPS.SmartConcrete.Products.Dtos
         public string ItemTypeName { get; set; }
 
         public string MeasuringUnitName { get; set; }
+        public List<ProductBillOfMaterialsDto> productBillOfMaterialsDtos { get; set; }
 
     }
 }

@@ -1,4 +1,6 @@
-﻿using System;
+﻿using MOPS.SmartConcrete.ElementXProduct.Dtos;
+using System;
+using System.Collections.Generic;
 using Volo.Abp.Application.Dtos;
 
 namespace MOPS.SmartConcrete.Elements.Dtos
@@ -11,5 +13,6 @@ namespace MOPS.SmartConcrete.Elements.Dtos
 
         public bool IsActive { get; set; }
 
+        public List<ElementXProductDto>? ElementXProducts { get; set; }
     }
 }

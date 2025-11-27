@@ -1,0 +1,293 @@
+<style>
+  .fixed-label-width {
+    width: 150px;
+    text-align: right;
+    margin-right: 10px;
+  }
+
+  .uniform-control {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .modal-dialog {
+    max-width: 99%;
+  }
+
+
+  ::ng-deep .modal.delivery-modal-70 .modal-dialog {
+    max-width: 90vw !important;
+    width: 90vw !important;
+    height: 70vh !important;
+    margin: auto;
+  }
+
+  ::ng-deep .modal.delivery-modal-70 .modal-content {
+    height: 70vh !important;
+  }
+
+  .fixed-label-width {
+    text-align: left !important;
+    justify-content: flex-start !important;
+  }
+</style>
+
+<!-- ===================================================== -->
+<!--  MODAL PRINCIPAL - CREATE / EDIT DELIVERY             -->
+<!-- ===================================================== -->
+<ng-template #deliveryModalTpl>
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <!-- Titlu -->
+    <h4 class="modal-title mb-0 me-3">
+      <span *ngIf="delivery?.delivery?.id">
+        {{ '::EditDelivery' | abpLocalization }}
+      </span>
+      <span *ngIf="!delivery?.delivery?.id">
+        {{ '::CreateNewDelivery' | abpLocalization }}
+      </span>
+    </h4>
+
+    <!-- Status -->
+    <div class="d-flex align-items-center me-auto" style="min-width: 320px;">
+      <label class="me-2 fw-bold fs-5 mb-0">
+        {{ '::Status' | abpLocalization }}
+      </label>
+      <select class="form-select" style="max-width: 240px;" [(ngModel)]="delivery.delivery.statusId"
+        [disabled]="disabledEditStatus" name="statusBottom">
+        <option *ngFor="let s of allStatuses" [ngValue]="s.id">
+          {{ s.displayName }}
+        </option>
+      </select>
+    </div>
+
+    <!-- Buton închidere -->
+    <button type="button" class="btn-close ms-3" aria-label="Close" (click)="close()" [disabled]="saving">
+    </button>
+  </div>
+
+
+
+  <form #deliveryForm="ngForm" novalidate (ngSubmit)="save()" autocomplete="off">
+    <div class="modal-body">
+
+      <!-- ================= ROW 1 ================= -->
+      <div class="row g-3 mb-2">
+        <div class="col-md-3 d-flex align-items-center">
+          <label class="fixed-label-width" for="Delivery_Date">{{
+            '::Data' | abpLocalization
+            }}</label>
+          <input id="Delivery_Date" class="form-control uniform-control" type="text" [readOnly]="true"
+            [value]="delivery.delivery.date | date:'dd/MM/yyyy'" name="Delivery_Date" />
+        </div>
+
+        <div class="col-md-3 d-flex align-items-center">
+          <label class="fixed-label-width">{{
+            '::Client' | abpLocalization
+            }}</label>
+          <input class="form-control uniform-control" [(ngModel)]="delivery.clientDisplayProperty" name="Client"
+            readonly />
+        </div>
+
+        <div class="col-md-3 d-flex align-items-center">
+          <label class="fixed-label-width">{{
+            '::Address' | abpLocalization
+            }}</label>
+          <input class="form-control uniform-control" [(ngModel)]="delivery.delivery.address" name="Address" readonly />
+        </div>
+
+        <div class="col-md-3 d-flex align-items-center">
+          <label class="fixed-label-width">{{
+            '::Order' | abpLocalization
+            }}</label>
+          <input class="form-control uniform-control" [(ngModel)]="delivery.orderOrderCode" name="Order" readonly />
+        </div>
+      </div>
+
+      <!-- ================= ROW 2 ================= -->
+      <div class="row g-3 mb-2">
+        <div class="col-md-3 d-flex align-items-center">
+          <label class="fixed-label-width">{{
+            '::Station' | abpLocalization
+            }}</label>
+          <select class="form-select uniform-control" style="margin-left:10px" [(ngModel)]="delivery.delivery.stationId" name="stationId"
+            [disabled]="delivery.delivery.isReadOnly" (change)="onStationChanged()">
+            <option [ngValue]="null">
+              {{ '::SelectAStation' | abpLocalization }}
+            </option>
+            <option *ngFor="let s of allStations" [ngValue]="s.id">
+              {{ s.displayName }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-3 d-flex align-items-center">
+          <label class="fixed-label-width">{{
+            '::Product' | abpLocalization
+            }}</label>
+          <input class="form-control uniform-control" [(ngModel)]="delivery.product" name="product" readonly />
+        </div>
+
+        <div class="col-md-3 d-flex align-items-center">
+          <label class="fixed-label-width">{{
+            '::Car' | abpLocalization
+            }}</label>
+          <input class="form-control uniform-control" [(ngModel)]="delivery.delivery.car" name="car"
+            [readOnly]="delivery.delivery.isReadOnly" />
+        </div>
+
+        <div class="col-md-3 d-flex align-items-center">
+          <button type="button" class="btn btn-outline-secondary me-2" [disabled]="delivery.delivery.isReadOnly"
+            (click)="onLoadCarDriver()">
+            <i class="fa fa-id-card"></i>
+          </button>
+          <label class="me-2">{{
+            '::Delegat' | abpLocalization
+            }}</label>
+          <input class="form-control" [(ngModel)]="delivery.delivery.driver" name="driver"
+            [readOnly]="delivery.delivery.isReadOnly" />
+        </div>
+      </div>
+
+      <!-- ================= ROW 3 ================= -->
+      <div class="row g-3 mb-2 align-items-center">
+        <div class="col-md-3">
+          <div class="d-flex align-items-center">
+            <label class="fixed-label-width me-1 mb-0" for="Delivery_NoticeExp">
+              {{ '::Aviz1' | abpLocalization }}
+            </label>
+            <button type="button" style="margin-left: -46px;" class="btn btn-outline-secondary btn-sm me-2" title="Refresh codes"
+              [disabled]="delivery.delivery.isReadOnly" (click)="onStationChanged()">
+              <i class="fa fa-refresh"></i>
+            </button>
+            <input id="Delivery_NoticeExp" class="form-control flex-grow-1 uniform-control"
+              [(ngModel)]="delivery.delivery.noticeExp" name="NoticeExp" [readOnly]="delivery.delivery.isReadOnly" />
+          </div>
+        </div>
+
+
+        <div class="col-md-3 d-flex align-items-center">
+          <label class="fixed-label-width" for="Delivery_Qtty">{{
+            '::Cant.1' | abpLocalization
+            }}</label>
+          <input id="Delivery_Qtty" class="form-control uniform-control" type="number"
+            [(ngModel)]="delivery.delivery.qtty" name="Qtty" [readOnly]="delivery.delivery.isReadOnly"
+            (input)="qttyChange()" />
+        </div>
+      </div>
+
+      <!-- ================= ROW 4 ================= -->
+      <div class="row g-3 mb-2">
+        <div class="col-md-3 d-flex align-items-center">
+          <label class="fixed-label-width" for="Delivery_Notice2">{{
+            '::Aviz2' | abpLocalization
+            }}</label>
+          <input id="Delivery_Notice2" class="form-control uniform-control" [(ngModel)]="delivery.delivery.notice2"
+            name="Notice2" [readOnly]="delivery.delivery.isReadOnly" />
+        </div>
+
+        <div class="col-md-3 d-flex align-items-center">
+          <label class="fixed-label-width" for="Delivery_Qtty2">{{
+            '::Qtty2' | abpLocalization
+            }}</label>
+          <input id="Delivery_Qtty2" class="form-control uniform-control" type="number"
+            [(ngModel)]="delivery.delivery.qtty2" name="Qtty2" [readOnly]="delivery.delivery.isReadOnly"
+            (input)="qttyChange()" />
+        </div>
+      </div>
+
+      <!-- ================= ROW 5 ================= -->
+      <div class="row g-3 mb-2">
+        <div class="col-md-3 d-flex align-items-center">
+          <label class="fixed-label-width" for="Delivery_QttyOrder">{{
+            '::QttyOrder' | abpLocalization
+            }}</label>
+          <input id="Delivery_QttyOrder" class="form-control uniform-control" type="number"
+            [(ngModel)]="delivery.delivery.qttyOrder" name="QttyOrder" readonly />
+        </div>
+
+        <div class="col-md-3 d-flex align-items-center">
+          <label class="fixed-label-width" for="Delivery_QttyDeliver">{{
+            '::QttyDeliver' | abpLocalization
+            }}</label>
+          <input id="Delivery_QttyDeliver" class="form-control uniform-control" type="number" [ngModel]="qttyDeliver"
+            name="QttyDeliver" readonly />
+        </div>
+
+        <div class="col-md-3 d-flex align-items-center">
+          <label class="fixed-label-width">{{
+            '::Ramas de livrat' | abpLocalization
+            }}</label>
+          <input class="form-control uniform-control" type="number"
+            [ngModel]="(delivery.delivery.qttyOrder || 0) - (qttyDeliver || 0)" readonly
+            name="Delivery_RestToBeDeliver" />
+        </div>
+      </div>
+
+      <!-- ================= ROW 6 ================= -->
+      <div class="row g-3 mb-2">
+        <div class="col-md-3"></div>
+        <div class="col-md-3 d-flex align-items-center">
+          <label class="fixed-label-width" for="Delivery_QttyReturn">{{
+            '::QttyReturn' | abpLocalization
+            }}</label>
+          <input id="Delivery_QttyReturn" class="form-control uniform-control" type="number"
+            [(ngModel)]="delivery.delivery.qttyReturn" name="QttyReturn" [readOnly]="delivery.delivery.isReadOnly" />
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <div class="me-auto d-flex align-items-center" style="min-width: 320px;">
+        <label class="me-2 fw-bold fs-5">{{
+          '::Status' | abpLocalization
+          }}</label>
+        <select class="form-select" style="max-width: 240px;" [(ngModel)]="delivery.delivery.statusId"
+          name="statusBottom" [disabled]="disabledEditStatus">
+          <option *ngFor="let s of allStatuses" [ngValue]="s.id">
+            {{ s.displayName }}
+          </option>
+        </select>
+      </div>
+
+      <button type="button" class="btn btn-secondary" (click)="close()" [disabled]="saving">
+        {{ '::Close' | abpLocalization }}
+      </button>
+
+      <button type="submit" class="btn btn-primary" [disabled]="saving || deliveryForm.invalid || disabledEditStatus">
+        <i class="fa fa-save"></i>
+        <span>{{ '::Save' | abpLocalization }}</span>
+      </button>
+    </div>
+  </form>
+</ng-template>
+
+<!-- ===================================================== -->
+<!--  MODAL SECUNDAR - LISTA DELEGAT / MAȘINĂ             -->
+<!-- ===================================================== -->
+<ng-template #driverCarTpl>
+  <div class="modal-header">
+    <h5 class="modal-title">{{ '::Lista delegat-masina' | abpLocalization }}</h5>
+    <button type="button" class="btn-close" (click)="driverCarModalRef?.close()"></button>
+  </div>
+
+  <div class="modal-body">
+    <ngx-datatable class="bootstrap" [rows]="allCombinationDriverCar" [columnMode]="'force'" [headerHeight]="36"
+      [rowHeight]="'auto'" [footerHeight]="40" [limit]="10">
+      <ngx-datatable-column prop="driver" [name]="'::Delegat' | abpLocalization"></ngx-datatable-column>
+      <ngx-datatable-column prop="car" [name]="'::Masina' | abpLocalization"></ngx-datatable-column>
+      <ngx-datatable-column [width]="140" [name]="'::Actions' | abpLocalization">
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          <button class="btn btn-sm btn-primary" (click)="setCombi(row)">
+            {{ '::Select' | abpLocalization }}
+          </button>
+        </ng-template>
+      </ngx-datatable-column>
+    </ngx-datatable>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-light" (click)="driverCarModalRef?.close()">
+      {{ '::Close' | abpLocalization }}
+    </button>
+  </div>
+</ng-template>

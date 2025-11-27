@@ -1,3 +1,58 @@
+<style>
+  :host ::ng-deep ngx-datatable {
+    display: block;
+    overflow-x: auto;
+  }
+
+  :host ::ng-deep .datatable-body-cell {
+    white-space: nowrap;
+    text-overflow: clip;
+    overflow: visible;
+  }
+
+  :host ::ng-deep .datatable-header-cell {
+    white-space: nowrap;
+  }
+
+  :host ::ng-deep .datatable-body {
+    overflow-x: auto !important;
+  }
+
+  :host ::ng-deep .datatable-body-cell {
+    white-space: normal !important;
+    word-wrap: break-word !important;
+  }
+
+  ::ng-deep .ngx-datatable.bootstrap.table-striped .datatable-body-row,
+  ::ng-deep .ngx-datatable.bootstrap.table-striped .datatable-header-cell {
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  ::ng-deep .ngx-datatable.bootstrap.table-striped .datatable-row-group {
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  ::ng-deep .ngx-datatable.bootstrap.table-striped .datatable-body-cell {
+    border-right: 1px solid #e9ecef;
+  }
+
+  ::ng-deep .ngx-datatable.bootstrap.table-striped .datatable-body-row:last-child {
+    border-bottom: 2px solid #dee2e6;
+  }
+
+  ::ng-deep .ngx-datatable.bootstrap.table-striped .datatable-body-row:nth-child(even) {
+    background-color: #f9f9f9;
+  }
+
+  ::ng-deep .ngx-datatable.bootstrap.table-striped .datatable-body-row {
+    border-bottom: 1px solid #eee;
+    transition: background-color 0.2s ease-in-out;
+  }
+
+  ::ng-deep .ngx-datatable.bootstrap.table-striped .datatable-body-row:hover {
+    background-color: #f1f3f4;
+  }
+</style>
 <div class="card">
   <div class="card-header">
     <div class="row">
@@ -19,7 +74,7 @@
     </div>
   </div>
   <div class="card-body">
-    <ngx-datatable [rows]="products">
+    <ngx-datatable [rows]="products" class="bootstrap table-striped">
       <ngx-datatable-column [name]="'::Actions' | abpLocalization" [maxWidth]="150" [sortable]="false">
         <ng-template let-row="row" ngx-datatable-cell-template>
           <div ngbDropdown container="body" class="d-inline-block">
@@ -43,7 +98,10 @@
       <ngx-datatable-column [name]="'::Name' | abpLocalization" prop="product.name"></ngx-datatable-column>
       <ngx-datatable-column [name]="'::Description' | abpLocalization"
         prop="product.description"></ngx-datatable-column>
-      <ngx-datatable-column [name]="'::Class' | abpLocalization" prop="product.class"></ngx-datatable-column>
+      <ngx-datatable-column [name]="'::Name' | abpLocalization" prop="product.class"></ngx-datatable-column>
+      <ngx-datatable-column [name]="'::ItemType' | abpLocalization" prop="itemTypeName"></ngx-datatable-column>
+      <ngx-datatable-column [name]="'::MeasuringUnit' | abpLocalization"
+        prop="measuringUnitName"></ngx-datatable-column>
       <ngx-datatable-column [name]="'::IsActive' | abpLocalization" prop="product.isActive">
         <ng-template let-row="row" ngx-datatable-cell-template>
           {{ row.product.isActive ? 'Da' : 'Nu' }}
@@ -54,7 +112,7 @@
 </div>
 
 <!-- Add the modal here -->
-<abp-modal [(visible)]="isModalOpen">
+<abp-modal [(visible)]="isModalOpen" [options]="{ size: 'lg' }">
   <ng-template #abpHeader>
     <h3>{{ (selectedProduct.product.id ? '::Edit' : '::NewProduct' ) | abpLocalization }}</h3>
   </ng-template>
@@ -72,7 +130,23 @@
       </div>
 
       <div class="mt-2">
-        <label for="product-description">Description</label><span>  </span>
+        <label for="product-itemType" class="form-label">ItemType<span class="text-danger"> *</span></label>
+        <select id="product-itemType" class="form-control" formControlName="itemTypeId">
+          <option [ngValue]="null" disabled>Select a item type</option>
+          <option *ngFor="let st of itemTypes" [value]="st.id">{{ st.name }}</option>
+        </select>
+      </div>
+
+      <div class="mt-2">
+        <label for="product-measuringUnit" class="form-label">MeasuringUnit<span class="text-danger"> *</span></label>
+        <select id="product-measuringUnit" class="form-control" formControlName="measuringUnitId">
+          <option [ngValue]="null" disabled>Select a partner type</option>
+          <option *ngFor="let st of measuringUnits" [value]="st.id">{{ st.name }}</option>
+        </select>
+      </div>
+
+      <div class="mt-2">
+        <label for="product-description">Description</label><span> </span>
         <input type="text" id="product-description" class="form-control" formControlName="description" autofocus />
       </div>
 
@@ -80,6 +154,75 @@
         <input type="checkbox" id="car-isActive" class="form-check-input" formControlName="isActive" />
         <label class="form-check-label" for="car-isActive">Is Active</label>
       </div>
+
+
+      <div class="card-body p-2">
+        <table class="table table-sm table-bordered align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Material (ToConsume)</th>
+              <th>Unitate măsură</th>
+              <th>Cantitate</th>
+              <th>Acțiuni</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let m of selectedProduct.productBillOfMaterialsDtos; let i = index">
+
+              <!-- PRODUCT TO CONSUME -->
+              <td>
+                <select class="form-select form-select-sm" [(ngModel)]="m.toConsumeId"
+                  [ngModelOptions]="{standalone: true}">
+
+                  <option [ngValue]="null" disabled>Alege material</option>
+
+                  <option *ngFor="let p of products" [value]="p.product.id">
+                    {{ p.product.name }} ({{ p.product.class }})
+                  </option>
+
+                </select>
+              </td>
+
+              <!-- MEASURING UNIT -->
+              <td>
+                <select class="form-select form-select-sm" [(ngModel)]="m.measuringUnitId"
+                  [ngModelOptions]="{standalone: true}">
+                  <option [ngValue]="null" disabled>Alege UM</option>
+
+                  <option *ngFor="let u of measuringUnits" [value]="u.id">
+                    {{ u.name }}
+                  </option>
+                </select>
+              </td>
+
+              <!-- QTTY -->
+              <td>
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="m.qtty"
+                  [ngModelOptions]="{standalone: true}">
+              </td>
+
+              <td class="text-nowrap">
+                <button type="button"  class="btn btn-sm btn-outline-danger" (click)="deleteProductMaterial(i)">
+                  <i class="fa fa-trash"></i>
+                </button>
+              </td>
+
+            </tr>
+
+          </tbody>
+        </table>
+
+        <button type="button" class="btn btn-sm btn-success" (click)="addProductMaterial()">
+          <i class="fa fa-plus"></i> Adaugă material
+        </button>
+
+      </div>
+
+
+
+
     </form>
   </ng-template>
 

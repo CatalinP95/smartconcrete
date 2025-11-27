@@ -2,6 +2,8 @@ import type { CreateOrEditProductDto, GetProductForEditOutput, GetProductForView
 import { RestService, Rest } from '@abp/ng.core';
 import type { PagedResultDto } from '@abp/ng.core';
 import { Injectable } from '@angular/core';
+import type { ItemTypeDto } from '../item-types/dtos/models';
+import type { MeasuringUnitDto } from '../measuring-units/dtos/models';
 
 @Injectable({
   providedIn: 'root',
@@ -32,6 +34,22 @@ export class ProductsService {
     this.restService.request<any, PagedResultDto<GetProductForViewDto>>({
       method: 'GET',
       url: '/api/app/products',
+    },
+    { apiName: this.apiName,...config });
+  
+
+  getAllItemTypeForTableDropdown = (config?: Partial<Rest.Config>) =>
+    this.restService.request<any, ItemTypeDto[]>({
+      method: 'GET',
+      url: '/api/app/products/item-type-for-table-dropdown',
+    },
+    { apiName: this.apiName,...config });
+  
+
+  getAllMeasuringUnitForTableDropdown = (config?: Partial<Rest.Config>) =>
+    this.restService.request<any, MeasuringUnitDto[]>({
+      method: 'GET',
+      url: '/api/app/products/measuring-unit-for-table-dropdown',
     },
     { apiName: this.apiName,...config });
   

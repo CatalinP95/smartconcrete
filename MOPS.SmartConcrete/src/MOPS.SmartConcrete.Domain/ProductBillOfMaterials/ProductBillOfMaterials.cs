@@ -19,4 +19,10 @@ public class ProductBillOfMaterial : AuditedAggregateRoot<Guid>
     public Products.Product ToConsumeFk { get; set; }
 
     public virtual decimal Qtty { get; set; }
+
+
+    public virtual Guid? MeasuringUnitId { get; set; }
+
+    [ForeignKey("MeasuringUnitId")]
+    public MeasuringUnits.MeasuringUnit MeasuringUnitFk { get; set; }
 }

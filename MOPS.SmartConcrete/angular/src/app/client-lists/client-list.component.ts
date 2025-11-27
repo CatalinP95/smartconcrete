@@ -527,9 +527,8 @@ export class ClientListComponent implements OnInit {
     }
 
     // apel ANAF
-    this._anafsServiceProxy.getReportByCui(codFiscal).subscribe((result)=>{
-        console.log(result);
-
+    this._anafsServiceProxy.getReportByCui(codFiscal).pipe(first()).subscribe({
+      next: (result) => {
         if (!result?.succes) {
           this.toaster.warn(result?.message ?? 'Eroare ANAF', 'Ops');
           return;
@@ -581,8 +580,9 @@ export class ClientListComponent implements OnInit {
 
           this.resultAnaf = found;
         }
-      });
-      
+      },
+      error: () => { this.toaster.error('Eroare la comunicarea cu serverul ANAF.') }
+    });
   }
 
   async getAllCitiesBySelectedDistrict(districtIds: string[]): Promise<void> {

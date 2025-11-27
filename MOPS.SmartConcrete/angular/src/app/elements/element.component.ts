@@ -6,7 +6,7 @@ import {
   ReactiveFormsModule
 } from '@angular/forms';
 import { Component, inject, OnInit } from '@angular/core';
-import { DatePipe, CurrencyPipe, formatDate } from '@angular/common';
+import { DatePipe, CurrencyPipe, formatDate, CommonModule } from '@angular/common';
 import { NgbDatepickerModule, NgbDateStruct, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import {
@@ -26,12 +26,14 @@ import {
 } from '@abp/ng.theme.shared';
 import { ElementsService } from '../proxy/elements';
 import { CreateOrEditElementDto, GetElementForEditOutput, GetElementForViewDto, ElementDto } from '../proxy/elements/dtos';
+import { ProductsService } from '../proxy/products';
 
 
 @Component({
   selector: 'app-element',
   templateUrl: './element.component.html',
   imports: [
+    CommonModule,
     FormsModule,
     ReactiveFormsModule,
     NgbDatepickerModule,
@@ -48,16 +50,19 @@ import { CreateOrEditElementDto, GetElementForEditOutput, GetElementForViewDto, 
 export class ElementComponent implements OnInit {
   public readonly list = inject(ListService);
   private elementService = inject(ElementsService);
+  private productService = inject(ProductsService);
   private fb = inject(FormBuilder);
   private confirmation = inject(ConfirmationService);
 
   elements = [];
+  products = [];
   selectedElement = {} as GetElementForEditOutput;  // declare selectedElement
   form: FormGroup;
   isModalOpen = false;
 
   ngOnInit() {
     this.getElements();
+    this.getProducts();
   }
 
 
@@ -65,6 +70,14 @@ export class ElementComponent implements OnInit {
     this.elementService.getAll().subscribe((result) => {
       this.elements = result.items;
       console.log(this.elements);
+    });
+  }
+
+
+  getProducts() {
+    this.productService.getAll().subscribe((result) => {
+      this.products = result.items;
+      console.log(this.products);
     });
   }
 
@@ -96,8 +109,9 @@ export class ElementComponent implements OnInit {
   buildForm() {
     this.form = this.fb.group({
       name: [this.selectedElement.element.name || '', Validators.required],
-      isActive : [this.selectedElement.element.isActive || '', Validators.required],
+      isActive: [this.selectedElement.element.isActive || '', Validators.required],
     });
+    this.selectedElement.element.createOrEditElementXProductDtos = this.selectedElement?.element.createOrEditElementXProductDtos ?? [];
   }
 
   save() {
@@ -108,7 +122,10 @@ export class ElementComponent implements OnInit {
     const formValue = this.form.value;
     const requestData = {
       ...formValue,
-      id:this.selectedElement.element.id
+      createOrEditElementXProductDtos: this.selectedElement.element.createOrEditElementXProductDtos.map(a => ({
+        ...a,
+      })),
+      id: this.selectedElement.element.id
     };
 
     console.log(requestData)
@@ -120,6 +137,19 @@ export class ElementComponent implements OnInit {
       this.form.reset();
       this.getElements();
     });
+  }
+
+
+  addProduct() {
+    this.selectedElement.element.createOrEditElementXProductDtos.push({
+      id: null,
+      productId: null,
+    });
+  }
+
+  // DELETE ROW
+  deleteProduct(index: number) {
+    this.selectedElement.element.createOrEditElementXProductDtos.splice(index, 1);
   }
 
   private parseDate(value: string | Date): NgbDateStruct | null {

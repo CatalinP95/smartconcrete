@@ -110,6 +110,11 @@ public class SmartConcreteHttpApiHostModule : AbpModule
             });
         }
 
+        var services = context.Services;
+
+        services.AddSignalR(); // <- asigurã setup-ul corect
+
+
         ConfigureAuthentication(context);
         ConfigureUrls(configuration);
         ConfigureBundles();

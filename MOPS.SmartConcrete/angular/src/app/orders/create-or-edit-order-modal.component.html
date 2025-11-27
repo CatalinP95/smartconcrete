@@ -1,0 +1,225 @@
+<style>
+  ::ng-deep .modal.order-modal-98 .modal-dialog {
+    max-width: 98vw !important;
+    width: 98vw !important;
+    height: 98vh !important;
+    margin: auto;
+  }
+
+  ::ng-deep .modal.order-modal-98 .modal-content {
+    height: 98vh !important;
+  }
+</style>
+<ng-template #orderModalTpl style="max-width: 98vw;">
+  <div class="modal-header">
+    <h4 class="modal-title">
+      <span *ngIf="order.id">{{'::EditOrder' | abpLocalization }}</span>
+      <span *ngIf="!order.id">{{'::CreateNewOrder' | abpLocalization }}</span>
+    </h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+  </div>
+
+  <div class="modal-body">
+    <form #orderForm="ngForm" autocomplete="off" novalidate>
+      <div class="row g-2 mb-3">
+        <div class="col-md-4">
+          <label class="form-label">{{'::OrderCode' | abpLocalization }}</label>
+          <input class="form-control" [(ngModel)]="order.orderCode" name="orderCode" readonly />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">{{'::Status' | abpLocalization }}</label>
+          <select class="form-select" [(ngModel)]="order.statusId" name="statusId" [disabled]="disabledEditStatus">
+            <option *ngFor="let s of allStatuses" [ngValue]="s.id">{{ s.displayName }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">{{'::Client' | abpLocalization }}</label>
+          <select class="form-select" [(ngModel)]="order.clientId" name="clientId" [disabled]="disabledEditInput"
+            (ngModelChange)="onClientChanged()">
+            <option [ngValue]="null">-- {{'::SelectACompany' | abpLocalization }} --</option>
+            <option *ngFor="let c of allCompanys" [ngValue]="c.id">
+              {{ c.firstName }} {{ c.lastName }} | {{ c.numeClient }}
+            </option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{'::Address' | abpLocalization }}</label>
+          <select class="form-select" [(ngModel)]="order.addressId" name="addressId" [disabled]="disabledEditInput"
+            (ngModelChange)="onAddressChanged()">
+            <option [ngValue]="null">-- {{'::SelectACompanyAddress' | abpLocalization }} --</option>
+            <option *ngFor="let a of allCompanyAddresss" [ngValue]="a.id">{{ a.displayName }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-md-4">
+          <label class="form-label">{{'::ContactPerson' | abpLocalization }}</label>
+          <div class="input-group">
+            <input class="form-control" [(ngModel)]="order.contactPerson" name="contactPerson"
+              [readonly]="disabledEditInput" />
+            <button class="btn btn-outline-secondary" type="button" [disabled]="disabledEditInput"
+              (click)="onLoadContactList()">
+              <i class="fas fa-id-card"></i>
+            </button>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">{{'::Phone' | abpLocalization }}</label>
+          <input type="text" class="form-control" [(ngModel)]="order.phone" name="phone" [readonly]="disabledEditInput"
+            minlength="10" maxlength="15" pattern="^[0-9]*$" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">{{'::Data' | abpLocalization }}</label>
+          <input type="date" class="form-control" [ngModel]="order.date | date:'yyyy-MM-dd'"
+            (ngModelChange)="onDateChange($event)" name="date" [readonly]="disabledEditInput" />
+        </div>
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-md-3">
+          <label class="form-label">{{'::Hour' | abpLocalization }}</label>
+          <input type="time" class="form-control" [ngModel]="order.time" (ngModelChange)="order.time=$event" name="time"
+            [readonly]="disabledEditInput" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{'::Product' | abpLocalization }}</label>
+          <select class="form-select" [(ngModel)]="order.productId" name="productId" [disabled]="disabledEditInput"
+            (ngModelChange)="onProductChanged()">
+            <option [ngValue]="null">-- {{'::SelectAProduct' | abpLocalization }} --</option>
+            <option *ngFor="let p of allProducts" [ngValue]="p.id">{{ p.displayName }}</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{'::Pump' | abpLocalization }}</label>
+          <input class="form-control" [(ngModel)]="order.pump" name="pump" [readonly]="disabledEditInput" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{'::Restrictions' | abpLocalization }}</label>
+          <input class="form-control" [(ngModel)]="order.restrictions" name="restrictions"
+            [readonly]="disabledEditInput" />
+        </div>
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-md-3">
+          <label class="form-label">{{'::CastingElement' | abpLocalization }}</label>
+          <select class="form-select" [(ngModel)]="order.elementId" name="elementId" [disabled]="disabledEditInput">
+            <option [ngValue]="null">-- {{'::SelectAElement' | abpLocalization }} --</option>
+            <option *ngFor="let e of allElements" [ngValue]="e.id">{{ e.displayName }}</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">{{'::RequestVolume' | abpLocalization }}</label>
+          <input type="number" class="form-control" [(ngModel)]="order.requestVolume" name="requestVolume"
+            [readonly]="disabledEditInput" />
+        </div>
+
+        <!-- Dinamic station volumes -->
+        <ng-container *ngFor="let st of (order.orderXStation || []); let i = index">
+          <div class="col-md-3">
+            <label class="form-label">{{ st.stationName }}</label>
+            <input type="number" class="form-control" [(ngModel)]="st.orderXStation.qtty" name="qtty{{i}}"
+              [readonly]="disabledEditInput" />
+          </div>
+        </ng-container>
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-md-4">
+          <label class="form-label text-danger fw-bold">{{'::Obs' | abpLocalization }}</label>
+          <textarea class="form-control" [(ngModel)]="order.obs" name="obs" [readonly]="disabledEditInput"></textarea>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{'::DeliveredVolume' | abpLocalization }}</label>
+          <input type="number" class="form-control" [(ngModel)]="order.deliveredVolume" name="deliveredVolume"
+            readonly />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">{{'::RamasDeLivrat' | abpLocalization }}</label>
+          <input type="number" class="form-control" [value]="(order.requestVolume || 0) - (order.deliveredVolume || 0)"
+            readonly />
+        </div>
+
+      </div>
+
+      <div class="mb-2 d-flex justify-content-between align-items-center">
+        <h5>{{'::Deliveries' | abpLocalization }}</h5>
+        <button class="btn btn-sm btn-primary" type="button" (click)="createDelivery()"
+          [disabled]="disabledEditAviz || !permissionToAdd">
+          <i class="fas fa-plus"></i> {{'::NewDelivery' | abpLocalization }}
+        </button>
+      </div>
+
+      <ngx-datatable class="bootstrap table-sm" [rows]="deliveriesRows" [columnMode]="'force'" [headerHeight]="36"
+        [footerHeight]="40" [rowHeight]="'auto'" [limit]="10">
+        <ngx-datatable-column [width]="180" [name]="'Actions'">
+          <ng-template let-row="row" ngx-datatable-cell-template>
+            <button class="btn btn-warning btn-sm me-1" (click)="editDelivery(row)">
+              <i class="fas fa-pencil-alt"></i>
+            </button>
+            <button class="btn btn-danger btn-sm" (click)="deleteDelivery(row)">
+              <i class="fas fa-trash"></i>
+            </button>
+          </ng-template>
+        </ngx-datatable-column>
+        <ngx-datatable-column prop="statusDisplayProperty" [name]="l('Status')"></ngx-datatable-column>
+        <ngx-datatable-column prop="stationName" [name]="l('Station')"></ngx-datatable-column>
+        <ngx-datatable-column prop="delivery.qttyDeliver" [name]="l('QttyDeliver')"></ngx-datatable-column>
+        <ngx-datatable-column prop="delivery.qttyReturn" [name]="l('QttyReturn')"></ngx-datatable-column>
+        <ngx-datatable-column prop="delivery.noticeExp" [name]="l('Notice1')"></ngx-datatable-column>
+        <ngx-datatable-column prop="delivery.qtty" [name]="l('Qtty1')"></ngx-datatable-column>
+        <ngx-datatable-column prop="delivery.notice2" [name]="l('Notice2')"></ngx-datatable-column>
+        <ngx-datatable-column prop="delivery.qtty2" [name]="l('Qtty2')"></ngx-datatable-column>
+        <ngx-datatable-column prop="delivery.car" [name]="l('LicensePlate')"></ngx-datatable-column>
+        <ngx-datatable-column prop="delivery.driver" [name]="l('Driver')"></ngx-datatable-column>
+      </ngx-datatable>
+    </form>
+  </div>
+
+  <div class="modal-footer">
+    <div class="col-md-4">
+      <label class="form-label fw-bold fs-6">{{'::Status' | abpLocalization }}</label>
+      <select class="form-select" [(ngModel)]="order.statusId" name="statusIdFooter" [disabled]="disabledEditStatus">
+        <option *ngFor="let s of allStatuses" [ngValue]="s.id">{{ s.displayName }}</option>
+      </select>
+    </div>
+    <button class="btn btn-secondary" type="button" (click)="close()">{{'::Close' | abpLocalization }}</button>
+    <button class="btn btn-primary" type="button" [disabled]="disabledEditStatus" (click)="save()">
+      <i class="fa fa-save"></i> {{'::Save' | abpLocalization }}
+    </button>
+    <button class="btn btn-success" type="button" [disabled]="disabledEditStatus" (click)="saveAndClose()">
+      <i class="fa fa-save"></i> {{'::SaveAndClose' | abpLocalization }}
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #contactsModalTpl>
+  <div class="modal-header">
+    <h5 class="modal-title">{{ '::Lista contact-person' | abpLocalization }}</h5>
+    <button type="button" class="btn-close" (click)="contactModalRef?.close()"></button>
+  </div>
+
+  <!-- Modal secundar contacte -->
+  <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+    <ngx-datatable class="bootstrap" [rows]="allContactList" [columnMode]="'force'" [headerHeight]="36"
+      [footerHeight]="40" [rowHeight]="'auto'" [limit]="8">
+      <ngx-datatable-column prop="firstName" [name]="'::Name' | abpLocalization"></ngx-datatable-column>
+      <ngx-datatable-column prop="phone" [name]="'::Phone' | abpLocalization"></ngx-datatable-column>
+      <ngx-datatable-column [width]="140" [name]="'::Actions' | abpLocalization">
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          <button class="btn btn-sm btn-primary" (click)="onRowSelect(row)">
+            {{ '::Select' | abpLocalization }}
+          </button>
+        </ng-template>
+      </ngx-datatable-column>
+    </ngx-datatable>
+  </div>
+</ng-template>
+
+<createOrEditDeliveryModal #createOrEditDeliveryModal (modalSave)="onDeliveryModalClose($event)">
+</createOrEditDeliveryModal>

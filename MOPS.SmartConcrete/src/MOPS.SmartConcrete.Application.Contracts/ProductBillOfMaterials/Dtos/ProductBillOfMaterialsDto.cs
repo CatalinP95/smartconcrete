@@ -10,12 +10,9 @@ namespace MOPS.SmartConcrete.Products.Dtos
 
         public virtual Guid ToConsumeId { get; set; }
 
+        public virtual Guid? MeasuringUnitId { get; set; }
+
         public virtual decimal Qtty { get; set; }
 
-        public virtual string Code { get; set; }
-
-        public virtual string Description { get; set; }
-
-        public virtual string Class { get; set; }
     }
 }

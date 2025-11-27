@@ -24,16 +24,50 @@ export const APP_ROUTES: Routes = [
     loadChildren: () => import('@abp/ng.setting-management').then(c => c.createRoutes()),
   },
   {
+    path: 'cars',
+    loadComponent: () => import('./car/car.component').then(c => c.CarComponent),
+    canActivate: [authGuard, permissionGuard],
+  },
+  {
+    path: 'partners',
+    loadComponent: () => import('./partners/partner.component').then(c => c.PartnerComponent),
+    canActivate: [authGuard, permissionGuard],
+  },
+  {
+    path: 'positions',
+    loadComponent: () => import('./positions/position.component').then(c => c.PositionComponent),
+    canActivate: [authGuard, permissionGuard],
+    data: { requiredPolicy: 'SmartConcrete.Positions' }
+  },
+  {
+    path: 'measuringUnit',
+    loadComponent: () => import('./measuring-unit/measuring-unit.component').then(c => c.MeasuringUnitComponent),
+    canActivate: [authGuard, permissionGuard],
+    data: { requiredPolicy: 'SmartConcrete.MeasuringUnits' }
+  },
+  {
+    path: 'statues',
+    loadComponent: () => import('./statuses/status.component').then(c => c.StatusComponent),
+    canActivate: [authGuard, permissionGuard],
+    data: { requiredPolicy: 'SmartConcrete.Status' }
+  },
+  {
+    path: 'status-type',
+    loadComponent: () => import('./status-type/status-type.component').then(c => c.StatusTypeComponent),
+    canActivate: [authGuard, permissionGuard],
+    data: { requiredPolicy: 'SmartConcrete.StatusTypes' }
+  },
+  {
     path: 'station',
     loadComponent: () => import('./stations/station.component').then(c => c.StationComponent),
     canActivate: [authGuard, permissionGuard],
     data: { requiredPolicy: 'SmartConcrete.Stations' }
   },
   {
-    path: 'products',
-    loadComponent: () => import('./products/product.component').then(c => c.ProductComponent),
+    path: 'series',
+    loadComponent: () => import('./series/series.component').then(c => c.SeriesComponent),
     canActivate: [authGuard, permissionGuard],
-    data: { requiredPolicy: 'SmartConcrete.Products' }
+    data: { requiredPolicy: 'SmartConcrete.Series' }
   },
   {
     path: 'elements',
@@ -42,20 +76,39 @@ export const APP_ROUTES: Routes = [
     data: { requiredPolicy: 'SmartConcrete.Elements' }
   },
   {
-    path: 'client-lists',
-    loadComponent: () => import('./client-lists/client-list.component').then(c => c.ClientListComponent),
+    path: 'itemTypes',
+    loadComponent: () => import('./itemTypes/item-type.component').then(c => c.ItemTypeComponent),
     canActivate: [authGuard, permissionGuard],
-    data: { requiredPolicy: 'SmartConcrete.ClientLists' }
+    data: { requiredPolicy: 'SmartConcrete.ItemTypes' }
   },
   {
-    path: 'cars',
-    loadComponent: () => import('./car/car.component').then(c => c.CarComponent),
+    path: 'products',
+    loadComponent: () => import('./products/product.component').then(c => c.ProductComponent),
     canActivate: [authGuard, permissionGuard],
+    data: { requiredPolicy: 'SmartConcrete.Products' }
+  },
+  {
+    path: 'mentions',
+    loadComponent: () => import('./mentions/mention.component').then(c => c.MentionComponent),
+    canActivate: [authGuard, permissionGuard],
+    data: { requiredPolicy: 'SmartConcrete.Mentions' }
   },
   {
     path: 'drivers',
     loadComponent: () => import('./drivers/driver.component').then(c => c.DriverComponent),
     canActivate: [authGuard, permissionGuard],
     data: { requiredPolicy: 'SmartConcrete.Drivers' }
+  },
+  {
+    path: 'client-lists',
+    loadComponent: () => import('./client-lists/client-list.component').then(c => c.ClientListComponent),
+    canActivate: [authGuard, permissionGuard],
+    data: { requiredPolicy: 'SmartConcrete.ClientLists' }
+  },
+  {
+    path: 'orders',
+    loadComponent: () => import('./orders/order.component').then(c => c.OrderComponent),
+    canActivate: [authGuard, permissionGuard],
+    data: { requiredPolicy: 'SmartConcrete.Orders' }
   },
 ];

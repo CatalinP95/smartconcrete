@@ -4,10 +4,8 @@ export interface CreateOrEditProductBillOfMaterialsDto {
   id?: string;
   toProduceId?: string;
   toConsumeId?: string;
+  measuringUnitId?: string;
   qtty: number;
-  code?: string;
-  description?: string;
-  class?: string;
 }
 
 export interface CreateOrEditProductDto {
@@ -26,6 +24,7 @@ export interface GetProductForEditOutput {
   product: CreateOrEditProductDto;
   itemTypeName?: string;
   measuringUnitName?: string;
+  productBillOfMaterialsDtos: ProductBillOfMaterialsDto[];
 }
 
 export interface GetProductForViewDto {
@@ -37,10 +36,8 @@ export interface GetProductForViewDto {
 export interface ProductBillOfMaterialsDto extends AuditedEntityDto<string> {
   toProduceId?: string;
   toConsumeId?: string;
+  measuringUnitId?: string;
   qtty: number;
-  code?: string;
-  description?: string;
-  class?: string;
 }
 
 export interface ProductDto {
