@@ -12,7 +12,7 @@ function configureRoutes() {
   routes.add([
     {
       path: '/',
-      name: 'Home',
+      name: 'Predictii',
       iconClass: 'fas fa-home',
       order: 1,
       layout: eLayoutType.application,

@@ -34,6 +34,7 @@ using MOPS.SmartConcrete.Deliveries.Dtos;
 using Volo.Abp;
 using MOPS.SmartConcrete.Mentions.Dtos;
 using MOPS.SmartConcrete.Mentions;
+using System.Net.Http;
 
 namespace MOPS.SmartConcrete.Orders
 {
@@ -56,6 +57,7 @@ namespace MOPS.SmartConcrete.Orders
         private readonly IRepository<Station, Guid> _stationRepository;
         private readonly IRepository<Mention, Guid> _mentionRepository;
         private readonly IRepository<ElementXProduct.ElementXProduct, Guid> _elementXProductRepository;
+        private readonly IRepository <WeeklyProductConsumption , int> _weeklyProductConsumptionRepository;
         private readonly IHubContext<OrdersHub> _hubContext;
         private readonly IConfiguration _configuration;
 
@@ -76,6 +78,7 @@ namespace MOPS.SmartConcrete.Orders
             IRepository<Station, Guid> stationRepository,
             IRepository<Mention, Guid> mentionRepository,
             IRepository<ElementXProduct.ElementXProduct, Guid> elementXProductRepository,
+            IRepository<WeeklyProductConsumption, int> weeklyProductConsumptionRepository,  
             IHubContext<OrdersHub> hubContext,
             IConfiguration configuration)
         {
@@ -95,6 +98,7 @@ namespace MOPS.SmartConcrete.Orders
             _lookup_contactRepository = lookup_contactRepository;
             _mentionRepository = mentionRepository;
             _elementXProductRepository = elementXProductRepository;
+            _weeklyProductConsumptionRepository = weeklyProductConsumptionRepository;   
             _hubContext = hubContext;
             _configuration = configuration;
         }
@@ -819,6 +823,38 @@ namespace MOPS.SmartConcrete.Orders
                 Id = t.ElementFk.Id,
                 DisplayName = t.ElementFk.Name ?? "",
             }).ToList();
+        }
+
+
+        public async Task<List<WeeklyProductConsumption>> GetWeeklyProductConsumption()
+        {
+            var query = await _weeklyProductConsumptionRepository.GetQueryableAsync();
+            var exp = query;
+            return exp.ToList();
+        }
+
+        public async Task<PredictionNextWeek> GetPredictionNextWeek()
+        {
+
+            PredictionNextWeek predictionNextWeek = new PredictionNextWeek
+            {
+                PredictionByItem = new List<PredictionByItem>()
+            };
+
+            HttpClient httpClient = new HttpClient();
+            string apiUrl = "https://api.example.com/predictions"; // Înlocuiește cu URL-ul real al API-ului
+            HttpResponseMessage response = await httpClient.GetAsync(apiUrl);
+            if (response.IsSuccessStatusCode)
+            {
+                string jsonResponse = await response.Content.ReadAsStringAsync();
+                predictionNextWeek = System.Text.Json.JsonSerializer.Deserialize<PredictionNextWeek>(jsonResponse);
+            } else
+            {
+                throw new Exception($"Eroare la apelarea API-ului: {response.StatusCode}");
+            }
+
+
+            return predictionNextWeek;
         }
 
         public async Task<List<MentionDto>> GetMentionByStation(Guid stationId)
