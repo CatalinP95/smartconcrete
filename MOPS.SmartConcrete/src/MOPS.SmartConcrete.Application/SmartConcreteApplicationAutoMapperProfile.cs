@@ -55,7 +55,7 @@ public class SmartConcreteApplicationAutoMapperProfile : Profile
         /* You can configure your AutoMapper mapping configuration here.
          * Alternatively, you can split your mapping configurations
          * into multiple profile classes for a better organization. */
-
+        CreateMap<PredictionByItem, PredictionNextWeek>().ReverseMap();
         CreateMap<ElementXProduct.ElementXProduct, ElementXProductDto>().ReverseMap();
         CreateMap<CreateOrEditElementXProductDto, ElementXProduct.ElementXProduct>().ReverseMap();
 

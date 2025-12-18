@@ -90,8 +90,7 @@ export class CreateOrEditDeliveryModalComponent implements OnInit {
             this.delivery.delivery.orderId = order.id;
             this.delivery.delivery.address = (order as any).address;
             this.delivery.delivery.qttyOrder = order.requestVolume;
-            this.delivery.delivery.qtty = 3;
-            this.delivery.delivery.qtty2 = 6;
+            this.delivery.delivery.qtty = 9;
             this.delivery.delivery.qttyReturn = 0;
             this.delivery.clientDisplayProperty = order['client'];
             this.delivery.orderOrderCode = order.orderCode;
@@ -100,7 +99,7 @@ export class CreateOrEditDeliveryModalComponent implements OnInit {
 
 
             this.initialQttyDeliver = Number(order.deliveredVolume) || 0;
-            this.qttyDeliver = this.initialQttyDeliver + this.delivery.delivery.qtty + this.delivery.delivery.qtty2;
+            this.qttyDeliver = this.initialQttyDeliver + this.delivery.delivery.qtty;
         } else {
             this.delivery = structuredClone(delivery);
             this.delivery.orderOrderCode = this.order.orderCode;
@@ -110,8 +109,7 @@ export class CreateOrEditDeliveryModalComponent implements OnInit {
             this.delivery.delivery.isReadOnly = delivery.isReadOnly;
             this.initialQttyDeliver =
                 Number(order.deliveredVolume || 0) -
-                Number(this.delivery.delivery.qtty || 0) -
-                Number(this.delivery.delivery.qtty2 || 0);
+                Number(this.delivery.delivery.qtty || 0);
             this.qttyDeliver = Number(order.deliveredVolume || 0);
         }
 
@@ -161,8 +159,7 @@ export class CreateOrEditDeliveryModalComponent implements OnInit {
     qttyChange(): void {
         const d = this.delivery.delivery;
         d.qtty = Number(d.qtty || 0);
-        d.qtty2 = Number(d.qtty2 || 0);
-        this.qttyDeliver = (this.initialQttyDeliver || 0) + d.qtty + d.qtty2;
+        this.qttyDeliver = (this.initialQttyDeliver || 0) + d.qtty; 
     }
 
     /** Dropdown loads */
@@ -179,7 +176,7 @@ export class CreateOrEditDeliveryModalComponent implements OnInit {
     async onStationChanged(): Promise<void> {
         const d = this.delivery.delivery;
         let series = d.noticeExp;
-        if (d.notice2?.startsWith('FN')) series = d.notice2;
+
 
         const result = await this.deliveriesService
             .getNextCodesByStationIdAndSeries(d.stationId, series)
@@ -187,7 +184,6 @@ export class CreateOrEditDeliveryModalComponent implements OnInit {
 
         if (result?.success) {
             d.noticeExp = result.notice1;
-            d.notice2 = result.notice2;
         }
     }
 
@@ -195,7 +191,6 @@ export class CreateOrEditDeliveryModalComponent implements OnInit {
     async save(): Promise<void> {
         const d = structuredClone(this.delivery.delivery);
         d.qtty = Number(d.qtty || 0);
-        d.qtty2 = Number(d.qtty2 || 0);
         d.qttyReturn = Number(d.qttyReturn || 0);
 
         if (!d.car || !d.driver) {
@@ -208,16 +203,9 @@ export class CreateOrEditDeliveryModalComponent implements OnInit {
             return;
         }
 
-        if (
-            d.noticeExp === d.notice2 &&
-            d.noticeExp &&
-            (!d.noticeExp.startsWith('FN.') || !d.notice2.startsWith('FN.'))
-        ) {
-            this.toaster.warn('Numarul de aviz trebuie sa fie unic');
-            return;
-        }
 
-        const qttyDeliver = d.qtty + d.qtty2;
+
+        const qttyDeliver = d.qtty;
         if (d.qttyReturn > qttyDeliver) {
             this.toaster.warn('Cantitatea returnata nu poate fi mai mare decat cantitatile 1 si 2');
             return;

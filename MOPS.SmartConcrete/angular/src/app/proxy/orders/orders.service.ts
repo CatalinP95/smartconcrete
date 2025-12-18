@@ -1,5 +1,5 @@
 import type { CreateOrEditOrderDto, GetAllOrdersInput, GetOrderForEditOutput, OrderCompanyAddressLookupTableDto, OrderElementLookupTableDto, OrderProductLookupTableDto, OrderStatusLookupTableDto, ResponseOrderId } from './dtos/models';
-import type { OrdersAppService_ResponseOrderNo } from './models';
+import type { GetPredictionNextWeek, OrdersAppService_ResponseOrderNo, PredictionByItem, WeeklyProductConsumption } from './models';
 import { RestService, Rest } from '@abp/ng.core';
 import { Injectable } from '@angular/core';
 import type { ClientListDto } from '../client-lists/dtos/models';
@@ -105,6 +105,14 @@ export class OrdersService {
     { apiName: this.apiName,...config });
   
 
+  getConsumtionLastWeek = (config?: Partial<Rest.Config>) =>
+    this.restService.request<any, PredictionByItem[]>({
+      method: 'GET',
+      url: '/api/app/orders/consumtion-last-week',
+    },
+    { apiName: this.apiName,...config });
+  
+
   getMentionByStationByStationId = (stationId: string, config?: Partial<Rest.Config>) =>
     this.restService.request<any, MentionDto[]>({
       method: 'GET',
@@ -138,10 +146,44 @@ export class OrdersService {
     { apiName: this.apiName,...config });
   
 
+  getPredictionForNextWeek = (config?: Partial<Rest.Config>) =>
+    this.restService.request<any, GetPredictionNextWeek>({
+      method: 'GET',
+      url: '/api/app/orders/prediction-for-next-week',
+    },
+    { apiName: this.apiName,...config });
+  
+
   getStationForNewOrder = (config?: Partial<Rest.Config>) =>
     this.restService.request<any, GetOrderXStationForEditOutput[]>({
       method: 'GET',
       url: '/api/app/orders/station-for-new-order',
+    },
+    { apiName: this.apiName,...config });
+  
+
+  getWeeklyProductConsumption = (config?: Partial<Rest.Config>) =>
+    this.restService.request<any, WeeklyProductConsumption[]>({
+      method: 'GET',
+      url: '/api/app/orders/weekly-product-consumption',
+    },
+    { apiName: this.apiName,...config });
+  
+
+  predictionNextWeekByInput = (input: GetPredictionNextWeek, config?: Partial<Rest.Config>) =>
+    this.restService.request<any, void>({
+      method: 'POST',
+      url: '/api/app/orders/prediction-next-week',
+      body: input,
+    },
+    { apiName: this.apiName,...config });
+  
+
+  pythonPredictionNextWeekByInput = (input: GetPredictionNextWeek, config?: Partial<Rest.Config>) =>
+    this.restService.request<any, void>({
+      method: 'POST',
+      url: '/api/app/orders/python-prediction-next-week',
+      body: input,
     },
     { apiName: this.apiName,...config });
 

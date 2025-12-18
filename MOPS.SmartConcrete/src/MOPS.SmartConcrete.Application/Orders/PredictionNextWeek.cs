@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace MOPS.SmartConcrete.Orders
 {
-    public class PredictionNextWeek
+    public class GetPredictionNextWeek
     {
         public List<PredictionByItem> PredictionByItem { get; set; }
     }

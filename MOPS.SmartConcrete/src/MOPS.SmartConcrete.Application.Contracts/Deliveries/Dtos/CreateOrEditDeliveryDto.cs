@@ -12,9 +12,6 @@ namespace MOPS.SmartConcrete.Deliveries.Dtos
 
         public decimal Qtty { get; set; }
 
-        public decimal Qtty2 { get; set; }
-
-        public string? Notice2 { get; set; }
 
         public int CrtNo { get; set; }
 

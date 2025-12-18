@@ -32,7 +32,7 @@ public class SmartConcreteDbContext :
 {
     /* Add DbSet properties for your Aggregate Roots / Entities here. */
 
-    
+    public DbSet<PredictionNextWeek> PredictionNextWeek { get; set; }
     public DbSet<WeeklyProductConsumption> WeeklyProductConsumption { get; set; }
     public DbSet<ElementXProduct.ElementXProduct> ElementXProduct { get; set; }
     public DbSet<Order> Order { get; set; }

@@ -58,6 +58,7 @@ namespace MOPS.SmartConcrete.Orders
         private readonly IRepository<Mention, Guid> _mentionRepository;
         private readonly IRepository<ElementXProduct.ElementXProduct, Guid> _elementXProductRepository;
         private readonly IRepository <WeeklyProductConsumption , int> _weeklyProductConsumptionRepository;
+        private readonly IRepository<PredictionNextWeek, int> _predictionNextWeekRepository;
         private readonly IHubContext<OrdersHub> _hubContext;
         private readonly IConfiguration _configuration;
 
@@ -78,7 +79,8 @@ namespace MOPS.SmartConcrete.Orders
             IRepository<Station, Guid> stationRepository,
             IRepository<Mention, Guid> mentionRepository,
             IRepository<ElementXProduct.ElementXProduct, Guid> elementXProductRepository,
-            IRepository<WeeklyProductConsumption, int> weeklyProductConsumptionRepository,  
+            IRepository<WeeklyProductConsumption, int> weeklyProductConsumptionRepository,
+            IRepository<PredictionNextWeek, int> predictionNextWeekRepository,
             IHubContext<OrdersHub> hubContext,
             IConfiguration configuration)
         {
@@ -98,7 +100,8 @@ namespace MOPS.SmartConcrete.Orders
             _lookup_contactRepository = lookup_contactRepository;
             _mentionRepository = mentionRepository;
             _elementXProductRepository = elementXProductRepository;
-            _weeklyProductConsumptionRepository = weeklyProductConsumptionRepository;   
+            _weeklyProductConsumptionRepository = weeklyProductConsumptionRepository;
+            _predictionNextWeekRepository = predictionNextWeekRepository;
             _hubContext = hubContext;
             _configuration = configuration;
         }
@@ -825,37 +828,78 @@ namespace MOPS.SmartConcrete.Orders
             }).ToList();
         }
 
+        [AllowAnonymous]
+        public async Task<List<PredictionByItem>> GetConsumtionLastWeek()
+        {
+            List<PredictionByItem> result = new List<PredictionByItem>();
 
+            var query = await _weeklyProductConsumptionRepository.WithDetailsAsync();
+
+            // Găsim ultima săptămână din tabel
+            var lastWeekStart = await query
+                .MaxAsync(x => x.WeekStart);
+
+            if (lastWeekStart == null)
+                return new List<PredictionByItem>();
+
+            var lastWeekEnd = lastWeekStart.AddDays(6);
+
+            // Selectăm consumul pentru acea săptămână
+            var data = await query
+                .Where(x => x.WeekStart == lastWeekStart && x.WeekEnd == lastWeekEnd)
+                .Select(x => new PredictionByItem
+                {
+                    ProductId = x.ProductId,
+                    ProductName = x.ProductName,
+                    PredictedConsumption = x.TotalConsumed
+                })
+                .ToListAsync();
+
+
+            return data;
+
+        }
+        [AllowAnonymous]
         public async Task<List<WeeklyProductConsumption>> GetWeeklyProductConsumption()
         {
             var query = await _weeklyProductConsumptionRepository.GetQueryableAsync();
             var exp = query;
             return exp.ToList();
         }
-
-        public async Task<PredictionNextWeek> GetPredictionNextWeek()
+        [AllowAnonymous]
+        public async void PredictionNextWeek(GetPredictionNextWeek input)
         {
-
-            PredictionNextWeek predictionNextWeek = new PredictionNextWeek
+            DateTime dateTime = DateTime.Now;
+           foreach(var prod in input.PredictionByItem)
             {
-                PredictionByItem = new List<PredictionByItem>()
-            };
-
-            HttpClient httpClient = new HttpClient();
-            string apiUrl = "https://api.example.com/predictions"; // Înlocuiește cu URL-ul real al API-ului
-            HttpResponseMessage response = await httpClient.GetAsync(apiUrl);
-            if (response.IsSuccessStatusCode)
-            {
-                string jsonResponse = await response.Content.ReadAsStringAsync();
-                predictionNextWeek = System.Text.Json.JsonSerializer.Deserialize<PredictionNextWeek>(jsonResponse);
-            } else
-            {
-                throw new Exception($"Eroare la apelarea API-ului: {response.StatusCode}");
+                var newprd = ObjectMapper.Map<PredictionByItem, PredictionNextWeek>(prod);
+                newprd.Moment = dateTime;
+                newprd.TotalConsumed = prod.PredictedConsumption;
+                await _predictionNextWeekRepository.InsertAsync(newprd);
             }
-
-
-            return predictionNextWeek;
         }
+
+
+
+        public async Task<GetPredictionNextWeek> GetPredictionForNextWeek()
+        {
+            GetPredictionNextWeek result = new GetPredictionNextWeek();
+            result.PredictionByItem = new List<PredictionByItem>();
+
+            var query = await _predictionNextWeekRepository.GetQueryableAsync();
+            var maxDate = query.Max(t => t.Moment);
+
+            var exp = query.Where(t=>t.Moment == maxDate);
+            result.PredictionByItem = exp.Select(t => new PredictionByItem
+            {
+                ProductId = t.ProductId,
+                ProductName = t.ProductName,
+                PredictedConsumption = t.TotalConsumed
+            }).ToList();
+
+            return result;
+        }
+
 
         public async Task<List<MentionDto>> GetMentionByStation(Guid stationId)
         {

@@ -20,7 +20,7 @@ namespace MOPS.SmartConcrete.Deliveries.Dtos
 
         public string Notice1Filter { get; set; }
 
-        public string Notice2Filter { get; set; }
+
 
         public int? MaxCrtNoFilter { get; set; }
         public int? MinCrtNoFilter { get; set; }

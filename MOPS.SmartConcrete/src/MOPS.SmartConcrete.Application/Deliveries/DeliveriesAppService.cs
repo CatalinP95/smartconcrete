@@ -72,7 +72,6 @@ namespace MOPS.SmartConcrete.Deliveries
             public bool success { get; set; }
             public Error error { get; set; }
             public string Notice1 { get; set; }
-            public string Notice2 { get; set; }
         }
 
         public async Task<ResponseNoticeNumber> GetNextCodes(Guid StationId, string? Series)
@@ -96,7 +95,6 @@ namespace MOPS.SmartConcrete.Deliveries
                 {
                     result.success = true;
                     result.Notice1 = reader["code1"] as string ?? reader["code1"]?.ToString();
-                    result.Notice2 = reader["code2"] as string ?? reader["code2"]?.ToString();
                 }
             } catch (Exception ex)
             {
@@ -127,16 +125,13 @@ namespace MOPS.SmartConcrete.Deliveries
             // Filtre 1:1 cu logica existentă
             if (!string.IsNullOrWhiteSpace(input.Filter))
                 qDelivery = qDelivery.Where(e =>
-                    (e.NoticeExp ?? "").Contains(input.Filter) ||
-                    (e.Notice2 ?? "").Contains(input.Filter));
+                    (e.NoticeExp ?? "").Contains(input.Filter));
 
             if (input.MinDateFilter != null) qDelivery = qDelivery.Where(e => e.Date >= input.MinDateFilter);
             if (input.MaxDateFilter != null) qDelivery = qDelivery.Where(e => e.Date <= input.MaxDateFilter);
             if (!string.IsNullOrWhiteSpace(input.NoticeExpFilter)) qDelivery = qDelivery.Where(e => e.NoticeExp.Contains(input.NoticeExpFilter));
             if (input.MinQttyFilter != null) qDelivery = qDelivery.Where(e => e.Qtty >= input.MinQttyFilter);
             if (input.MaxQttyFilter != null) qDelivery = qDelivery.Where(e => e.Qtty <= input.MaxQttyFilter);
-            if (input.MinQttyFilter != null) qDelivery = qDelivery.Where(e => e.Qtty2 >= input.MinQttyFilter);
-            if (input.MaxQttyFilter != null) qDelivery = qDelivery.Where(e => e.Qtty2 <= input.MaxQttyFilter);
             if (input.MinCrtNoFilter != null) qDelivery = qDelivery.Where(e => e.CrtNo >= input.MinCrtNoFilter);
             if (input.MaxCrtNoFilter != null) qDelivery = qDelivery.Where(e => e.CrtNo <= input.MaxCrtNoFilter);
             if (input.MinQttyOrderFilter != null) qDelivery = qDelivery.Where(e => e.QttyOrder >= input.MinQttyOrderFilter);
@@ -184,8 +179,6 @@ namespace MOPS.SmartConcrete.Deliveries
                     o.Date,
                     o.NoticeExp,
                     o.Qtty,
-                    o.Qtty2,
-                    o.Notice2,
                     o.CrtNo,
                     o.QttyOrder,
                     o.QttyDeliver,
@@ -217,8 +210,6 @@ namespace MOPS.SmartConcrete.Deliveries
                         Date = o.Date,
                         NoticeExp = o.NoticeExp,
                         Qtty = o.Qtty,
-                        Qtty2 = o.Qtty2,
-                        Notice2 = o.Notice2,
                         CrtNo = o.CrtNo,
                         QttyOrder = o.QttyOrder,
                         QttyDeliver = o.QttyDeliver,
@@ -281,8 +272,6 @@ namespace MOPS.SmartConcrete.Deliveries
                     o.Date,
                     o.NoticeExp,
                     o.Qtty,
-                    o.Qtty2,
-                    o.Notice2,
                     o.CrtNo,
                     o.QttyOrder,
                     o.QttyDeliver,
@@ -321,8 +310,6 @@ namespace MOPS.SmartConcrete.Deliveries
                         Date = o.Date.Date.Add(o.CreationTime.TimeOfDay),
                         NoticeExp = o.NoticeExp,
                         Qtty = o.Qtty,
-                        Qtty2 = o.Qtty2,
-                        Notice2 = o.Notice2,
                         CrtNo = o.CrtNo,
                         QttyOrder = o.QttyOrder,
                         QttyDeliver = o.QttyDeliver,
@@ -444,7 +431,7 @@ namespace MOPS.SmartConcrete.Deliveries
 
             var avize = new List<string>();
             if (!string.IsNullOrEmpty(input.NoticeExp)) { avize.Add(input.NoticeExp); }
-            if (!string.IsNullOrEmpty(input.Notice2)) { avize.Add(input.Notice2); }
+           
 
             var resultCheck = await CheckIfExistSeriesAviz(avize, input.StationId.Value);
             if (!resultCheck.success)
@@ -482,7 +469,7 @@ namespace MOPS.SmartConcrete.Deliveries
 
             var avize = new List<string>();
             if (!string.IsNullOrEmpty(input.NoticeExp) && delivery.NoticeExp != input.NoticeExp) avize.Add(input.NoticeExp);
-            if (!string.IsNullOrEmpty(input.Notice2) && delivery.Notice2 != input.Notice2) avize.Add(input.Notice2);
+    
 
             if (avize.Count > 0)
             {
@@ -611,7 +598,7 @@ namespace MOPS.SmartConcrete.Deliveries
 
             var q = (await _deliveryRepository.GetQueryableAsync())
                 .Include(t => t.OrderFk)
-                .Where(d => avize.Contains(d.NoticeExp) || avize.Contains(d.Notice2));
+                .Where(d => avize.Contains(d.NoticeExp));
 
             var deliveries = await q.ToListAsync();
 
@@ -622,8 +609,7 @@ namespace MOPS.SmartConcrete.Deliveries
                 if (!string.IsNullOrEmpty(delivery.NoticeExp) && avize.Contains(delivery.NoticeExp) && !deliveryOrder.ContainsKey(delivery.NoticeExp))
                     deliveryOrder.Add(delivery.NoticeExp, delivery.OrderFk?.OrderCode);
 
-                if (!string.IsNullOrEmpty(delivery.Notice2) && avize.Contains(delivery.Notice2) && !deliveryOrder.ContainsKey(delivery.Notice2))
-                    deliveryOrder.Add(delivery.Notice2, delivery.OrderFk?.OrderCode);
+         
             }
 
             var messages = new List<string>();
@@ -638,30 +624,10 @@ namespace MOPS.SmartConcrete.Deliveries
             } else if (avize.Count == 2)
             {
                 string aviz1 = avize[0];
-                string aviz2 = avize[1];
 
                 bool aviz1Exists = deliveryOrder.ContainsKey(aviz1);
-                bool aviz2Exists = deliveryOrder.ContainsKey(aviz2);
 
-                if (aviz1 != aviz2)
-                {
-                    if (aviz1Exists && aviz2Exists)
-                    {
-                        string order1 = deliveryOrder[aviz1];
-                        string order2 = deliveryOrder[aviz2];
-
-                        if (order1 == order2)
-                            messages.Add($"Avizele cu seriile {aviz1} și {aviz2} sunt folosite in comanda {order1}.");
-                        else
-                            messages.Add($"Avizul cu seria {aviz1} este folosit in comanda {order1}, iar avizul cu seria {aviz2} este folosit in comanda {order2}.");
-                    } else if (aviz1Exists && !aviz2Exists)
-                    {
-                        messages.Add($"Avizul cu seria {aviz1} este folosit in comanda {deliveryOrder[aviz1]}, dar avizul cu seria {aviz2} nu este utilizat.");
-                    } else if (!aviz1Exists && aviz2Exists)
-                    {
-                        messages.Add($"Avizul cu seria {aviz2} este folosit in comanda {deliveryOrder[aviz2]}, dar avizul cu seria {aviz1} nu este utilizat.");
-                    }
-                } else if (aviz1Exists)
+            if (aviz1Exists)
                 {
                     messages.Add($"Avizul cu seria {aviz1} este folosit în comanda {deliveryOrder[aviz1]}, iar Aviz2 are aceeasi valoare.");
                 }

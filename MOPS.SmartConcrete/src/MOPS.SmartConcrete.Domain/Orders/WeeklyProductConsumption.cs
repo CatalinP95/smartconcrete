@@ -9,7 +9,7 @@ namespace MOPS.SmartConcrete.Orders
 {
     public class WeeklyProductConsumption :Entity<int>
     {
-       public DateTime WeekStart { get; set; }
+        public DateTime WeekStart { get; set; }
         public DateTime WeekEnd { get; set; }
         public Guid ProductId { get; set; }
         public string ProductName { get; set; }

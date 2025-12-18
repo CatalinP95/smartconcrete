@@ -5,8 +5,6 @@ export interface CreateOrEditDeliveryDto {
   date?: string;
   noticeExp?: string;
   qtty: number;
-  qtty2: number;
-  notice2?: string;
   crtNo: number;
   qttyOrder: number;
   address?: string;
@@ -38,8 +36,6 @@ export interface DeliveryDto {
   date?: string;
   noticeExp?: string;
   qtty: number;
-  qtty2: number;
-  notice2?: string;
   crtNo: number;
   qttyOrder: number;
   address?: string;
@@ -78,7 +74,6 @@ export interface GetAllDeliveriesInput extends PagedAndSortedResultRequestDto {
   maxQttyFilter?: number;
   minQttyFilter?: number;
   notice1Filter?: string;
-  notice2Filter?: string;
   maxCrtNoFilter?: number;
   minCrtNoFilter?: number;
   maxQttyOrderFilter?: number;

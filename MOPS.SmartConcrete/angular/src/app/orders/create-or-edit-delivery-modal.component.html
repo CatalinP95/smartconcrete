@@ -175,25 +175,6 @@
         </div>
       </div>
 
-      <!-- ================= ROW 4 ================= -->
-      <div class="row g-3 mb-2">
-        <div class="col-md-3 d-flex align-items-center">
-          <label class="fixed-label-width" for="Delivery_Notice2">{{
-            '::Aviz2' | abpLocalization
-            }}</label>
-          <input id="Delivery_Notice2" class="form-control uniform-control" [(ngModel)]="delivery.delivery.notice2"
-            name="Notice2" [readOnly]="delivery.delivery.isReadOnly" />
-        </div>
-
-        <div class="col-md-3 d-flex align-items-center">
-          <label class="fixed-label-width" for="Delivery_Qtty2">{{
-            '::Qtty2' | abpLocalization
-            }}</label>
-          <input id="Delivery_Qtty2" class="form-control uniform-control" type="number"
-            [(ngModel)]="delivery.delivery.qtty2" name="Qtty2" [readOnly]="delivery.delivery.isReadOnly"
-            (input)="qttyChange()" />
-        </div>
-      </div>
 
       <!-- ================= ROW 5 ================= -->
       <div class="row g-3 mb-2">

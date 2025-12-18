@@ -2904,18 +2904,6 @@
                 },
                 {
                   "nameOnMethod": "input",
-                  "name": "Notice2Filter",
-                  "jsonName": null,
-                  "type": "System.String",
-                  "typeSimple": "string",
-                  "isOptional": false,
-                  "defaultValue": null,
-                  "constraintTypes": null,
-                  "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
-                },
-                {
-                  "nameOnMethod": "input",
                   "name": "MaxCrtNoFilter",
                   "jsonName": null,
                   "type": "System.Int32?",
@@ -6365,6 +6353,125 @@
               "returnValue": {
                 "type": "System.Collections.Generic.List<MOPS.SmartConcrete.Orders.Dtos.OrderElementLookupTableDto>",
                 "typeSimple": "[MOPS.SmartConcrete.Orders.Dtos.OrderElementLookupTableDto]"
+              },
+              "allowAnonymous": false,
+              "implementFrom": "MOPS.SmartConcrete.Orders.OrdersAppService"
+            },
+            "GetConsumtionLastWeek": {
+              "uniqueName": "GetConsumtionLastWeek",
+              "name": "GetConsumtionLastWeek",
+              "httpMethod": "GET",
+              "url": "api/app/orders/consumtion-last-week",
+              "supportedVersions": [],
+              "parametersOnMethod": [],
+              "parameters": [],
+              "returnValue": {
+                "type": "System.Collections.Generic.List<MOPS.SmartConcrete.Orders.PredictionByItem>",
+                "typeSimple": "[MOPS.SmartConcrete.Orders.PredictionByItem]"
+              },
+              "allowAnonymous": true,
+              "implementFrom": "MOPS.SmartConcrete.Orders.OrdersAppService"
+            },
+            "GetWeeklyProductConsumption": {
+              "uniqueName": "GetWeeklyProductConsumption",
+              "name": "GetWeeklyProductConsumption",
+              "httpMethod": "GET",
+              "url": "api/app/orders/weekly-product-consumption",
+              "supportedVersions": [],
+              "parametersOnMethod": [],
+              "parameters": [],
+              "returnValue": {
+                "type": "System.Collections.Generic.List<MOPS.SmartConcrete.Orders.WeeklyProductConsumption>",
+                "typeSimple": "[MOPS.SmartConcrete.Orders.WeeklyProductConsumption]"
+              },
+              "allowAnonymous": true,
+              "implementFrom": "MOPS.SmartConcrete.Orders.OrdersAppService"
+            },
+            "PredictionNextWeekByInput": {
+              "uniqueName": "PredictionNextWeekByInput",
+              "name": "PredictionNextWeek",
+              "httpMethod": "POST",
+              "url": "api/app/orders/prediction-next-week",
+              "supportedVersions": [],
+              "parametersOnMethod": [
+                {
+                  "name": "input",
+                  "typeAsString": "MOPS.SmartConcrete.Orders.GetPredictionNextWeek, MOPS.SmartConcrete.Application",
+                  "type": "MOPS.SmartConcrete.Orders.GetPredictionNextWeek",
+                  "typeSimple": "MOPS.SmartConcrete.Orders.GetPredictionNextWeek",
+                  "isOptional": false,
+                  "defaultValue": null
+                }
+              ],
+              "parameters": [
+                {
+                  "nameOnMethod": "input",
+                  "name": "input",
+                  "jsonName": null,
+                  "type": "MOPS.SmartConcrete.Orders.GetPredictionNextWeek",
+                  "typeSimple": "MOPS.SmartConcrete.Orders.GetPredictionNextWeek",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "Body",
+                  "descriptorName": ""
+                }
+              ],
+              "returnValue": {
+                "type": "System.Void",
+                "typeSimple": "System.Void"
+              },
+              "allowAnonymous": true,
+              "implementFrom": "MOPS.SmartConcrete.Orders.OrdersAppService"
+            },
+            "PythonPredictionNextWeekByInput": {
+              "uniqueName": "PythonPredictionNextWeekByInput",
+              "name": "PythonPredictionNextWeek",
+              "httpMethod": "POST",
+              "url": "api/app/orders/python-prediction-next-week",
+              "supportedVersions": [],
+              "parametersOnMethod": [
+                {
+                  "name": "input",
+                  "typeAsString": "MOPS.SmartConcrete.Orders.GetPredictionNextWeek, MOPS.SmartConcrete.Application",
+                  "type": "MOPS.SmartConcrete.Orders.GetPredictionNextWeek",
+                  "typeSimple": "MOPS.SmartConcrete.Orders.GetPredictionNextWeek",
+                  "isOptional": false,
+                  "defaultValue": null
+                }
+              ],
+              "parameters": [
+                {
+                  "nameOnMethod": "input",
+                  "name": "input",
+                  "jsonName": null,
+                  "type": "MOPS.SmartConcrete.Orders.GetPredictionNextWeek",
+                  "typeSimple": "MOPS.SmartConcrete.Orders.GetPredictionNextWeek",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "Body",
+                  "descriptorName": ""
+                }
+              ],
+              "returnValue": {
+                "type": "System.Void",
+                "typeSimple": "System.Void"
+              },
+              "allowAnonymous": false,
+              "implementFrom": "MOPS.SmartConcrete.Orders.OrdersAppService"
+            },
+            "GetPredictionForNextWeek": {
+              "uniqueName": "GetPredictionForNextWeek",
+              "name": "GetPredictionForNextWeek",
+              "httpMethod": "GET",
+              "url": "api/app/orders/prediction-for-next-week",
+              "supportedVersions": [],
+              "parametersOnMethod": [],
+              "parameters": [],
+              "returnValue": {
+                "type": "MOPS.SmartConcrete.Orders.GetPredictionNextWeek",
+                "typeSimple": "MOPS.SmartConcrete.Orders.GetPredictionNextWeek"
               },
               "allowAnonymous": false,
               "implementFrom": "MOPS.SmartConcrete.Orders.OrdersAppService"
@@ -13999,18 +14106,6 @@
           "minimum": null,
           "maximum": null,
           "regex": null
-        },
-        {
-          "name": "Notice2",
-          "jsonName": null,
-          "type": "System.String",
-          "typeSimple": "string",
-          "isRequired": false,
-          "minLength": null,
-          "maxLength": null,
-          "minimum": null,
-          "maximum": null,
-          "regex": null
         }
       ]
     },
@@ -14062,30 +14157,6 @@
           "jsonName": null,
           "type": "System.Decimal",
           "typeSimple": "number",
-          "isRequired": false,
-          "minLength": null,
-          "maxLength": null,
-          "minimum": null,
-          "maximum": null,
-          "regex": null
-        },
-        {
-          "name": "Qtty2",
-          "jsonName": null,
-          "type": "System.Decimal",
-          "typeSimple": "number",
-          "isRequired": false,
-          "minLength": null,
-          "maxLength": null,
-          "minimum": null,
-          "maximum": null,
-          "regex": null
-        },
-        {
-          "name": "Notice2",
-          "jsonName": null,
-          "type": "System.String",
-          "typeSimple": "string",
           "isRequired": false,
           "minLength": null,
           "maxLength": null,
@@ -14377,30 +14448,6 @@
           "jsonName": null,
           "type": "System.Decimal",
           "typeSimple": "number",
-          "isRequired": false,
-          "minLength": null,
-          "maxLength": null,
-          "minimum": null,
-          "maximum": null,
-          "regex": null
-        },
-        {
-          "name": "Qtty2",
-          "jsonName": null,
-          "type": "System.Decimal",
-          "typeSimple": "number",
-          "isRequired": false,
-          "minLength": null,
-          "maxLength": null,
-          "minimum": null,
-          "maximum": null,
-          "regex": null
-        },
-        {
-          "name": "Notice2",
-          "jsonName": null,
-          "type": "System.String",
-          "typeSimple": "string",
           "isRequired": false,
           "minLength": null,
           "maxLength": null,
@@ -14746,18 +14793,6 @@
         },
         {
           "name": "Notice1Filter",
-          "jsonName": null,
-          "type": "System.String",
-          "typeSimple": "string",
-          "isRequired": false,
-          "minLength": null,
-          "maxLength": null,
-          "minimum": null,
-          "maximum": null,
-          "regex": null
-        },
-        {
-          "name": "Notice2Filter",
           "jsonName": null,
           "type": "System.String",
           "typeSimple": "string",
@@ -17779,6 +17814,27 @@
         }
       ]
     },
+    "MOPS.SmartConcrete.Orders.GetPredictionNextWeek": {
+      "baseType": null,
+      "isEnum": false,
+      "enumNames": null,
+      "enumValues": null,
+      "genericArguments": null,
+      "properties": [
+        {
+          "name": "PredictionByItem",
+          "jsonName": null,
+          "type": "[MOPS.SmartConcrete.Orders.PredictionByItem]",
+          "typeSimple": "[MOPS.SmartConcrete.Orders.PredictionByItem]",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null
+        }
+      ]
+    },
     "MOPS.SmartConcrete.Orders.OrdersAppService_ResponseOrderNo": {
       "baseType": null,
       "isEnum": false,
@@ -17815,6 +17871,120 @@
           "jsonName": null,
           "type": "System.String",
           "typeSimple": "string",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null
+        }
+      ]
+    },
+    "MOPS.SmartConcrete.Orders.PredictionByItem": {
+      "baseType": null,
+      "isEnum": false,
+      "enumNames": null,
+      "enumValues": null,
+      "genericArguments": null,
+      "properties": [
+        {
+          "name": "ProductId",
+          "jsonName": null,
+          "type": "System.Guid",
+          "typeSimple": "string",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null
+        },
+        {
+          "name": "ProductName",
+          "jsonName": null,
+          "type": "System.String",
+          "typeSimple": "string",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null
+        },
+        {
+          "name": "PredictedConsumption",
+          "jsonName": null,
+          "type": "System.Decimal",
+          "typeSimple": "number",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null
+        }
+      ]
+    },
+    "MOPS.SmartConcrete.Orders.WeeklyProductConsumption": {
+      "baseType": "Volo.Abp.Domain.Entities.Entity<System.Int32>",
+      "isEnum": false,
+      "enumNames": null,
+      "enumValues": null,
+      "genericArguments": null,
+      "properties": [
+        {
+          "name": "WeekStart",
+          "jsonName": null,
+          "type": "System.DateTime",
+          "typeSimple": "string",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null
+        },
+        {
+          "name": "WeekEnd",
+          "jsonName": null,
+          "type": "System.DateTime",
+          "typeSimple": "string",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null
+        },
+        {
+          "name": "ProductId",
+          "jsonName": null,
+          "type": "System.Guid",
+          "typeSimple": "string",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null
+        },
+        {
+          "name": "ProductName",
+          "jsonName": null,
+          "type": "System.String",
+          "typeSimple": "string",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null
+        },
+        {
+          "name": "TotalConsumed",
+          "jsonName": null,
+          "type": "System.Decimal",
+          "typeSimple": "number",
           "isRequired": false,
           "minLength": null,
           "maxLength": null,

@@ -18,9 +18,7 @@ public class Delivery : AuditedAggregateRoot<Guid>
 
         public virtual decimal Qtty { get; set; }
 
-        public virtual decimal Qtty2 { get; set; }
 
-        public virtual string? Notice2 { get; set; }
 
         public virtual int CrtNo { get; set; }
 
