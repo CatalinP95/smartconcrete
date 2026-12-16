@@ -1,0 +1,3890 @@
+{
+ "mode": "regex",
+ "model": "Qwen3.8-27B",
+ "effort": "low",
+ "calendar": true,
+ "metrics": {
+  "macro_f1_tip": 0.6023541735178564,
+  "f1_pe_tip": {
+   "amanare": 0.8431372549019609,
+   "modificare_volum": 0.4594594594594595,
+   "anulare": 0.8,
+   "restrictie": 0.5797101449275363,
+   "confirmare": 0.4166666666666667,
+   "irelevant": 0.5151515151515151
+  },
+  "precizie": 0.5373134328358209,
+  "recall": 0.4161849710982659,
+  "f1_constrangeri": 0.46905537459283386,
+  "acuratete_campuri": {
+   "new_date": 0.5,
+   "new_time": 0.9375,
+   "new_volume": 1.0,
+   "resolves_constraint_id": 1.0
+  },
+  "acuratete_cap_coada": 0.3898305084745763,
+  "rata_halucinatii": 0.007462686567164179,
+  "acuratete_pe_categorie": {
+   "comanda_implicita": 0.2894736842105263,
+   "constrangere_activa": 0.15,
+   "data_relativa": 0.5,
+   "email": 0.425531914893617,
+   "fara_diacritice": 0.5106382978723404,
+   "greseli": 0.42857142857142855,
+   "greu": 0.2727272727272727,
+   "irelevant": 0.7,
+   "mai_multe_schimbari": 0.0,
+   "scris_manual": 0.2727272727272727,
+   "sintetic": 0.4064516129032258
+  },
+  "erori": 0,
+  "apeluri_llm_medii": 0,
+  "tokeni_intrare_medii": 0,
+  "tokeni_iesire_medii": 0,
+  "latenta_medie_ms": 0.01694915254237288,
+  "latenta_p95_ms": 0
+ },
+ "results": [
+  {
+   "id": "M001",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 3,
+   "error": null
+  },
+  {
+   "id": "M002",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T06:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M003",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M004",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M005",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T10:30",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M006",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T09:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M007",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-11-28",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M008",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M009",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T13:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M010",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-12-01",
+     "new_time": "13:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M011",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T09:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M012",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": "2026-11-27",
+     "new_time": "10:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T10:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M013",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": "07:30",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T07:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M014",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M015",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T08:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M016",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-29T09:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M017",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T07:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M018",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M019",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-11-27",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M020",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": "2026-11-30",
+     "new_time": "07:30",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-29T07:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M021",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M022",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M023",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-11-28",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M024",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-11-28",
+     "new_time": "07:30",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M025",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M026",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-11-27",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M027",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": "2026-11-27",
+     "new_time": "13:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T13:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M028",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T13:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M029",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-11-27",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M030",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M031",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": "2026-11-30",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-29T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M032",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": "13:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T13:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M033",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-11-27",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M034",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": "10:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T10:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M035",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": "2026-11-30",
+     "new_time": "07:30",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-29T07:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M036",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M037",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": "10:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T10:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M038",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": "2026-11-27",
+     "new_time": "10:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T10:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M039",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T10:30",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M040",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T14:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M041",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M042",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 1.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M043",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 21.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T06:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M044",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M045",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 14.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M046",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M047",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M048",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 9.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T14:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M049",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M050",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 39.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M051",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 48.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M052",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 9.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M053",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 66.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-29T09:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M054",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M055",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M056",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 47.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M057",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M058",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1045",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 20.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M059",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 28.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T08:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M060",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 16.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M061",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M062",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 26.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M063",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M064",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 15.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T14:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M065",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 9.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M066",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M067",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M068",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M069",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M070",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M071",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M072",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-29T09:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M073",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T10:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M074",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M075",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T06:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M076",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M077",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M078",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M079",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1045",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M080",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M081",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1045",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M082",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M083",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M084",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M085",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M086",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M087",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M088",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M089",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1049",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-02T08:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M090",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M091",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M092",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M093",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M094",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M095",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1045",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M096",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M097",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1049",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-02T08:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M098",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M099",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M100",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M101",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M102",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M103",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M104",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": "K103",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M105",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M106",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": "K105",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M107",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": "K106",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M108",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M109",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M110",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M111",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M112",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M113",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M114",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M115",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M116",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T06:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M117",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T08:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M118",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T14:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M119",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M120",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M121",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M122",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M123",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M124",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M125",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M126",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M127",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M128",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M129",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M130",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M131",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M132",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M133",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M134",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M135",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M136",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M137",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M138",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M139",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M140",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M141",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": "2026-12-04",
+     "new_time": "10:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T10:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M142",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 2.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M143",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T06:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M144",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-12-04",
+     "new_time": "07:30",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M145",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M146",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-11-28",
+     "new_time": "13:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M147",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M148",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T13:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M149",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-11-27",
+     "new_time": "07:30",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M150",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 34.0,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M151",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M152",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": "2026-11-27",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T08:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M153",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M154",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-11-28",
+     "new_time": "13:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M155",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M156",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-11-28",
+     "new_time": "06:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M157",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-11-30",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M158",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M159",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M160",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M161",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M162",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": "K900",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M163",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M164",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M165",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M166",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M167",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M168",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": null,
+     "order_found": false,
+     "new_date": "2026-11-30",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M169",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M170",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M171",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M172",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1049",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M173",
+   "pred": [],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M174",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T13:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M175",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M176",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T13:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  },
+  {
+   "id": "M177",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": null,
+     "order_found": false,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "",
+     "evidence": "",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "latency_ms": 0,
+   "error": null
+  }
+ ]
+}

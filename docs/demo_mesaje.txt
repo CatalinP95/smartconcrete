@@ -1,0 +1,40 @@
+
+[1] Amânare simplă
+Bună ziua, vă rog să mutați comanda DEMO-A cu o zi mai târziu, la ora 9.
+
+[2] Două schimbări, fără diacritice 
+Va rog frumos DEMO-B la ora 9 nu la 7, si 45 mc.
+
+[3a] Restricție
+La DEMO-C nu turnați până nu se face recepția la armătură, vă sunăm noi.
+
+[3b] Confirmare 
+Pentru DEMO-C: s-a făcut recepția armăturii, puteți veni cum era stabilit.
+
+[4] Ambiguitate 
+Alfa Residence aici. Betonul pentru Str. Fabricii 12 îl mutăm pe luni.
+
+
+$env:LLM_API_KEY = "<cheia de la facultate>"
+>> .venv\Scripts\python -m uvicorn service:app --port 8000
+
+
+1. Testele Python 
+
+cd C:\Users\Catalin\Documents\smartconcrete\python\agents
+.venv\Scripts\python -m pytest tests
+
+2. Evaluarea cu reguli, pe cele 177 de mesaje 
+
+.venv\Scripts\python eval\evaluate.py --modes regex
+
+3. Testele .NET
+
+cd C:\Users\Catalin\Documents\smartconcrete\MOPS.SmartConcrete
+dotnet test test\MOPS.SmartConcrete.Domain.Tests --filter OrderConstraint --nologo
+
+[R1] Mesaj irelevant 
+Mulțumim pentru livrarea de ieri, totul a fost în regulă!
+
+[R2] Anulare
+Anulăm DEMO-B, nu mai turnăm săptămâna asta.

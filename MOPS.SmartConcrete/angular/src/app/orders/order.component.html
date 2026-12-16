@@ -54,89 +54,127 @@
     }
 </style>
 <div class="container-fluid px-2">
-    <!-- Filters row -->
-    <div class="row align-items-center g-2 mt-2">
-        <div class="col-lg-4 d-flex align-items-center gap-2">
-            <label class="me-2 fw-semibold">{{ 'Date'| abpLocalization }}</label>
-            <button class="btn btn-outline-danger btn-sm" (click)="currentDay()">
-                <i class="fa fa-calendar"></i>
-            </button>
-            <button class="btn btn-outline-danger btn-sm" (click)="minusDay()">
-                <i class="fa fa-angle-double-left"></i>
-            </button>
+    <!-- Prundaru P5 / Schmidt P4 – Filter panel -->
+    <div class="sc-filter-panel mt-2">
+        <div class="row g-2 align-items-end">
 
-            <div class="input-group" style="max-width: 180px;">
-                <input class="form-control form-control-sm" placeholder="yyyy-mm-dd" name="datepicker" ngbDatepicker
-                    #dp="ngbDatepicker" [autoClose]="'outside'" [ngModel]="dateStruct"
-                    (ngModelChange)="onDateChanged($event)" (click)="openDatepicker(dp)">
-                <button class="btn btn-outline-secondary btn-sm" (click)="openDatepicker(dp)">
-                    <i class="fa fa-calendar-alt"></i>
-                </button>
+            <!-- Date navigator -->
+            <div class="col-auto">
+                <label class="form-label mb-1 fw-semibold">{{ 'Date'| abpLocalization }}</label>
+                <div class="d-flex align-items-center gap-1">
+                    <button class="btn btn-outline-secondary btn-sm" title="Azi" (click)="currentDay()">
+                        <i class="fa fa-calendar-day"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" title="Zi precedentă" (click)="minusDay()">
+                        <i class="fa fa-angle-left"></i>
+                    </button>
+                    <div class="input-group input-group-sm" style="width:160px;">
+                        <input class="form-control" placeholder="yyyy-mm-dd" name="datepicker" ngbDatepicker
+                            #dp="ngbDatepicker" [autoClose]="'outside'" [ngModel]="dateStruct"
+                            (ngModelChange)="onDateChanged($event)" (click)="openDatepicker(dp)">
+                        <button class="btn btn-outline-secondary" (click)="openDatepicker(dp)">
+                            <i class="fa fa-calendar-alt"></i>
+                        </button>
+                    </div>
+                    <button class="btn btn-outline-secondary btn-sm" title="Zi următoare" (click)="plusDay()">
+                        <i class="fa fa-angle-right"></i>
+                    </button>
+                </div>
             </div>
 
-            <button class="btn btn-outline-danger btn-sm" (click)="plusDay()">
-                <i class="fa fa-angle-double-right"></i>
-            </button>
-        </div>
-
-        <div class="col-lg-8 d-flex align-items-center flex-wrap gap-2">
-            <label class="fw-semibold me-2">{{ 'Status'| abpLocalization }}</label>
-            <ng-container *ngFor="let item of allStatuses">
-                <div class="form-check form-check-inline">
-                    <input type="checkbox" class="form-check-input" [value]="item.id"
-                        (change)="onStatusChange($event, item.id)" [checked]="selectedStatuses.includes(item.id)"
-                        [ngStyle]="{ 'background-color': item.color }">
-                    <label class="form-check-label">
-                        {{ item.displayName }}
-                    </label>
+            <!-- Prundaru P5 – Full-text search for orders -->
+            <div class="col-md-3">
+                <label class="form-label mb-1 fw-semibold">Caută comandă</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="fa fa-search"></i></span>
+                    <input type="search" class="form-control" placeholder="Client, cod, produs, adresă…"
+                        [ngModel]="filterText" (ngModelChange)="filterText = $event; onFilterTextChange()"
+                        name="filterText" />
                 </div>
-            </ng-container>
+            </div>
+
+            <!-- Status checkboxes -->
+            <div class="col">
+                <label class="form-label mb-1 fw-semibold">{{ 'Status'| abpLocalization }}</label>
+                <div class="d-flex flex-wrap gap-2">
+                    <ng-container *ngFor="let item of allStatuses">
+                        <div class="form-check form-check-inline mb-0">
+                            <input type="checkbox" class="form-check-input" [value]="item.id"
+                                (change)="onStatusChange($event, item.id)"
+                                [checked]="selectedStatuses.includes(item.id)"
+                                [ngStyle]="{ 'accent-color': item.color }">
+                            <label class="form-check-label">{{ item.displayName }}</label>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+
         </div>
     </div>
 
     <!-- Orders grid -->
     <div class="card mt-2">
         <div class="card-header d-flex justify-content-between align-items-center">
+            <!-- Schmidt P4 – terminologie: "Comenzi" -->
             <span class="fw-bold">{{ 'Orders'| abpLocalization }}</span>
             <button *abpPermission="'SmartConcrete.Orders.Create'" class="btn btn-sm btn-primary"
                 (click)="createOrder()">
-                <i class="fa fa-plus me-1"></i> {{ 'Add'| abpLocalization }}
+                <i class="fa fa-plus"></i> {{ '::NewOrder' | abpLocalization }}
             </button>
         </div>
         <div class="card-body p-2">
-            <ngx-datatable class="bootstrap table-striped" [rows]="orders" [columnMode]="'force'" [headerHeight]="40"
-                [footerHeight]="40" [rowHeight]="'auto'" [scrollbarH]="true" [scrollbarV]="false" [limit]="5"
-                style="width: 100%;  overflow-x: auto; white-space: nowrap;">
+            <!-- Pârlea P3 – empty state when no orders -->
+            <div *ngIf="filteredOrders.length === 0" class="sc-empty-state">
+                <i class="fa fa-inbox"></i>
+                <p>Nu există comenzi pentru această zi / filtru.</p>
+                <button *abpPermission="'SmartConcrete.Orders.Create'" class="btn btn-sm btn-primary"
+                    (click)="createOrder()">
+                    <i class="fa fa-plus"></i> {{ '::NewOrder' | abpLocalization }}
+                </button>
+            </div>
 
-                <!-- Actions -->
-                <ngx-datatable-column [width]="90" [name]="'Actions'| abpLocalization">
+            <ngx-datatable *ngIf="filteredOrders.length > 0"
+                class="bootstrap table-striped" [rows]="filteredOrders" [columnMode]="'force'" [headerHeight]="40"
+                [footerHeight]="40" [rowHeight]="'auto'" [scrollbarH]="true" [scrollbarV]="false" [limit]="5"
+                style="width: 100%; overflow-x: auto; white-space: nowrap;">
+
+                <!-- Prundaru P4 – icon + text label for actions -->
+                <ngx-datatable-column [width]="110" [name]="'Acțiuni'">
                     <ng-template let-row="row" ngx-datatable-cell-template>
                         <button *ngIf="!onlyView" class="btn btn-outline-warning btn-sm me-1"
-                            (click)="editOrder(row.Id)">
-                            <i class="fas fa-pencil-alt"></i>
+                            title="Editează comanda" (click)="editOrder(row.Id)">
+                            <i class="fas fa-pencil-alt"></i> Editare
                         </button>
-                        <button *ngIf="onlyView" class="btn btn-outline-warning btn-sm">
-                            <i class="fas fa-file"></i>
+                        <button *ngIf="onlyView" class="btn btn-outline-secondary btn-sm"
+                            title="Vizualizare" (click)="editOrder(row.Id)">
+                            <i class="fas fa-eye"></i> Vizualizare
                         </button>
                     </ng-template>
                 </ngx-datatable-column>
 
-                <ngx-datatable-column prop="Status" [width]="100"
-                    [name]="'Status'| abpLocalization"></ngx-datatable-column>
-                <ngx-datatable-column prop="Time" [width]="70" [name]="'Hour'| abpLocalization"></ngx-datatable-column>
-                <ngx-datatable-column prop="Date" [width]="150" [name]="'Date'| abpLocalization">
+                <!-- Schmidt P3 – status badge: color + icon + text -->
+                <ngx-datatable-column [width]="140" [name]="'Status'| abpLocalization">
+                    <ng-template let-row="row" ngx-datatable-cell-template>
+                        <span class="sc-status-badge" [ngClass]="getStatusBadgeClass(row.Status)">
+                            <i class="fa" [ngClass]="getStatusIcon(row.Status)"></i>
+                            {{ row.Status }}
+                        </span>
+                    </ng-template>
+                </ngx-datatable-column>
+                <ngx-datatable-column prop="Time" [width]="70" [name]="'::Hour' | abpLocalization"></ngx-datatable-column>
+                <ngx-datatable-column prop="Date" [width]="150" [name]="'::Date' | abpLocalization">
                     <ng-template let-row="row" ngx-datatable-cell-template>
                         {{ formatDateCell(row?.Date) }}
                     </ng-template>
                 </ngx-datatable-column>
                 <ngx-datatable-column prop="ClientName" [flexGrow]="2"
-                    [name]="'Client'| abpLocalization"></ngx-datatable-column>
+                    [name]="'::Client' | abpLocalization"></ngx-datatable-column>
                 <ngx-datatable-column prop="Product" [flexGrow]="2"
-                    [name]="'Product'| abpLocalization"></ngx-datatable-column>
+                    [name]="'::Product' | abpLocalization"></ngx-datatable-column>
                 <ngx-datatable-column prop="AddressDisplayProperty"
-                    [name]="'Address'| abpLocalization"></ngx-datatable-column>
-                <ngx-datatable-column prop="RequestVolume" [name]="'Solicitat'| abpLocalization"></ngx-datatable-column>
-                <ngx-datatable-column prop="DeliveredVolume" [name]="'Livrat'| abpLocalization"></ngx-datatable-column>
+                    [name]="'::Address' | abpLocalization"></ngx-datatable-column>
+                <ngx-datatable-column prop="RequestVolume" [name]="'::Solicitat' | abpLocalization"></ngx-datatable-column>
+                <ngx-datatable-column prop="DeliveredVolume" [name]="'::Livrat' | abpLocalization"></ngx-datatable-column>
 
                 <!-- Dynamic station columns -->
                 <ng-container *ngFor="let station of uniqueStations">
@@ -144,16 +182,16 @@
                         [name]="station.displayName"></ngx-datatable-column>
                 </ng-container>
 
-                <ngx-datatable-column prop="Obs" [name]="'Observations'| abpLocalization"></ngx-datatable-column>
-                <ngx-datatable-column prop="Pump" [name]="'Pump'| abpLocalization"></ngx-datatable-column>
+                <ngx-datatable-column prop="Obs" [name]="'::Obs' | abpLocalization"></ngx-datatable-column>
+                <ngx-datatable-column prop="Pump" [name]="'::Pump' | abpLocalization"></ngx-datatable-column>
                 <ngx-datatable-column prop="ElementDisplyProperty"
-                    [name]="'CastingElement'| abpLocalization"></ngx-datatable-column>
-                <ngx-datatable-column prop="Phone" [name]="'Phone'| abpLocalization"></ngx-datatable-column>
+                    [name]="'::CastingElement' | abpLocalization"></ngx-datatable-column>
+                <ngx-datatable-column prop="Phone" [name]="'::Phone' | abpLocalization"></ngx-datatable-column>
                 <ngx-datatable-column prop="ContactPerson"
-                    [name]="'ContactPerson'| abpLocalization"></ngx-datatable-column>
+                    [name]="'::ContactPerson' | abpLocalization"></ngx-datatable-column>
                 <ngx-datatable-column prop="Restrictions"
-                    [name]="'Restrictions'| abpLocalization"></ngx-datatable-column>
-                <ngx-datatable-column prop="OrderCode" [name]="'OrderCode'| abpLocalization"></ngx-datatable-column>
+                    [name]="'::Restrictions' | abpLocalization"></ngx-datatable-column>
+                <ngx-datatable-column prop="OrderCode" [name]="'::OrderCode' | abpLocalization"></ngx-datatable-column>
             </ngx-datatable>
         </div>
     </div>
@@ -163,57 +201,84 @@
         <div class="col-lg-8">
             <div class="card">
                 <div class="card-header">
-                    <div class="d-flex align-items-center flex-wrap gap-2">
-                        <label class="fw-semibold me-2">{{ 'Stations'| abpLocalization }}</label>
-                        <ng-container *ngFor="let item of allStations">
-                            <div class="form-check form-check-inline">
-                                <input type="checkbox" class="form-check-input" [value]="item.id"
-                                    (change)="onStationChanged($event, item.id)"
-                                    [checked]="selectedStations.includes(item.id)">
-                                <label class="form-check-label">
-                                    {{ item.displayName }}
-                                </label>
+                    <div class="row g-2 align-items-end">
+                        <!-- Stations checkboxes -->
+                        <div class="col">
+                            <label class="form-label mb-1 fw-semibold">{{ 'Stations'| abpLocalization }}</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <ng-container *ngFor="let item of allStations">
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input type="checkbox" class="form-check-input" [value]="item.id"
+                                            (change)="onStationChanged($event, item.id)"
+                                            [checked]="selectedStations.includes(item.id)">
+                                        <label class="form-check-label">{{ item.displayName }}</label>
+                                    </div>
+                                </ng-container>
                             </div>
-                        </ng-container>
+                        </div>
+                        <!-- Prundaru P5 – driver / car filter for deliveries -->
+                        <div class="col-md-4">
+                            <label class="form-label mb-1 fw-semibold">Caută livrare</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text"><i class="fa fa-search"></i></span>
+                                <input type="search" class="form-control"
+                                    placeholder="Șofer, mașină, aviz, client…"
+                                    [ngModel]="deliveryFilterText"
+                                    (ngModelChange)="deliveryFilterText = $event; onDeliveryFilterTextChange()"
+                                    name="deliveryFilterText" />
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="card-body p-2">
-                    <ngx-datatable class="bootstrap table-striped" [rows]="deliveries" [columnMode]="'force'" [headerHeight]="36"
+                    <!-- Pârlea P3 – empty state for deliveries -->
+                    <div *ngIf="filteredDeliveries.length === 0" class="sc-empty-state">
+                        <i class="fa fa-truck"></i>
+                        <p>Nu există livrări pentru filtrele selectate.</p>
+                    </div>
+
+                    <ngx-datatable *ngIf="filteredDeliveries.length > 0"
+                        class="bootstrap table-striped" [rows]="filteredDeliveries" [columnMode]="'force'" [headerHeight]="36"
                         [rowHeight]="'auto'" [footerHeight]="40" [reorderable]="true" [limit]="50" [scrollbarH]="true"
                         [style.height.px]="avizHeight">
 
-                        <ngx-datatable-column prop="statusDisplayProperty" [name]="'Status'| abpLocalization">
+                        <!-- Schmidt P3 – status badge for deliveries -->
+                        <ngx-datatable-column [width]="140" [name]="'Status'| abpLocalization">
                             <ng-template let-row="row" ngx-datatable-cell-template>
-                                <span [style.color]="row?.statusColor">{{ row?.statusDisplayProperty }}</span>
+                                <span class="sc-status-badge"
+                                    [ngClass]="getStatusBadgeClass(row?.statusDisplayProperty)">
+                                    <i class="fa" [ngClass]="getStatusIcon(row?.statusDisplayProperty)"></i>
+                                    {{ row?.statusDisplayProperty }}
+                                </span>
                             </ng-template>
                         </ngx-datatable-column>
 
-                        <ngx-datatable-column [name]="'Date'| abpLocalization">
+                        <ngx-datatable-column [name]="'::Date' | abpLocalization">
                             <ng-template let-row="row" ngx-datatable-cell-template>
                                 {{ formatDateDeliveryCell(row?.delivery?.date) }}
                             </ng-template>
                         </ngx-datatable-column>
 
                         <ngx-datatable-column prop="clientDisplayProperty"
-                            [name]="'Client'| abpLocalization"></ngx-datatable-column>
+                            [name]="'::Client' | abpLocalization"></ngx-datatable-column>
 
                         <ngx-datatable-column prop="delivery.noticeExp"
-                            [name]="'Aviz'| abpLocalization"></ngx-datatable-column>
+                            [name]="'::Aviz' | abpLocalization"></ngx-datatable-column>
                         <ngx-datatable-column prop="delivery.qtty"
-                            [name]="'Cant. Aviz'| abpLocalization"></ngx-datatable-column>
-                        
+                            [name]="'::Cant. Aviz' | abpLocalization"></ngx-datatable-column>
+
                         <ngx-datatable-column prop="delivery.qttyDeliver"
-                            [name]="'Cant.'| abpLocalization"></ngx-datatable-column>
+                            [name]="'::QttyDeliver' | abpLocalization"></ngx-datatable-column>
                         <ngx-datatable-column prop="delivery.qttyReturn"
-                            [name]="'Retur'| abpLocalization"></ngx-datatable-column>
+                            [name]="'::QttyReturn' | abpLocalization"></ngx-datatable-column>
                         <ngx-datatable-column prop="orderStation"
-                            [name]="'Station'| abpLocalization"></ngx-datatable-column>
+                            [name]="'::Station' | abpLocalization"></ngx-datatable-column>
                         <ngx-datatable-column prop="addressDisplayProperty"
-                            [name]="'Adresa'| abpLocalization"></ngx-datatable-column>
+                            [name]="'::Address' | abpLocalization"></ngx-datatable-column>
                         <ngx-datatable-column prop="delivery.car"
-                            [name]="'LicensePlate'| abpLocalization"></ngx-datatable-column>
+                            [name]="'::LicensePlate' | abpLocalization"></ngx-datatable-column>
                         <ngx-datatable-column prop="delivery.driver"
-                            [name]="'Driver'| abpLocalization"></ngx-datatable-column>
+                            [name]="'::Driver' | abpLocalization"></ngx-datatable-column>
                     </ngx-datatable>
                 </div>
             </div>
@@ -231,13 +296,15 @@
                         </select>
                     </div>
                     <div class="mt-2" *ngIf="mentions?.length > 0">
-                        <div *ngFor="let mention of mentions" class="form-label">
-                            • {{ mention.text }}
+                        <div *ngFor="let mention of mentions" class="mb-1">
+                            <i class="fa fa-info-circle text-primary me-1"></i>{{ mention.text }}
                         </div>
                     </div>
 
-                    <div *ngIf="mentions?.length === 0" class="text-muted">
-                        {{ 'No mentions for today' | abpLocalization }}
+                    <!-- Pârlea P3 – empty state with illustration + message -->
+                    <div *ngIf="mentions?.length === 0" class="sc-empty-state">
+                        <i class="fa fa-comment-slash"></i>
+                        <p>Nicio mențiune pentru această stație.</p>
                     </div>
                 </div>
             </div>

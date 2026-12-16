@@ -6,6 +6,8 @@ export const APP_ROUTES: Routes = [
     path: '',
     pathMatch: 'full',
     loadComponent: () => import('./home/home.component').then(c => c.HomeComponent),
+    // Nelogat: redirecționare la login, cu revenire aici după autentificare.
+    canActivate: [authGuard],
   },
   {
     path: 'account',
@@ -92,6 +94,12 @@ export const APP_ROUTES: Routes = [
     loadComponent: () => import('./mentions/mention.component').then(c => c.MentionComponent),
     canActivate: [authGuard, permissionGuard],
     data: { requiredPolicy: 'SmartConcrete.Mentions' }
+  },
+  {
+    path: 'order-constraints',
+    loadComponent: () => import('./order-constraints/order-constraint.component').then(c => c.OrderConstraintComponent),
+    canActivate: [authGuard, permissionGuard],
+    data: { requiredPolicy: 'SmartConcrete.Orders' }
   },
   {
     path: 'drivers',

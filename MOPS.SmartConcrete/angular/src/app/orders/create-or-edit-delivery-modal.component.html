@@ -169,9 +169,19 @@
           <label class="fixed-label-width" for="Delivery_Qtty">{{
             '::Cant.1' | abpLocalization
             }}</label>
-          <input id="Delivery_Qtty" class="form-control uniform-control" type="number"
-            [(ngModel)]="delivery.delivery.qtty" name="Qtty" [readOnly]="delivery.delivery.isReadOnly"
-            (input)="qttyChange()" />
+          <!-- Schmidt P1 – type=number + step; Prundaru P2 – hint multiplu 0.5 -->
+          <div class="flex-grow-1">
+            <input id="Delivery_Qtty" class="form-control uniform-control" type="number"
+              inputmode="decimal" step="0.5" min="0"
+              [(ngModel)]="delivery.delivery.qtty" name="Qtty"
+              #qttyCtrl="ngModel"
+              [readOnly]="delivery.delivery.isReadOnly"
+              (input)="qttyChange()" />
+            <div *ngIf="qttyCtrl.touched && delivery.delivery.qtty && (delivery.delivery.qtty % 0.5) !== 0"
+              class="sc-field-warning">
+              <i class="fa fa-exclamation-triangle"></i> Cantitatea trebuie să fie multiplu de 0,5 m³.
+            </div>
+          </div>
         </div>
       </div>
 
@@ -211,8 +221,10 @@
           <label class="fixed-label-width" for="Delivery_QttyReturn">{{
             '::QttyReturn' | abpLocalization
             }}</label>
-          <input id="Delivery_QttyReturn" class="form-control uniform-control" type="number"
-            [(ngModel)]="delivery.delivery.qttyReturn" name="QttyReturn" [readOnly]="delivery.delivery.isReadOnly" />
+          <input id="Delivery_QttyReturn" class="form-control uniform-control"
+            type="number" inputmode="decimal" step="0.5" min="0"
+            [(ngModel)]="delivery.delivery.qttyReturn" name="QttyReturn"
+            [readOnly]="delivery.delivery.isReadOnly" />
         </div>
       </div>
     </div>
@@ -234,9 +246,9 @@
         {{ '::Close' | abpLocalization }}
       </button>
 
+      <!-- Prundaru P1 – button ≥44px (global CSS); P4 – icon + text -->
       <button type="submit" class="btn btn-primary" [disabled]="saving || deliveryForm.invalid || disabledEditStatus">
-        <i class="fa fa-save"></i>
-        <span>{{ '::Save' | abpLocalization }}</span>
+        <i class="fa fa-save"></i> {{ '::Save' | abpLocalization }}
       </button>
     </div>
   </form>

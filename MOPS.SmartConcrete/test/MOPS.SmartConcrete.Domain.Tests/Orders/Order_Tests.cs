@@ -431,20 +431,18 @@ namespace MOPS.SmartConcrete.Orders
   
                     OrderId = order.Id,
                     Qtty = 10 + i,
-                    Qtty2 = 5,
                     QttyReturn = (i == 2) ? 3 : 0,
                     NoticeExp = $"FN.10{i}",
-                    Notice2 = $"FN.20{i}"
                 });
             }
 
             // ACT
-            var totalDelivered = deliveries.Sum(x => x.Qtty + x.Qtty2) - deliveries.Sum(x => x.QttyReturn);
+            var totalDelivered = deliveries.Sum(x => x.Qtty) - deliveries.Sum(x => x.QttyReturn);
             order.DeliveredVolume = totalDelivered;
 
             // ASSERT
             Assert.Equal(3, deliveries.Count);
-            Assert.Equal(10 + 11 + 12 + 5 * 3 - 3, order.DeliveredVolume); 
+            Assert.Equal(10 + 11 + 12  - 3, order.DeliveredVolume); 
             Assert.Equal("FN.102", deliveries.Last().NoticeExp);
             Assert.True(order.DeliveredVolume < order.RequestVolume);
         }

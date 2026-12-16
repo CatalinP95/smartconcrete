@@ -35,23 +35,32 @@
       </div>
 
       <div class="row g-2 mb-3">
+        <!-- Prundaru P2 – real-time validation on blur -->
         <div class="col-md-6">
-          <label class="form-label">{{'::Client' | abpLocalization }}</label>
-          <select class="form-select" [(ngModel)]="order.clientId" name="clientId" [disabled]="disabledEditInput"
-            (ngModelChange)="onClientChanged()">
+          <label class="form-label">{{'::Client' | abpLocalization }} <span class="text-danger">*</span></label>
+          <select class="form-select" [(ngModel)]="order.clientId" name="clientId"
+            #clientCtrl="ngModel" required
+            [disabled]="disabledEditInput" (ngModelChange)="onClientChanged()">
             <option [ngValue]="null">-- {{'::SelectACompany' | abpLocalization }} --</option>
             <option *ngFor="let c of allCompanys" [ngValue]="c.id">
               {{ c.firstName }} {{ c.lastName }} | {{ c.numeClient }}
             </option>
           </select>
+          <div *ngIf="clientCtrl.invalid && clientCtrl.touched" class="sc-field-error">
+            <i class="fa fa-exclamation-circle"></i> Clientul este obligatoriu.
+          </div>
         </div>
         <div class="col-md-6">
-          <label class="form-label">{{'::Address' | abpLocalization }}</label>
-          <select class="form-select" [(ngModel)]="order.addressId" name="addressId" [disabled]="disabledEditInput"
-            (ngModelChange)="onAddressChanged()">
+          <label class="form-label">{{'::Address' | abpLocalization }} <span class="text-danger">*</span></label>
+          <select class="form-select" [(ngModel)]="order.addressId" name="addressId"
+            #addressCtrl="ngModel" required
+            [disabled]="disabledEditInput" (ngModelChange)="onAddressChanged()">
             <option [ngValue]="null">-- {{'::SelectACompanyAddress' | abpLocalization }} --</option>
             <option *ngFor="let a of allCompanyAddresss" [ngValue]="a.id">{{ a.displayName }}</option>
           </select>
+          <div *ngIf="addressCtrl.invalid && addressCtrl.touched" class="sc-field-error">
+            <i class="fa fa-exclamation-circle"></i> Adresa este obligatorie.
+          </div>
         </div>
       </div>
 
@@ -61,16 +70,25 @@
           <div class="input-group">
             <input class="form-control" [(ngModel)]="order.contactPerson" name="contactPerson"
               [readonly]="disabledEditInput" />
+            <!-- Prundaru P4 – icon + tooltip text -->
             <button class="btn btn-outline-secondary" type="button" [disabled]="disabledEditInput"
-              (click)="onLoadContactList()">
-              <i class="fas fa-id-card"></i>
+              title="Alege din lista de contacte" (click)="onLoadContactList()">
+              <i class="fas fa-id-card"></i> Listă
             </button>
           </div>
         </div>
         <div class="col-md-4">
+          <!-- Schmidt P1 – inputmode=tel for numeric keyboard on mobile -->
+          <!-- Schmidt P2 – accepts any format; normalized in TS -->
           <label class="form-label">{{'::Phone' | abpLocalization }}</label>
-          <input type="text" class="form-control" [(ngModel)]="order.phone" name="phone" [readonly]="disabledEditInput"
-            minlength="10" maxlength="15" pattern="^[0-9]*$" />
+          <input type="tel" inputmode="tel" class="form-control"
+            [(ngModel)]="order.phone" name="phone" #phoneCtrl="ngModel"
+            [readonly]="disabledEditInput"
+            minlength="10" maxlength="20"
+            placeholder="+40 7xx xxx xxx" />
+          <div *ngIf="phoneCtrl.invalid && phoneCtrl.touched" class="sc-field-error">
+            <i class="fa fa-exclamation-circle"></i> Telefonul trebuie să aibă cel puțin 10 cifre.
+          </div>
         </div>
         <div class="col-md-4">
           <label class="form-label">{{'::Data' | abpLocalization }}</label>
@@ -86,12 +104,16 @@
             [readonly]="disabledEditInput" />
         </div>
         <div class="col-md-3">
-          <label class="form-label">{{'::Product' | abpLocalization }}</label>
-          <select class="form-select" [(ngModel)]="order.productId" name="productId" [disabled]="disabledEditInput"
-            (ngModelChange)="onProductChanged()">
+          <label class="form-label">{{'::Product' | abpLocalization }} <span class="text-danger">*</span></label>
+          <select class="form-select" [(ngModel)]="order.productId" name="productId"
+            #productCtrl="ngModel" required
+            [disabled]="disabledEditInput" (ngModelChange)="onProductChanged()">
             <option [ngValue]="null">-- {{'::SelectAProduct' | abpLocalization }} --</option>
             <option *ngFor="let p of allProducts" [ngValue]="p.id">{{ p.displayName }}</option>
           </select>
+          <div *ngIf="productCtrl.invalid && productCtrl.touched" class="sc-field-error">
+            <i class="fa fa-exclamation-circle"></i> Produsul este obligatoriu.
+          </div>
         </div>
         <div class="col-md-3">
           <label class="form-label">{{'::Pump' | abpLocalization }}</label>
@@ -113,17 +135,26 @@
           </select>
         </div>
 
+        <!-- Schmidt P1 – type=number for quantities -->
         <div class="col-md-3">
           <label class="form-label">{{'::RequestVolume' | abpLocalization }}</label>
-          <input type="number" class="form-control" [(ngModel)]="order.requestVolume" name="requestVolume"
+          <!-- Prundaru P2 – hint: multiplu de 0.5 m³ -->
+          <input type="number" inputmode="decimal" step="0.5" min="0" class="form-control"
+            [(ngModel)]="order.requestVolume" name="requestVolume"
+            #reqVolCtrl="ngModel"
             [readonly]="disabledEditInput" />
+          <div *ngIf="reqVolCtrl.touched && order.requestVolume && (order.requestVolume % 0.5) !== 0"
+            class="sc-field-warning">
+            <i class="fa fa-exclamation-triangle"></i> Cantitatea trebuie să fie multiplu de 0,5 m³.
+          </div>
         </div>
 
         <!-- Dinamic station volumes -->
         <ng-container *ngFor="let st of (order.orderXStation || []); let i = index">
           <div class="col-md-3">
             <label class="form-label">{{ st.stationName }}</label>
-            <input type="number" class="form-control" [(ngModel)]="st.orderXStation.qtty" name="qtty{{i}}"
+            <input type="number" inputmode="decimal" step="0.5" min="0"
+              class="form-control" [(ngModel)]="st.orderXStation.qtty" name="qtty{{i}}"
               [readonly]="disabledEditInput" />
           </div>
         </ng-container>
@@ -186,12 +217,15 @@
         <option *ngFor="let s of allStatuses" [ngValue]="s.id">{{ s.displayName }}</option>
       </select>
     </div>
-    <button class="btn btn-secondary" type="button" (click)="close()">{{'::Close' | abpLocalization }}</button>
+    <!-- Prundaru P1 – buttons ≥44px (global CSS); destructive/secondary left, primary right -->
+    <button class="btn btn-secondary" type="button" (click)="close()">
+      <i class="fa fa-times"></i> {{'::Close' | abpLocalization }}
+    </button>
     <button class="btn btn-primary" type="button" [disabled]="disabledEditStatus" (click)="save()">
       <i class="fa fa-save"></i> {{'::Save' | abpLocalization }}
     </button>
     <button class="btn btn-success" type="button" [disabled]="disabledEditStatus" (click)="saveAndClose()">
-      <i class="fa fa-save"></i> {{'::SaveAndClose' | abpLocalization }}
+      <i class="fa fa-check"></i> {{'::SaveAndClose' | abpLocalization }}
     </button>
   </div>
 </ng-template>

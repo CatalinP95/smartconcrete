@@ -84,6 +84,77 @@ export class OrderComponent implements OnInit {
     selectedStations: string[] = [];
     isHovering = false;
 
+    /** Prundaru P5 – full-text search across order / delivery grids */
+    filterText = '';
+    deliveryFilterText = '';
+    /** Stored filtered copies — updated explicitly to avoid ngx-datatable infinite loops */
+    filteredOrders: any[] = [];
+    filteredDeliveries: GetDeliveryForViewDto[] = [];
+
+    onFilterTextChange(): void {
+        this.applyOrderFilter();
+    }
+
+    onDeliveryFilterTextChange(): void {
+        this.applyDeliveryFilter();
+    }
+
+    private applyOrderFilter(): void {
+        if (!this.filterText.trim()) {
+            this.filteredOrders = this.orders;
+            return;
+        }
+        const q = this.filterText.toLowerCase();
+        this.filteredOrders = this.orders.filter(o =>
+            (o.ClientName || '').toLowerCase().includes(q) ||
+            (o.Product || '').toLowerCase().includes(q) ||
+            (o.AddressDisplayProperty || '').toLowerCase().includes(q) ||
+            (o.OrderCode || '').toLowerCase().includes(q) ||
+            (o.Status || '').toLowerCase().includes(q) ||
+            (o.ContactPerson || '').toLowerCase().includes(q)
+        );
+    }
+
+    private applyDeliveryFilter(): void {
+        if (!this.deliveryFilterText.trim()) {
+            this.filteredDeliveries = this.deliveries;
+            return;
+        }
+        const q = this.deliveryFilterText.toLowerCase();
+        this.filteredDeliveries = this.deliveries.filter((d: any) =>
+            (d.delivery?.driver || '').toLowerCase().includes(q) ||
+            (d.delivery?.car || '').toLowerCase().includes(q) ||
+            (d.clientDisplayProperty || '').toLowerCase().includes(q) ||
+            (d.delivery?.noticeExp || '').toLowerCase().includes(q) ||
+            (d.addressDisplayProperty || '').toLowerCase().includes(q)
+        );
+    }
+
+    /** Schmidt P3 – map status text to CSS class for the badge */
+    getStatusBadgeClass(status: string): string {
+        if (!status) return 'sc-s-cancelled';
+        const s = status.toLowerCase();
+        if (s.includes('editare')) return 'sc-s-edit';
+        if (s.includes('plan') || s.includes('aprobat')) return 'sc-s-plan';
+        if (s.includes('execut') || s.includes('livrare') || s.includes('curs')) return 'sc-s-exec';
+        if (s.includes('finalizat') || s.includes('livrat') || s.includes('inchis')) return 'sc-s-done';
+        if (s.includes('anulat') || s.includes('cancel')) return 'sc-s-cancelled';
+        if (s.includes('nou') || s.includes('new')) return 'sc-s-new';
+        return 'sc-s-edit';
+    }
+
+    getStatusIcon(status: string): string {
+        if (!status) return 'fa-ban';
+        const s = status.toLowerCase();
+        if (s.includes('editare')) return 'fa-pencil';
+        if (s.includes('plan') || s.includes('aprobat')) return 'fa-check-circle';
+        if (s.includes('execut') || s.includes('livrare') || s.includes('curs')) return 'fa-truck';
+        if (s.includes('finalizat') || s.includes('livrat') || s.includes('inchis')) return 'fa-check-double';
+        if (s.includes('anulat') || s.includes('cancel')) return 'fa-ban';
+        if (s.includes('nou') || s.includes('new')) return 'fa-plus-circle';
+        return 'fa-circle';
+    }
+
     /** Data */
     orders: any[] = [];
     deliveries: GetDeliveryForViewDto[] = [];
@@ -270,6 +341,7 @@ export class OrderComponent implements OnInit {
         } else {
             this.orders = [];
         }
+        this.applyOrderFilter();
     }
 
     async getDeliveries(): Promise<void> {
@@ -286,6 +358,7 @@ export class OrderComponent implements OnInit {
             .toPromise();
 
         this.deliveries = res ?? [];
+        this.applyDeliveryFilter();
     }
 
     // ---------- UI helpers ----------
