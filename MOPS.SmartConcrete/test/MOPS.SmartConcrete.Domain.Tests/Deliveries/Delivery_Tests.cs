@@ -21,7 +21,6 @@ namespace MOPS.SmartConcrete.Deliveries
             {
                 Date = new DateTime(2025, 1, 1),
                 Qtty = 10,
-                Qtty2 = 5,
                 QttyOrder = 20,
                 QttyDeliver = 15,
                 QttyReturn = 0
@@ -29,7 +28,6 @@ namespace MOPS.SmartConcrete.Deliveries
 
             Assert.Equal(new DateTime(2025, 1, 1), d.Date);
             Assert.Equal(10, d.Qtty);
-            Assert.Equal(5, d.Qtty2);
             Assert.Equal(20, d.QttyOrder);
             Assert.Equal(15, d.QttyDeliver);
             Assert.Equal(0, d.QttyReturn);
@@ -42,9 +40,7 @@ namespace MOPS.SmartConcrete.Deliveries
             {
                 Date = new DateTime(2025, 3, 10),
                 NoticeExp = "FN.001",
-                Notice2 = "FN.002",
                 Qtty = 12.5m,
-                Qtty2 = 7.5m,
                 QttyOrder = 30,
                 QttyDeliver = 20,
                 QttyReturn = 1,
@@ -54,7 +50,6 @@ namespace MOPS.SmartConcrete.Deliveries
             };
 
             Assert.Equal("FN.001", d.NoticeExp);
-            Assert.Equal("FN.002", d.Notice2);
             Assert.Equal("B-100-XYZ", d.Car);
             Assert.Equal("Ion Popescu", d.Driver);
             Assert.Equal(3, d.CrtNo);
@@ -66,7 +61,6 @@ namespace MOPS.SmartConcrete.Deliveries
             var d = new Delivery
             {
                 NoticeExp = null,
-                Notice2 = null,
                 ClientId = null,
                 ProductId = null,
                 StationId = null,
@@ -75,7 +69,6 @@ namespace MOPS.SmartConcrete.Deliveries
             };
 
             Assert.Null(d.NoticeExp);
-            Assert.Null(d.Notice2);
             Assert.Null(d.ClientId);
             Assert.Null(d.ProductId);
             Assert.Null(d.StationId);
@@ -134,12 +127,10 @@ namespace MOPS.SmartConcrete.Deliveries
                 QttyOrder = 10,
                 QttyDeliver = 50,
                 Qtty = 30,
-                Qtty2 = 20
             };
 
             Assert.True(d.QttyDeliver > d.QttyOrder);
             Assert.Equal(30, d.Qtty);
-            Assert.Equal(20, d.Qtty2);
         }
 
         [Fact]
@@ -157,12 +148,11 @@ namespace MOPS.SmartConcrete.Deliveries
             var d = new Delivery
             {
                 Qtty = 12,
-                Qtty2 = 8
             };
 
-            var total = d.Qtty + d.Qtty2;
+            var total = d.Qtty;
 
-            Assert.Equal(20, total);
+            Assert.Equal(12, total);
         }
 
         [Fact]
@@ -235,12 +225,10 @@ namespace MOPS.SmartConcrete.Deliveries
             var d = new Delivery
             {
                 Qtty = 5000,
-                Qtty2 = 3000,
                 QttyDeliver = 8000
             };
 
             Assert.Equal(5000, d.Qtty);
-            Assert.Equal(3000, d.Qtty2);
             Assert.Equal(8000, d.QttyDeliver);
         }
 
@@ -252,11 +240,9 @@ namespace MOPS.SmartConcrete.Deliveries
             var d = new Delivery
             {
                 NoticeExp = "FN.500",
-                Notice2 = "FN.501"
             };
 
             Assert.StartsWith("FN.", d.NoticeExp);
-            Assert.StartsWith("FN.", d.Notice2);
         }
 
         [Fact]
@@ -266,7 +252,6 @@ namespace MOPS.SmartConcrete.Deliveries
             {
                 NoticeExp = "FN.123",
                 Qtty = 10,
-                Qtty2 = 5,
                 Car = "B-123-XYZ"
             };
 
@@ -274,13 +259,11 @@ namespace MOPS.SmartConcrete.Deliveries
             {
                 NoticeExp = original.NoticeExp,
                 Qtty = original.Qtty,
-                Qtty2 = original.Qtty2,
                 Car = original.Car
             };
 
             Assert.Equal("FN.123", clone.NoticeExp);
             Assert.Equal(10, clone.Qtty);
-            Assert.Equal(5, clone.Qtty2);
             Assert.Equal("B-123-XYZ", clone.Car);
         }
         [Fact]
@@ -336,16 +319,14 @@ namespace MOPS.SmartConcrete.Deliveries
                 OrderFk = order,
                 StatusFk = status,
                 Qtty = 11,
-                Qtty2 = 4,
                 NoticeExp = "FN.99",
-                Notice2 = "FN.100"
             };
 
             Assert.Equal("CLIENT ABC", d.ClientListsFk.NumeClient);
             Assert.Equal("C30/37", d.ProductFk.Name);
             Assert.Equal("Militari", d.StationFk.Name);
             Assert.Equal("ORD-500", d.OrderFk.OrderCode);
-            Assert.Equal(15, d.Qtty + d.Qtty2);
+            Assert.Equal(11, d.Qtty);
         }
 
         //helper 

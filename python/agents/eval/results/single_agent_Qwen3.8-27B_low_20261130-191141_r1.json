@@ -1,0 +1,4423 @@
+{
+ "mode": "single_agent",
+ "model": "Qwen3.8-27B",
+ "effort": "low",
+ "calendar": true,
+ "metrics": {
+  "macro_f1_tip": 0.9940205692418081,
+  "f1_pe_tip": {
+   "amanare": 0.9911504424778761,
+   "modificare_volum": 1.0,
+   "anulare": 1.0,
+   "restrictie": 1.0,
+   "confirmare": 0.972972972972973,
+   "irelevant": 1.0
+  },
+  "precizie": 0.9884393063583815,
+  "recall": 0.9884393063583815,
+  "f1_constrangeri": 0.9884393063583815,
+  "acuratete_campuri": {
+   "new_date": 0.9649122807017544,
+   "new_time": 1.0,
+   "new_volume": 1.0,
+   "resolves_constraint_id": 1.0
+  },
+  "acuratete_cap_coada": 0.9774011299435028,
+  "rata_halucinatii": 0.0,
+  "acuratete_pe_categorie": {
+   "comanda_implicita": 0.9736842105263158,
+   "constrangere_activa": 1.0,
+   "data_relativa": 0.9090909090909091,
+   "email": 1.0,
+   "fara_diacritice": 1.0,
+   "greseli": 1.0,
+   "greu": 0.9545454545454546,
+   "irelevant": 1.0,
+   "mai_multe_schimbari": 1.0,
+   "scris_manual": 0.9545454545454546,
+   "sintetic": 0.9806451612903225
+  },
+  "erori": 0,
+  "apeluri_llm_medii": 1,
+  "tokeni_intrare_medii": 2131.8870056497176,
+  "tokeni_iesire_medii": 492.96610169491527,
+  "latenta_medie_ms": 11815.610169491525,
+  "latenta_p95_ms": 20372
+ },
+ "results": [
+  {
+   "id": "M001",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea de sâmbătă 28.11 se amână miercuri 02.12",
+     "evidence": "Nu putem primi betonul Hidro de sâmbătă, amânăm miercuri.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2108,
+    "output_tokens": 550
+   },
+   "latency_ms": 14205,
+   "error": null
+  },
+  {
+   "id": "M002",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": "2026-12-04",
+     "new_time": "11:00",
+     "new_volume": null,
+     "description": "Schimbare oră de la 06:30 la 11:00",
+     "evidence": "va rog sa veinti la ora 11 in loc de 06:30",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2136,
+    "output_tokens": 475
+   },
+   "latency_ms": 13311,
+   "error": null
+  },
+  {
+   "id": "M003",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de marți 2 decembrie pe sâmbătă 28 noiembrie, ora 08:00.",
+     "evidence": "se muta sambata, dimineata la 8",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2109,
+    "output_tokens": 421
+   },
+   "latency_ms": 12002,
+   "error": null
+  },
+  {
+   "id": "M004",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": "2026-11-27",
+     "new_time": "12:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de la 10:30 la 12:00, aceeași zi.",
+     "evidence": "Pentru betonul Alfa de mâine vă rog să veniți la ora 12 în loc de 10:30.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T12:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2118,
+    "output_tokens": 490
+   },
+   "latency_ms": 11897,
+   "error": null
+  },
+  {
+   "id": "M005",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": "2026-11-27",
+     "new_time": "12:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de la 10:30 la 12:00, aceeași zi.",
+     "evidence": "Pentru C1042 vă rog să veniți la ora 12 în loc de 10:30.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T12:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2117,
+    "output_tokens": 334
+   },
+   "latency_ms": 8143,
+   "error": null
+  },
+  {
+   "id": "M006",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Nu putem primi comanda C1044, amânăm miercuri.",
+     "evidence": "Nu putem primi comanda C1044, amânăm miercuri.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T09:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2106,
+    "output_tokens": 379
+   },
+   "latency_ms": 9471,
+   "error": null
+  },
+  {
+   "id": "M007",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": "2026-12-03",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de sâmbătă 28.11 pe 3 decembrie, dimineața la 8.",
+     "evidence": "mutati betonul Popescu de sambata pe 3 decembrie, dimineata la 8",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-02T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2117,
+    "output_tokens": 467
+   },
+   "latency_ms": 10654,
+   "error": null
+  },
+  {
+   "id": "M008",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": "2026-12-08",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea se mută de miercuri 2026-12-02 pe marți 2026-12-08, șantierul nu e pregătit.",
+     "evidence": "reprogramăm săptămâna viitoare, marți, șantierul nu e pregătit",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-07T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2119,
+    "output_tokens": 800
+   },
+   "latency_ms": 17887,
+   "error": null
+  },
+  {
+   "id": "M009",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": "12:00",
+     "new_volume": null,
+     "description": "Schimbare oră de la 13:00 la 12:00",
+     "evidence": "Pentru betonul Grand de marți vă rog să veniți la ora 12 în loc de 13:00.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T12:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2131,
+    "output_tokens": 448
+   },
+   "latency_ms": 10190,
+   "error": null
+  },
+  {
+   "id": "M010",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": "13:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de sâmbătă 28.11 pe marți 01.12, ora 13:00, deoarece șantierul nu e pregătit.",
+     "evidence": "reprogramăm săptămâna viitoare, marți pe la 13, șantierul nu e pregătit",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T13:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2126,
+    "output_tokens": 742
+   },
+   "latency_ms": 15733,
+   "error": null
+  },
+  {
+   "id": "M011",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea se mută de la 2026-11-30 la 2026-11-28 (poimâine).",
+     "evidence": "Vă rog să mutați cmd C1044 poimâine",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T09:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2123,
+    "output_tokens": 437
+   },
+   "latency_ms": 9317,
+   "error": null
+  },
+  {
+   "id": "M012",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": "2026-12-07",
+     "new_time": "10:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de vineri 27.11 pe 7 decembrie, ora 10:00.",
+     "evidence": "sa mutati betonul Moldovan de maine pe 7 decembrie la ora 10",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-06T10:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2115,
+    "output_tokens": 480
+   },
+   "latency_ms": 11965,
+   "error": null
+  },
+  {
+   "id": "M013",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": "2026-11-30",
+     "new_time": "07:30",
+     "new_volume": null,
+     "description": "Livrarea se mută de sâmbătă 28.11 pe marți 30.11, ora 07:30",
+     "evidence": "să mutați betonul Hidro de sâmbătă marți la 7:30",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-29T07:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2117,
+    "output_tokens": 466
+   },
+   "latency_ms": 10969,
+   "error": null
+  },
+  {
+   "id": "M014",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": "2026-12-03",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "Livrarea se amână pe 3 decembrie, dimineața la 8.",
+     "evidence": "anamam pe 3 decembrie, dimineata la 8",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-02T08:00",
+     "warnings": [
+      "Fragmentul citat nu apare exact în mesaj; verificați extragerea."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2127,
+    "output_tokens": 369
+   },
+   "latency_ms": 7625,
+   "error": null
+  },
+  {
+   "id": "M015",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": "2026-11-27",
+     "new_time": "12:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de la ora 08:00 la ora 12:00, aceeași zi.",
+     "evidence": "vă rog să veniți la ora 12 în loc de 08:00",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T12:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2117,
+    "output_tokens": 374
+   },
+   "latency_ms": 9008,
+   "error": null
+  },
+  {
+   "id": "M016",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": "2026-11-30",
+     "new_time": "15:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de la 09:00 la 15:00, aceeași zi.",
+     "evidence": "vă rog să veniți la ora 15 în loc de 09:00",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-29T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2119,
+    "output_tokens": 457
+   },
+   "latency_ms": 10615,
+   "error": null
+  },
+  {
+   "id": "M017",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea se amână pe 2 decembrie",
+     "evidence": "amânăm pe 2 dec..",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2106,
+    "output_tokens": 304
+   },
+   "latency_ms": 7067,
+   "error": null
+  },
+  {
+   "id": "M018",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": "11:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de la 07:00 la 11:00, aceeași zi.",
+     "evidence": "Pentru C1048 vă rog să veniți la ora 11 în loc de 07:00.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2130,
+    "output_tokens": 349
+   },
+   "latency_ms": 7970,
+   "error": null
+  },
+  {
+   "id": "M019",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea se mută de vineri 27.11 pe marți 01.12",
+     "evidence": "sa mutati betonul Constructim de maine marti",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2107,
+    "output_tokens": 676
+   },
+   "latency_ms": 15154,
+   "error": null
+  },
+  {
+   "id": "M020",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": "07:30",
+     "new_volume": null,
+     "description": "Livrarea se amână de pe 30.11 pe 2 decembrie, ora 7:30",
+     "evidence": "Nu putem primi C1044, amânăm pe 2 dec. la 7:30",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2126,
+    "output_tokens": 379
+   },
+   "latency_ms": 8816,
+   "error": null
+  },
+  {
+   "id": "M021",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea se mută de miercuri pe poimâine (sâmbătă 28.11)",
+     "evidence": "se mută poimâine",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2106,
+    "output_tokens": 1594
+   },
+   "latency_ms": 38555,
+   "error": null
+  },
+  {
+   "id": "M022",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": "15:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de la 07:00 la 15:00, aceeași zi (miercuri 2026-12-02).",
+     "evidence": "Pentru betonul Agro de miercuri vă rog să veniți la ora 15 în loc de 07:00.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2132,
+    "output_tokens": 422
+   },
+   "latency_ms": 8630,
+   "error": null
+  },
+  {
+   "id": "M023",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea se amână de mâine (2026-11-27) la poimâine (2026-11-28)",
+     "evidence": "Nu putem primi betonul Alfa de mâine, amânăm poimâine",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T10:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2119,
+    "output_tokens": 523
+   },
+   "latency_ms": 10442,
+   "error": null
+  },
+  {
+   "id": "M024",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": "2026-12-03",
+     "new_time": "07:30",
+     "new_volume": null,
+     "description": "Livrarea se reprogramază de sâmbătă 28.11 pe joi 3 decembrie, ora 7:30, motiv: șantierul nu e pregătit.",
+     "evidence": "reprogramăm pe 3 decembrie la 7:30, șantierul nu e pregătit",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-02T07:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2124,
+    "output_tokens": 532
+   },
+   "latency_ms": 12797,
+   "error": null
+  },
+  {
+   "id": "M025",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Clientul confirmă livrarea la ora 11 (identic cu ora existentă 11:00).",
+     "evidence": "vă rog să veniți la ora 11 în loc de 11:00",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2118,
+    "output_tokens": 766
+   },
+   "latency_ms": 20798,
+   "error": null
+  },
+  {
+   "id": "M026",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": "2026-12-07",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea se mută de pe 27.11 pe 7 decembrie",
+     "evidence": "sa mutati betonul Cosntructim de maine pe 7 decembrie",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-06T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2112,
+    "output_tokens": 463
+   },
+   "latency_ms": 9629,
+   "error": null
+  },
+  {
+   "id": "M027",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": "13:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de vineri 27.11 pe marți 01.12, ora 13:00",
+     "evidence": "să mutați betonul Moldovan de mâine marți pe la 13",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T13:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2114,
+    "output_tokens": 425
+   },
+   "latency_ms": 9721,
+   "error": null
+  },
+  {
+   "id": "M028",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": "2026-12-03",
+     "new_time": null,
+     "new_volume": null,
+     "description": "șantierul nu e pregătit",
+     "evidence": "reprogramăm pe 3 decembrie, șantierul nu e pregătit",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-02T13:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2114,
+    "output_tokens": 423
+   },
+   "latency_ms": 9471,
+   "error": null
+  },
+  {
+   "id": "M029",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea se mută de vineri 27.11 pe marți 01.12",
+     "evidence": "să mutați bteonul Alfa de mâine săptămâna viitoare, marți",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T10:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2116,
+    "output_tokens": 602
+   },
+   "latency_ms": 12961,
+   "error": null
+  },
+  {
+   "id": "M030",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": "2026-12-07",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "Livrarea se reprogramarează de pe 1 decembrie pe 7 decembrie, dimineața la 8, deoarece șantierul nu e pregătit.",
+     "evidence": "reprogramăm pe 7 decembrie, dimineața la 8, șantierul nu e pregătit",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-06T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2122,
+    "output_tokens": 718
+   },
+   "latency_ms": 17898,
+   "error": null
+  },
+  {
+   "id": "M031",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": "2026-11-30",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea se reprogramază de sâmbătă 28.11 pe luni 30.11, motiv: șantierul nu este pregătit.",
+     "evidence": "reprogramăm luni, șantireul nu e pregătit",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-29T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2126,
+    "output_tokens": 476
+   },
+   "latency_ms": 10988,
+   "error": null
+  },
+  {
+   "id": "M032",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": "13:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de miercuri 2026-12-02 pe marți 2026-12-01, ora 13:00",
+     "evidence": "Betonul Pop de miercuri se muta marti pe la 13",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T13:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2121,
+    "output_tokens": 883
+   },
+   "latency_ms": 22855,
+   "error": null
+  },
+  {
+   "id": "M033",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea se mută de vineri 27.11 pe miercuri 02.12",
+     "evidence": "Beotnul Constructim de mâine se mută miercuri",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2105,
+    "output_tokens": 638
+   },
+   "latency_ms": 13699,
+   "error": null
+  },
+  {
+   "id": "M034",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": "10:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de vineri 27.11 la sâmbătă 28.11, ora 10:00, deoarece șantierul nu e pregătit.",
+     "evidence": "reprogramăm poimâine la ora 10, șantierul nu e pregătit",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T10:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2118,
+    "output_tokens": 556
+   },
+   "latency_ms": 12544,
+   "error": null
+  },
+  {
+   "id": "M035",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": "2026-12-07",
+     "new_time": "07:30",
+     "new_volume": null,
+     "description": "Livrarea se amână pe 7 decembrie la 7:30",
+     "evidence": "Nu putem primi comadna C1044, amanam pe 7 decembrie la 7:30.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-06T07:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2114,
+    "output_tokens": 356
+   },
+   "latency_ms": 7355,
+   "error": null
+  },
+  {
+   "id": "M036",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "Livrarea se amână pe 2 decembrie, dimineața la ora 8.",
+     "evidence": "amânăm pe 2 dec., dimineața la 8",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2130,
+    "output_tokens": 462
+   },
+   "latency_ms": 10381,
+   "error": null
+  },
+  {
+   "id": "M037",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": "2026-12-07",
+     "new_time": "10:00",
+     "new_volume": null,
+     "description": "Livrarea Agro Silo SRL reprogramată pe 7 decembrie la ora 10, șantierul nu e pregătit.",
+     "evidence": "reprogramăm pe 7 decembrie la ora 10, șantierul nu e pregătit",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-06T10:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2121,
+    "output_tokens": 600
+   },
+   "latency_ms": 14697,
+   "error": null
+  },
+  {
+   "id": "M038",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": "10:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de vineri 27.11 pe miercuri 02.12, ora 10:00",
+     "evidence": "Betonul Moldovan de mâine se mută miercuri la ora 10",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T10:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2110,
+    "output_tokens": 408
+   },
+   "latency_ms": 8680,
+   "error": null
+  },
+  {
+   "id": "M039",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": "2026-11-27",
+     "new_time": "12:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de la 10:30 la 12:00, aceeași zi.",
+     "evidence": "Pentru comanda nr. C1042 vă rog să veniți la ora 12 în loc de 10:30.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T12:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2134,
+    "output_tokens": 312
+   },
+   "latency_ms": 7393,
+   "error": null
+  },
+  {
+   "id": "M040",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Reprogramare pentru marți, săptămâna viitoare, deoarece șantierul nu e pregătit.",
+     "evidence": "reprogramam saptamana viitoare, marti, santierul nu e pregatit",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T14:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2129,
+    "output_tokens": 606
+   },
+   "latency_ms": 15854,
+   "error": null
+  },
+  {
+   "id": "M041",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 16.0,
+     "description": "Cantitatea totală se modifică de la 20 mc la 16 mc",
+     "evidence": "Pentru cmd C1051 cantitatea totală devine 16 mc.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2122,
+    "output_tokens": 361
+   },
+   "latency_ms": 8516,
+   "error": null
+  },
+  {
+   "id": "M042",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 1.0,
+     "description": "Volumul scade cu 5 mc, de la 6 mc la 1 mc",
+     "evidence": "trimiteti cu 5 mc mai putin",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2117,
+    "output_tokens": 380
+   },
+   "latency_ms": 9015,
+   "error": null
+  },
+  {
+   "id": "M043",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 21.0,
+     "description": "Se adaugă 6 mc la volumul existent de 15 mc, rezultând 21 mc total.",
+     "evidence": "mai avem nevoie de inca 6 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T06:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2105,
+    "output_tokens": 305
+   },
+   "latency_ms": 7565,
+   "error": null
+  },
+  {
+   "id": "M044",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 15.0,
+     "description": "Cantitatea totală de beton pentru comanda Hidro Construct de sâmbătă se modifică de la 20 mc la 15 mc.",
+     "evidence": "cantitatea totală devine 15 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2111,
+    "output_tokens": 415
+   },
+   "latency_ms": 10812,
+   "error": null
+  },
+  {
+   "id": "M045",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 14.0,
+     "description": "Se trimit cu 6 mc mai putin (de la 20 mc la 14 mc)",
+     "evidence": "la betonul Hidro de sambata trimiteti cu 6 mc mai putin",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2127,
+    "output_tokens": 383
+   },
+   "latency_ms": 9558,
+   "error": null
+  },
+  {
+   "id": "M046",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 5.0,
+     "description": "Cantitatea totală de beton pentru Popescu Ion de sâmbătă scade de la 8 mc la 5 mc.",
+     "evidence": "Pentru betonul Popescu de sâmbătă cantitatea totală devine 5 mc.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T07:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2110,
+    "output_tokens": 353
+   },
+   "latency_ms": 9395,
+   "error": null
+  },
+  {
+   "id": "M047",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 55.0,
+     "description": "Cantitatea totală este redusă de la 60 mc la 55 mc",
+     "evidence": "Pentru C1044 cantitatea totală devine 55 mc.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-29T09:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2121,
+    "output_tokens": 397
+   },
+   "latency_ms": 8938,
+   "error": null
+  },
+  {
+   "id": "M048",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 9.0,
+     "description": "Se schimbă volumul de la 5 mc la 9 mc",
+     "evidence": "vă rog să trimiteți 9 mc în loc de 5",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T14:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2112,
+    "output_tokens": 384
+   },
+   "latency_ms": 9359,
+   "error": null
+  },
+  {
+   "id": "M049",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1049",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 24.0,
+     "description": "Cantitatea totală a comenzii C1049 este modificată de la 30 mc la 24 mc.",
+     "evidence": "cantitatea totală devine 24 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-02T08:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2107,
+    "output_tokens": 378
+   },
+   "latency_ms": 9370,
+   "error": null
+  },
+  {
+   "id": "M050",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 39.0,
+     "description": "Clientul cere reducerea volumului cu 3 mc (de la 42 la 39 mc) pentru comanda Agro Silo SRL de miercuri 2026-12-02.",
+     "evidence": "la betonul Agro de miercuri trimiteți cu 3 mc mai puțin",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2114,
+    "output_tokens": 451
+   },
+   "latency_ms": 11296,
+   "error": null
+  },
+  {
+   "id": "M051",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 48.0,
+     "description": "Volumul se modifică de la 42 mc la 48 mc",
+     "evidence": "48 mc în loc de 42",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2114,
+    "output_tokens": 458
+   },
+   "latency_ms": 10776,
+   "error": null
+  },
+  {
+   "id": "M052",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 9.0,
+     "description": "Se adaugă 3 mc la volumul existent de 6 mc, total 9 mc.",
+     "evidence": "mai avem nevoie de inca 3 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2107,
+    "output_tokens": 510
+   },
+   "latency_ms": 12891,
+   "error": null
+  },
+  {
+   "id": "M053",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 66.0,
+     "description": "Adăugare 6 mc la volumul existent de 60 mc",
+     "evidence": "mai avem nevoie de încă 6 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-29T09:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2105,
+    "output_tokens": 360
+   },
+   "latency_ms": 8790,
+   "error": null
+  },
+  {
+   "id": "M054",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 85.0,
+     "description": "Cantitatea totală de beton pentru comanda Grand Mall Dev de marți 01.12 devine 85 mc (în loc de 90 mc).",
+     "evidence": "cantitatea totală devine 85 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T13:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2108,
+    "output_tokens": 392
+   },
+   "latency_ms": 10010,
+   "error": null
+  },
+  {
+   "id": "M055",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 37.0,
+     "description": "Cantitatea totală de beton pentru Agro Silo SRL de miercuri 2026-12-02 se modifică de la 42 mc la 37 mc.",
+     "evidence": "cantitatea totală devine 37 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2123,
+    "output_tokens": 474
+   },
+   "latency_ms": 11174,
+   "error": null
+  },
+  {
+   "id": "M056",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 47.0,
+     "description": "Adăugare 5 mc la volumul existent de 42 mc",
+     "evidence": "Pentru comanda C1048 mai avem nevoie de inca 5 mc.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2119,
+    "output_tokens": 332
+   },
+   "latency_ms": 8611,
+   "error": null
+  },
+  {
+   "id": "M057",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1045",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 15.0,
+     "description": "Cantitatea totală a betonului Constructim de marți (2026-12-01) se modifică de la 18 mc la 15 mc.",
+     "evidence": "cantitatea totală devine 15 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2109,
+    "output_tokens": 464
+   },
+   "latency_ms": 11991,
+   "error": null
+  },
+  {
+   "id": "M058",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1045",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 20.0,
+     "description": "Clientul solicita adăugarea a încă 2 mc la comanda C1045 (de la 18 mc la 20 mc).",
+     "evidence": "mai avem nevoie de inca 2 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2105,
+    "output_tokens": 343
+   },
+   "latency_ms": 8699,
+   "error": null
+  },
+  {
+   "id": "M059",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 28.0,
+     "description": "Se schimbă volumul de la 24 mc la 28 mc",
+     "evidence": "La cmd C1041 va rog sa trimiteti 28 mc in loc de 24.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T08:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2125,
+    "output_tokens": 293
+   },
+   "latency_ms": 7090,
+   "error": null
+  },
+  {
+   "id": "M060",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 16.0,
+     "description": "Volumul se modifică de la 6 mc la 16 mc",
+     "evidence": "să trimiteți 16 mc în loc de 6",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2113,
+    "output_tokens": 482
+   },
+   "latency_ms": 11333,
+   "error": null
+  },
+  {
+   "id": "M061",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 11.0,
+     "description": "Cantitatea totală de beton pentru Spitalul Județean din 4 decembrie se reduce de la 15 mc la 11 mc.",
+     "evidence": "cantitatea totală devine 11 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T06:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2114,
+    "output_tokens": 464
+   },
+   "latency_ms": 11130,
+   "error": null
+  },
+  {
+   "id": "M062",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 26.0,
+     "description": "Clientul cere încă 6 mc suplimentar la comanda C1051 (20 mc → 26 mc).",
+     "evidence": "mai avem nevoie de încă 6 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2107,
+    "output_tokens": 349
+   },
+   "latency_ms": 8578,
+   "error": null
+  },
+  {
+   "id": "M063",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 15.0,
+     "description": "Cantitatea totală de beton pentru Hidro Construct de sâmbătă se modifică de la 20 mc la 15 mc.",
+     "evidence": "cantitatea totală devine 15 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2125,
+    "output_tokens": 450
+   },
+   "latency_ms": 11162,
+   "error": null
+  },
+  {
+   "id": "M064",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 15.0,
+     "description": "Se schimbă volumul de la 5 mc la 15 mc",
+     "evidence": "15 mc în loc de 5",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T14:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2112,
+    "output_tokens": 430
+   },
+   "latency_ms": 9921,
+   "error": null
+  },
+  {
+   "id": "M065",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 9.0,
+     "description": "Adăugare de 3 mc la volumul existent de 6 mc",
+     "evidence": "mai avem nevoie de inca 3 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2121,
+    "output_tokens": 388
+   },
+   "latency_ms": 9311,
+   "error": null
+  },
+  {
+   "id": "M066",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Beneficiarul a oprit lucrarea",
+     "evidence": "beneficiarul a oprit lucrarea",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2109,
+    "output_tokens": 344
+   },
+   "latency_ms": 8969,
+   "error": null
+  },
+  {
+   "id": "M067",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1045",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Comanda de beton pentru marți 2026-12-01 este anulată, clientul s-a aprovizionat din altă sursă.",
+     "evidence": "Bteonul Constructim de marti nu mai e necesara, ne-am aprovizionat din alta parte.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2112,
+    "output_tokens": 418
+   },
+   "latency_ms": 10449,
+   "error": null
+  },
+  {
+   "id": "M068",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Comanda Pop Maria de miercuri (2026-12-02) este anulată, clientul s-a aprovizionat din altă sursă.",
+     "evidence": "Betonul Pop de miercuri nu mai e necesară, ne-am aprovizionat din altă parte.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2112,
+    "output_tokens": 733
+   },
+   "latency_ms": 17676,
+   "error": null
+  },
+  {
+   "id": "M069",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Clientul renunță la comanda C1048 și va reveni cu o comandă nouă.",
+     "evidence": "Renuntam la comanda C1048. Revenim cu o comanda noua.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2123,
+    "output_tokens": 356
+   },
+   "latency_ms": 9377,
+   "error": null
+  },
+  {
+   "id": "M070",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Clientul renunță la comanda C1048 și va reveni cu o comandă nouă.",
+     "evidence": "Renunțăm la comanda nr. C1048",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2113,
+    "output_tokens": 296
+   },
+   "latency_ms": 7051,
+   "error": null
+  },
+  {
+   "id": "M071",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1045",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Anulare comanda Constructim de marți 2026-12-01, beneficiarul a oprit lucrarea.",
+     "evidence": "Va rog sa anulati betonul Constructim de marti, beneficiarul a oprit lucrarea.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2121,
+    "output_tokens": 458
+   },
+   "latency_ms": 11780,
+   "error": null
+  },
+  {
+   "id": "M072",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Clientul anulează livrarea de beton BetaBuild de luni (2026-11-30), anunțând că va reveni cu o comandă nouă.",
+     "evidence": "Renunțăm la betonul BetaBuild de luni. Revenim cu o comandă nouă.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-29T09:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2123,
+    "output_tokens": 421
+   },
+   "latency_ms": 11384,
+   "error": null
+  },
+  {
+   "id": "M073",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Beneficiarul a oprit lucrarea",
+     "evidence": "beneficiarul a oprit lucrarea",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T10:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2111,
+    "output_tokens": 240
+   },
+   "latency_ms": 5253,
+   "error": null
+  },
+  {
+   "id": "M074",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1045",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Beneficiarul a oprit lucrarea",
+     "evidence": "Vă rog să anulați betonul Constructim de marți, beenficiarul a oprit lucrarea.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2113,
+    "output_tokens": 486
+   },
+   "latency_ms": 12205,
+   "error": null
+  },
+  {
+   "id": "M075",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Clientul renunță la livrarea de beton pentru Spitalul Județean din vineri 4 decembrie. Va reveni cu o comandă nouă.",
+     "evidence": "Renuntam la betonul Spitalul de vnieri 4 decembrie. Revenim cu o comanda noua.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T06:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2115,
+    "output_tokens": 444
+   },
+   "latency_ms": 12833,
+   "error": null
+  },
+  {
+   "id": "M076",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Beneficiarul a oprit lucrarea",
+     "evidence": "Vă rog să aunlați comanda C1047, beneficiarul a oprit lucrarea.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T14:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2124,
+    "output_tokens": 388
+   },
+   "latency_ms": 9118,
+   "error": null
+  },
+  {
+   "id": "M077",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Comanda nu mai este necesară, clientul s-a aprovizionat din altă sursă.",
+     "evidence": "Cmd C1047 nu mai e necesară, ne-am aprovizionat din altă parte.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T14:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2110,
+    "output_tokens": 236
+   },
+   "latency_ms": 5489,
+   "error": null
+  },
+  {
+   "id": "M078",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Comanda de beton pentru Moldovan de mâine (2026-11-27) nu mai este necesară, clientul s-a aprovizionat din altă sursă.",
+     "evidence": "Betonul Moldovan de maine nu mai e necesara, ne-am aprovizionat din alta parte.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T14:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2124,
+    "output_tokens": 537
+   },
+   "latency_ms": 14392,
+   "error": null
+  },
+  {
+   "id": "M079",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1045",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Beneficiarul a oprit lucrarea",
+     "evidence": "Va rog sa anulati cmd C1045, beneficiarul a oprit lucrarea.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2120,
+    "output_tokens": 349
+   },
+   "latency_ms": 7751,
+   "error": null
+  },
+  {
+   "id": "M080",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Beneficiarul a oprit lucrarea",
+     "evidence": "Vă rog să anulați betonul Agro de miercuri, beneficiarul a oprit lucrarea",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2125,
+    "output_tokens": 314
+   },
+   "latency_ms": 7500,
+   "error": null
+  },
+  {
+   "id": "M081",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1045",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea este condiționată de vreme: se turnă doar dacă nu plouă. Clientul va anunța până la ora 6:00 dimineața.",
+     "evidence": "turnăm doar dacă nu plouă, vă anunțăm până la 6 dimineața",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2133,
+    "output_tokens": 394
+   },
+   "latency_ms": 9778,
+   "error": null
+  },
+  {
+   "id": "M082",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Pompa nu poate intra; se cere autopompă cu braț de minimum 36 m.",
+     "evidence": "pompa nu poate intra, vă rugăm autopompă cu braț de minimum 36 m",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2120,
+    "output_tokens": 611
+   },
+   "latency_ms": 14645,
+   "error": null
+  },
+  {
+   "id": "M083",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea condiționată de vreme: se turnează doar dacă nu plouă; clientul anunță decizia până la 6:00 dimineața.",
+     "evidence": "turnăm doar dacă nu plouă, vă anunțăm până la 6 dimineața",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2123,
+    "output_tokens": 424
+   },
+   "latency_ms": 11454,
+   "error": null
+  },
+  {
+   "id": "M084",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Turnare condiționată de vreme: doar dacă nu plouă; clientul anunță până la 6:00 dimineața.",
+     "evidence": "turnăm doar dacă nu plouă, vă anunțăm până la 6 dimineața",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2129,
+    "output_tokens": 396
+   },
+   "latency_ms": 11034,
+   "error": null
+  },
+  {
+   "id": "M085",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Accesul în șantier e doar prin poarta din spate; camioanele de peste 8 m nu încap.",
+     "evidence": "accesul în șantier e doar prin poarta din spate, camioanele de peste 8 m nu încap",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2133,
+    "output_tokens": 373
+   },
+   "latency_ms": 8278,
+   "error": null
+  },
+  {
+   "id": "M086",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Turnare condiționată de vreme: doar dacă nu plouă; clientul anunță până la 6:00 dimineața.",
+     "evidence": "turnăm doar dacă nu plouă, vă anunțăm până la 6 dimineața",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2127,
+    "output_tokens": 444
+   },
+   "latency_ms": 11573,
+   "error": null
+  },
+  {
+   "id": "M087",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Acces în șantier doar prin poarta din spate; camioanele de peste 8 m nu încap.",
+     "evidence": "accesul în șantier e doar prin poarta din spate, camioanele de peste 8 m nu încap",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2129,
+    "output_tokens": 467
+   },
+   "latency_ms": 12035,
+   "error": null
+  },
+  {
+   "id": "M088",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1049",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Nu se toarnă betonul până nu se face recepția la armatură; clientul va suna când e gata.",
+     "evidence": "nu turnati pana nu se face receptia la armatura, va sunam noi",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2118,
+    "output_tokens": 554
+   },
+   "latency_ms": 15204,
+   "error": null
+  },
+  {
+   "id": "M089",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1049",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea rămâne în așteptare până la obținerea avizului ISU pentru turnare.",
+     "evidence": "nu avem inca avizul ISU pentru turnare, livrarea ramane in asteptare",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2121,
+    "output_tokens": 379
+   },
+   "latency_ms": 8884,
+   "error": null
+  },
+  {
+   "id": "M090",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Acces în șantier doar prin poarta din spate; camioanele de peste 8 m nu încap.",
+     "evidence": "accesul în șantier e doar prin poarta din spate, camioanele de peste 8 m nu încap",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2140,
+    "output_tokens": 440
+   },
+   "latency_ms": 10700,
+   "error": null
+  },
+  {
+   "id": "M091",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea rămâne în așteptare, nu există avizul ISU pentru turnare.",
+     "evidence": "nu avem încă avizul ISU pentru turnare, livrarea rămâne în așteptare",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2122,
+    "output_tokens": 485
+   },
+   "latency_ms": 12251,
+   "error": null
+  },
+  {
+   "id": "M092",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1049",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Acces în șantier doar prin poarta din spate; camioanele de peste 8 m nu încap.",
+     "evidence": "accesul în șantier e doar prin poarta din spate, camioanele de peste 8 m nu încap",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2128,
+    "output_tokens": 563
+   },
+   "latency_ms": 12532,
+   "error": null
+  },
+  {
+   "id": "M093",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Pompa nu poate intra pe șantier; se cere autopompă cu braț de minimum 36 m.",
+     "evidence": "pompa nu poate intra, va rugam autopompa cu brat de minimum 36 m",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2118,
+    "output_tokens": 408
+   },
+   "latency_ms": 10737,
+   "error": null
+  },
+  {
+   "id": "M094",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea este condiționată de vreme: se turnă doar dacă nu plouă. Clientul anunță până la 6:00 dimineața dacă livrarea are loc.",
+     "evidence": "turnăm doar dacă nu plouă, vă anunțăm până la 6 dimineața",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2133,
+    "output_tokens": 376
+   },
+   "latency_ms": 9946,
+   "error": null
+  },
+  {
+   "id": "M095",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1045",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Pompa nu poate intra pe șantier; se cere autopompă cu braț de minimum 36 m.",
+     "evidence": "pompa nu poate intra, vă rugăm autopompă cu braț de minimum 36 m",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2119,
+    "output_tokens": 414
+   },
+   "latency_ms": 10567,
+   "error": null
+  },
+  {
+   "id": "M096",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Aviz ISU pentru turnare nu a fost încă obținut; livrarea rămâne în așteptare.",
+     "evidence": "nu avem încă avizul ISU pentru turnare, livrarea rămâne în așteptare",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2123,
+    "output_tokens": 559
+   },
+   "latency_ms": 12978,
+   "error": null
+  },
+  {
+   "id": "M097",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1049",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Avizul ISU pentru turnare nu a fost obținut încă; livrarea rămâne în așteptare.",
+     "evidence": "nu avem încă avizul ISU pentru turnare, livrarea rămâne în așteptare",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2125,
+    "output_tokens": 410
+   },
+   "latency_ms": 9562,
+   "error": null
+  },
+  {
+   "id": "M098",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea este condiționată de vreme: se turnă doar dacă nu plouă. Clientul anunță până la 6:00 dimineața dacă se confirmă.",
+     "evidence": "turnăm doar dacă nu plouă, vă anunțăm până la 6 dimineața",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2135,
+    "output_tokens": 603
+   },
+   "latency_ms": 14157,
+   "error": null
+  },
+  {
+   "id": "M099",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea este condiționată de vreme: se turnă doar dacă nu plouă. Clientul va anunța până la 6:00 dimineața.",
+     "evidence": "turnăm doar dacă nu plouă, vă anunțăm până la 6 dimineața",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2119,
+    "output_tokens": 402
+   },
+   "latency_ms": 10415,
+   "error": null
+  },
+  {
+   "id": "M100",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea rămâne în așteptare până la obținerea avizului ISU pentru turnare.",
+     "evidence": "nu avem inca avizul ISU pentru turnare, lvirarea ramane in asteptare",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2120,
+    "output_tokens": 473
+   },
+   "latency_ms": 12588,
+   "error": null
+  },
+  {
+   "id": "M101",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Recepția armăturii a fost făcută, livrarea se confirmă la data stabilită",
+     "evidence": "s-a făcut recepția armăturii, puteți veni cum era stabilit",
+     "resolves_constraint_id": "K100",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2233,
+    "output_tokens": 353
+   },
+   "latency_ms": 9138,
+   "error": null
+  },
+  {
+   "id": "M102",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Recepția armăturii a fost făcută, livrarea se face cum era stabilit",
+     "evidence": "s-a făcut recepția armăturii, puteți veni cum era stabilit",
+     "resolves_constraint_id": "K101",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2222,
+    "output_tokens": 541
+   },
+   "latency_ms": 14302,
+   "error": null
+  },
+  {
+   "id": "M103",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Recepția armăturii a fost efectuată, livrarea rămâne conform planului.",
+     "evidence": "s-a facut receptia armaturii, puteti veni cum era stabilit",
+     "resolves_constraint_id": "K102",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2229,
+    "output_tokens": 341
+   },
+   "latency_ms": 8726,
+   "error": null
+  },
+  {
+   "id": "M104",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Accesul pentru camioanele mari a fost rezolvat",
+     "evidence": "am rezolvat problema cu accesul, intra si camioanele mari",
+     "resolves_constraint_id": "K103",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2221,
+    "output_tokens": 399
+   },
+   "latency_ms": 9379,
+   "error": null
+  },
+  {
+   "id": "M105",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Acces rezolvat: poarta lărgită, intră pompa obișnuită",
+     "evidence": "am lărgit poarta, intră și pompa voastră obișnuită",
+     "resolves_constraint_id": "K104",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2244,
+    "output_tokens": 507
+   },
+   "latency_ms": 12697,
+   "error": null
+  },
+  {
+   "id": "M106",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Accesul pentru camioanele mari a fost rezolvat",
+     "evidence": "am rezolvat problema cu accesul, intră și camioanele mari",
+     "resolves_constraint_id": "K105",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2232,
+    "output_tokens": 352
+   },
+   "latency_ms": 8659,
+   "error": null
+  },
+  {
+   "id": "M107",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Accesul pentru camioane mari a fost rezolvat",
+     "evidence": "am rezolvat problema cu accesul, intră și camioanele mari",
+     "resolves_constraint_id": "K106",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2223,
+    "output_tokens": 353
+   },
+   "latency_ms": 8779,
+   "error": null
+  },
+  {
+   "id": "M108",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Poarta a fost lărgită, pompa obișnuită poate intra pe șantier",
+     "evidence": "am lărgit poarta, intră și pompa voastră obișnuită",
+     "resolves_constraint_id": "K107",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2230,
+    "output_tokens": 563
+   },
+   "latency_ms": 14673,
+   "error": null
+  },
+  {
+   "id": "M109",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Acces rezolvat: poarta lărgită, pompa obișnuită poate intra",
+     "evidence": "am lărgit poarta, intră și pompa voastră obișnuită",
+     "resolves_constraint_id": "K108",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2231,
+    "output_tokens": 418
+   },
+   "latency_ms": 10710,
+   "error": null
+  },
+  {
+   "id": "M110",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Avizul ISU a fost primit, restricția de livrare este rezolvată.",
+     "evidence": "am primit avizul ISU, totul e în regulă pentru turnare",
+     "resolves_constraint_id": "K109",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2220,
+    "output_tokens": 421
+   },
+   "latency_ms": 10026,
+   "error": null
+  },
+  {
+   "id": "M111",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Recepția armăturii a fost efectuată, livrarea poate avea loc conform planului.",
+     "evidence": "s-a facut receptia armaturii, puteti veni cum era stabilit",
+     "resolves_constraint_id": "K110",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2229,
+    "output_tokens": 375
+   },
+   "latency_ms": 10622,
+   "error": null
+  },
+  {
+   "id": "M112",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Avizul ISU a fost primit, livrarea poate avea loc",
+     "evidence": "am primit avizul ISU, totul e în regulă pentru turnare",
+     "resolves_constraint_id": "K111",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2233,
+    "output_tokens": 399
+   },
+   "latency_ms": 10158,
+   "error": null
+  },
+  {
+   "id": "M113",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Avizul ISU a fost primit, turnarea poate avea loc.",
+     "evidence": "am primit avizul ISU, totul e in regula pentru turnare",
+     "resolves_constraint_id": "K112",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2218,
+    "output_tokens": 390
+   },
+   "latency_ms": 10138,
+   "error": null
+  },
+  {
+   "id": "M114",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1049",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Avizul ISU a fost primit, turnarea poate avea loc",
+     "evidence": "am primit avizul ISU, totul e în regulă pentru turnare",
+     "resolves_constraint_id": "K113",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2221,
+    "output_tokens": 505
+   },
+   "latency_ms": 12288,
+   "error": null
+  },
+  {
+   "id": "M115",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Poarta a fost lărgită, accesul pentru autopompă este rezolvat",
+     "evidence": "am lărgit poarta, intră și pompa voastră obișnuită",
+     "resolves_constraint_id": "K114",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2256,
+    "output_tokens": 514
+   },
+   "latency_ms": 13311,
+   "error": null
+  },
+  {
+   "id": "M116",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Nu se toarnă până nu se face recepția la armătură; clientul va suna când e gata.",
+     "evidence": "nu turnati pana nu se face receptia la armatura, va sunam noi",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2170,
+    "output_tokens": 486
+   },
+   "latency_ms": 13265,
+   "error": null
+  },
+  {
+   "id": "M117",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Pompa nu poate intra pe șantier; necesită autopompă cu braț de minimum 36 m",
+     "evidence": "pompa nu poate intra, va rugam autopompa cu brat de minimum 36 m",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2187,
+    "output_tokens": 599
+   },
+   "latency_ms": 14732,
+   "error": null
+  },
+  {
+   "id": "M118",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Acces doar prin poarta din spate; camioanele de peste 8 m nu încap",
+     "evidence": "accesul în șantier e doar prin poarta din spate, camioanele de peste 8 m nu încap",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2181,
+    "output_tokens": 469
+   },
+   "latency_ms": 9440,
+   "error": null
+  },
+  {
+   "id": "M119",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Acces în șantier doar prin poarta din spate; camioanele de peste 8 m nu încap",
+     "evidence": "accesul în șantier e doar prin poarta din spate, camoianele de peste 8 m nu încap",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2189,
+    "output_tokens": 731
+   },
+   "latency_ms": 18025,
+   "error": null
+  },
+  {
+   "id": "M120",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Nu se toarnă betonul până nu se face recepția la armătură; clientul va suna când e gata.",
+     "evidence": "nu turnați până nu se face recepția la armătură, vă sunăm noi",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2196,
+    "output_tokens": 525
+   },
+   "latency_ms": 13155,
+   "error": null
+  },
+  {
+   "id": "M121",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2106,
+    "output_tokens": 228
+   },
+   "latency_ms": 7160,
+   "error": null
+  },
+  {
+   "id": "M122",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2119,
+    "output_tokens": 359
+   },
+   "latency_ms": 12076,
+   "error": null
+  },
+  {
+   "id": "M123",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2123,
+    "output_tokens": 372
+   },
+   "latency_ms": 11334,
+   "error": null
+  },
+  {
+   "id": "M124",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2111,
+    "output_tokens": 296
+   },
+   "latency_ms": 9316,
+   "error": null
+  },
+  {
+   "id": "M125",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2107,
+    "output_tokens": 228
+   },
+   "latency_ms": 6480,
+   "error": null
+  },
+  {
+   "id": "M126",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2108,
+    "output_tokens": 272
+   },
+   "latency_ms": 8407,
+   "error": null
+  },
+  {
+   "id": "M127",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2119,
+    "output_tokens": 272
+   },
+   "latency_ms": 8990,
+   "error": null
+  },
+  {
+   "id": "M128",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2118,
+    "output_tokens": 427
+   },
+   "latency_ms": 15658,
+   "error": null
+  },
+  {
+   "id": "M129",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2105,
+    "output_tokens": 249
+   },
+   "latency_ms": 7894,
+   "error": null
+  },
+  {
+   "id": "M130",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2124,
+    "output_tokens": 254
+   },
+   "latency_ms": 7565,
+   "error": null
+  },
+  {
+   "id": "M131",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2108,
+    "output_tokens": 256
+   },
+   "latency_ms": 7550,
+   "error": null
+  },
+  {
+   "id": "M132",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2106,
+    "output_tokens": 275
+   },
+   "latency_ms": 8180,
+   "error": null
+  },
+  {
+   "id": "M133",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2109,
+    "output_tokens": 398
+   },
+   "latency_ms": 10476,
+   "error": null
+  },
+  {
+   "id": "M134",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2111,
+    "output_tokens": 301
+   },
+   "latency_ms": 8903,
+   "error": null
+  },
+  {
+   "id": "M135",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2107,
+    "output_tokens": 235
+   },
+   "latency_ms": 6800,
+   "error": null
+  },
+  {
+   "id": "M136",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2108,
+    "output_tokens": 262
+   },
+   "latency_ms": 7677,
+   "error": null
+  },
+  {
+   "id": "M137",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2106,
+    "output_tokens": 215
+   },
+   "latency_ms": 7127,
+   "error": null
+  },
+  {
+   "id": "M138",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2105,
+    "output_tokens": 440
+   },
+   "latency_ms": 14035,
+   "error": null
+  },
+  {
+   "id": "M139",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2103,
+    "output_tokens": 239
+   },
+   "latency_ms": 7682,
+   "error": null
+  },
+  {
+   "id": "M140",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2112,
+    "output_tokens": 262
+   },
+   "latency_ms": 7538,
+   "error": null
+  },
+  {
+   "id": "M141",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": "2026-12-04",
+     "new_time": "10:00",
+     "new_volume": null,
+     "description": "Comanda se mută pe 04.12 la ora 10",
+     "evidence": "Comanda nr. C1042 se mută pe 04.12 la ora 10.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T10:00",
+     "warnings": []
+    },
+    {
+     "type": "restrictie",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Pompa nu poate intra pe șantier; se cere autopompă cu braț de minimum 36 m",
+     "evidence": "pompa nu poate intra, vă rugăm autopompă cu braț de minimum 36 m.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2149,
+    "output_tokens": 711
+   },
+   "latency_ms": 13718,
+   "error": null
+  },
+  {
+   "id": "M142",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 6.0,
+     "description": "Volum redus cu 2 mc (de la 8 mc la 6 mc)",
+     "evidence": "la betonul Popescu de sâmbătă trimiteți cu 2 mc mai puțin",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T07:30",
+     "warnings": []
+    },
+    {
+     "type": "restrictie",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Pompa nu poate intra pe șantier; se cere autopompă cu braț de minimum 36 m",
+     "evidence": "pompa nu poate intra, vă rugăm autopompă cu braț de minimum 36 m",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2153,
+    "output_tokens": 854
+   },
+   "latency_ms": 16229,
+   "error": null
+  },
+  {
+   "id": "M143",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Beneficiarul a oprit lucrarea",
+     "evidence": "Vă rog să anulați comanda nr. C1050, beneficiarul a oprit lucrarea.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T06:30",
+     "warnings": []
+    },
+    {
+     "type": "amanare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": "2026-12-04",
+     "new_time": "10:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de sâmbătă 28.11 pe 04.12 la ora 10",
+     "evidence": "vă rog să mutați betonul Hidro de sâmbătă pe 04.12 la ora 10",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T10:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2161,
+    "output_tokens": 868
+   },
+   "latency_ms": 15412,
+   "error": null
+  },
+  {
+   "id": "M144",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": "2026-12-04",
+     "new_time": "07:30",
+     "new_volume": null,
+     "description": "Livrarea se mută de miercuri 02.12 pe joi 04.12 la ora 7:30",
+     "evidence": "Beotnul Pop de miercuri se mută pe 04.12 la 7:30",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T07:30",
+     "warnings": []
+    },
+    {
+     "type": "modificare_volum",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 16.0,
+     "description": "Volumul scade cu 4 mc (de la 20 mc la 16 mc)",
+     "evidence": "la betonul Hidro de sâmbătă trimiteți cu 4 mc mai puțin",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2146,
+    "output_tokens": 1058
+   },
+   "latency_ms": 20372,
+   "error": null
+  },
+  {
+   "id": "M145",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Clientul renunță la livrarea de beton pentru Spitalul Județean din vineri 4 decembrie; va reveni cu o comandă nouă.",
+     "evidence": "Renuntam la betonul Spitalul de vineri 4 decembrie. Revenim cu o comanda noua.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T06:30",
+     "warnings": []
+    },
+    {
+     "type": "restrictie",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea rămâne în așteptare deoarece nu s-a obținut încă avizul ISU pentru turnare.",
+     "evidence": "nu avem inca avizul ISU pentru turnare, livrarea ramane in asteptare",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2152,
+    "output_tokens": 1102
+   },
+   "latency_ms": 22354,
+   "error": null
+  },
+  {
+   "id": "M146",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": "13:00",
+     "new_volume": null,
+     "description": "Reprogramare pe 2 decembrie la ora 13, saniterul nu e pregătit",
+     "evidence": "reprogramam pe 2 dec. pe la 13",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T13:00",
+     "warnings": []
+    },
+    {
+     "type": "amanare",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Amanare de mâine (27.11) la poimaine (28.11), nu pot primi betonul",
+     "evidence": "anamam poimaine",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T14:00",
+     "warnings": [
+      "Fragmentul citat nu apare exact în mesaj; verificați extragerea."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2139,
+    "output_tokens": 1269
+   },
+   "latency_ms": 27831,
+   "error": null
+  },
+  {
+   "id": "M147",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 33.0,
+     "description": "Cantitatea totală se modifică de la 36 mc la 33 mc",
+     "evidence": "Pentru cmd C1042 cantitatea totală devine 33 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T10:30",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    },
+    {
+     "type": "restrictie",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea este blocată până la recepția armăturii; clientul va anunța când e gata",
+     "evidence": "nu turnați până nu se face recepția la armătură, vă sunăm noi",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2144,
+    "output_tokens": 608
+   },
+   "latency_ms": 12686,
+   "error": null
+  },
+  {
+   "id": "M148",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Clientul renunță la comanda de beton de mâine (2026-11-27).",
+     "evidence": "Renunțăm la betonul Alfa de mâine.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T10:30",
+     "warnings": []
+    },
+    {
+     "type": "restrictie",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Nu se turnează betonul până nu se face recepția la armătură; clientul va suna când e gata.",
+     "evidence": "nu turnați până nu se face recpeția la armătură, vă sunăm noi",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2147,
+    "output_tokens": 720
+   },
+   "latency_ms": 14662,
+   "error": null
+  },
+  {
+   "id": "M149",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": "07:30",
+     "new_volume": null,
+     "description": "Livrarea se reprogramarează de vineri 27.11 la sâmbătă 28.11, ora 7:30, deoarece șantierul nu e pregătit.",
+     "evidence": "reprogramam sambata la 7:30",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T07:30",
+     "warnings": []
+    },
+    {
+     "type": "restrictie",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Pompa fixă nu poate intra pe șantier; se solicită autopompă cu braț de minimum 36 m.",
+     "evidence": "pompa nu poate intra, va rugam autopompa cu brat de minimum 36 m",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2152,
+    "output_tokens": 1311
+   },
+   "latency_ms": 27704,
+   "error": null
+  },
+  {
+   "id": "M150",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1049",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 34.0,
+     "description": "Se schimbă volumul de la 30 mc la 34 mc",
+     "evidence": "La betonul Alfa de joia viitoare vă rog să trimiteți 34 mc în loc de 30",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-02T08:30",
+     "warnings": []
+    },
+    {
+     "type": "amanare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": "2026-11-30",
+     "new_time": "11:00",
+     "new_volume": null,
+     "description": "Se schimbă ora livrării de la 09:00 la 11:00",
+     "evidence": "pentru betonul BetaBuild de luni vă rog să venții la ora 11 în loc de 09:00",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-29T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2144,
+    "output_tokens": 912
+   },
+   "latency_ms": 16773,
+   "error": null
+  },
+  {
+   "id": "M151",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Comanda Agro Silo SRL de miercuri 2026-12-02 este anulată, clientul s-a aprovizionat din altă parte.",
+     "evidence": "Betonul Agro de miercuri nu mai e necesară, ne-am aprovizionat din altă parte",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    },
+    {
+     "type": "restrictie",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Pompa nu poate intra pe șantier; se cere autopompă cu braț de minimum 36 m.",
+     "evidence": "pompa nu poate intra, vă rugăm autopompă cu braț de minimum 36 m",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2162,
+    "output_tokens": 778
+   },
+   "latency_ms": 15869,
+   "error": null
+  },
+  {
+   "id": "M152",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 10.0,
+     "description": "Cantitatea totală devine 10 mc",
+     "evidence": "Pentru comanda nr. C1050 cantitatea totală devine 10 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T06:30",
+     "warnings": []
+    },
+    {
+     "type": "amanare",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de vineri 27.11 pe sâmbătă 28.11, dimineața la 8",
+     "evidence": "vă rog să mutați betonul Constructim de mâine sâmbătă, dimineața la 8",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2143,
+    "output_tokens": 775
+   },
+   "latency_ms": 15660,
+   "error": null
+  },
+  {
+   "id": "M153",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 2.0,
+     "description": "Cantitatea totală devine 2 mc",
+     "evidence": "Pentru cmd C1052 cantitatea totală devine 2 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T15:00",
+     "warnings": []
+    },
+    {
+     "type": "restrictie",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Nu se turnează betonul până nu se face recepția la armătură; clientul va suna pentru confirmare",
+     "evidence": "nu turnați până nu se face recepția la armătură, vă sunăm noi",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2141,
+    "output_tokens": 668
+   },
+   "latency_ms": 14082,
+   "error": null
+  },
+  {
+   "id": "M154",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1049",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": "13:00",
+     "new_volume": null,
+     "description": "Livrarea se amână de joi 3 dec. pe 2 dec. la ora 13",
+     "evidence": "Nu putem primi betonul Alfa de joia viitoare, amanam pe 2 dec. pe la 13",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T13:00",
+     "warnings": []
+    },
+    {
+     "type": "modificare_volum",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 16.0,
+     "description": "Cantitatea totală se modifică de la 20 mc la 16 mc",
+     "evidence": "pentru betonul Hidro de sambata cantitatea totala devine 16 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T11:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2135,
+    "output_tokens": 816
+   },
+   "latency_ms": 16258,
+   "error": null
+  },
+  {
+   "id": "M155",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Reprogramare la marți săptămâna viitoare, șantierul nu e pregătit",
+     "evidence": "C1042: reprogramăm săptămâna viitoare, marți, șantierul nu e pregătit.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T10:30",
+     "warnings": []
+    },
+    {
+     "type": "amanare",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "Mutare la miercuri, dimineața la 8",
+     "evidence": "cmd C1046 se mută miercuri, dimineața la 8",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2155,
+    "output_tokens": 1023
+   },
+   "latency_ms": 18847,
+   "error": null
+  },
+  {
+   "id": "M156",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": "2026-11-28",
+     "new_time": "06:30",
+     "new_volume": null,
+     "description": "Clientul cere livrarea mai devreme, pe la 6:30, în loc de 07:30.",
+     "evidence": "Pentru sâmbătă la mine puteți veni mai devreme, pe la 6 jumate?",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-27T06:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2121,
+    "output_tokens": 437
+   },
+   "latency_ms": 9855,
+   "error": null
+  },
+  {
+   "id": "M157",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": "2026-11-30",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea se mută de vineri 27.11 pe luni 30.11",
+     "evidence": "Betonul pentru Bd. Muncii îl mutăm pe luni.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-29T10:30",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2107,
+    "output_tokens": 1040
+   },
+   "latency_ms": 25249,
+   "error": null
+  },
+  {
+   "id": "M158",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 8.0,
+     "description": "Se adaugă 3 mc la volumul existent de 5 mc",
+     "evidence": "Mai trimiteți 3 cuburi la Moldovan, că nu ne ajunge.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T14:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2106,
+    "output_tokens": 433
+   },
+   "latency_ms": 9789,
+   "error": null
+  },
+  {
+   "id": "M159",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": "09:00",
+     "new_volume": null,
+     "description": "Livrarea se mută de la 07:00 la 09:00, aceeași zi.",
+     "evidence": "la ora 9 nu la 7",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T09:00",
+     "warnings": []
+    },
+    {
+     "type": "modificare_volum",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 45.0,
+     "description": "Volumul se schimbă de la 42 mc la 45 mc.",
+     "evidence": "si 45 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2112,
+    "output_tokens": 565
+   },
+   "latency_ms": 10879,
+   "error": null
+  },
+  {
+   "id": "M160",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2106,
+    "output_tokens": 275
+   },
+   "latency_ms": 8681,
+   "error": null
+  },
+  {
+   "id": "M161",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2110,
+    "output_tokens": 333
+   },
+   "latency_ms": 8731,
+   "error": null
+  },
+  {
+   "id": "M162",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Armătura a fost recepționată la hala 3",
+     "evidence": "s-a recepționat armătura la hala 3",
+     "resolves_constraint_id": "K900",
+     "last_responsible_moment": null,
+     "warnings": []
+    },
+    {
+     "type": "restrictie",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Pompa standard nu încape pe poartă; se cere autopompă de 42 m",
+     "evidence": "pompa voastră nu încape pe poartă, trimiteți autopompă de 42 m",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2184,
+    "output_tokens": 647
+   },
+   "latency_ms": 13186,
+   "error": null
+  },
+  {
+   "id": "M163",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1051",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": "08:00",
+     "new_volume": null,
+     "description": "Livrarea mutată pe miercuri 2 decembrie la ora 8, din cauza închiderii drumului din cauza zăpezii.",
+     "evidence": "Mutați livrarea pe miercuri dimineață la 8",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T08:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2127,
+    "output_tokens": 1095
+   },
+   "latency_ms": 29214,
+   "error": null
+  },
+  {
+   "id": "M164",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1042",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Clientul Alfa Residence anulează definitiv livrarea de beton de mâine (2026-11-27) pe Bd. Muncii 50.",
+     "evidence": "nu mai turnam, renuntam definitiv",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T10:30",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2108,
+    "output_tokens": 480
+   },
+   "latency_ms": 9777,
+   "error": null
+  },
+  {
+   "id": "M165",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": "2026-12-04",
+     "new_time": "07:00",
+     "new_volume": null,
+     "description": "Schimbare de oră de la 06:30 la 07:00, data rămâne aceeași.",
+     "evidence": "începeți la 7 nu la 6:30",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-03T07:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2121,
+    "output_tokens": 780
+   },
+   "latency_ms": 21308,
+   "error": null
+  },
+  {
+   "id": "M166",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1052",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 3.0,
+     "description": "Clientul cere jumătate din volumul comandat (6 mc → 3 mc)",
+     "evidence": "am nevoie doar de jumătate din cât am comandat",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T15:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2103,
+    "output_tokens": 376
+   },
+   "latency_ms": 7715,
+   "error": null
+  },
+  {
+   "id": "M167",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1048",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea este condiționată de vreme: dacă plouă miercuri, nu se turnează. Clientul va anunța dimineața.",
+     "evidence": "dacă plouă miercuri, nu turnăm, vă anunțăm dimineața",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2113,
+    "output_tokens": 474
+   },
+   "latency_ms": 11494,
+   "error": null
+  },
+  {
+   "id": "M168",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1044",
+     "order_found": true,
+     "new_date": "2026-12-01",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea se amână cu o zi, de luni 30.11 pe marți 01.12",
+     "evidence": "Comanda de 60 de cuburi de luni de la zona industrială se amână cu o zi",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T09:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2114,
+    "output_tokens": 446
+   },
+   "latency_ms": 9334,
+   "error": null
+  },
+  {
+   "id": "M169",
+   "pred": [
+    {
+     "type": "modificare_volum",
+     "order_code": "C1045",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 20.0,
+     "description": "Se adaugă 2 mc la comanda de pe Str. Observatorului",
+     "evidence": "la Observatorului mai puneți 2 mc",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T08:00",
+     "warnings": []
+    },
+    {
+     "type": "modificare_volum",
+     "order_code": "C1041",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 20.0,
+     "description": "Se scad 4 mc de la comanda de pe Str. Fabricii",
+     "evidence": "la Fabricii scădeți 4",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T08:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2112,
+    "output_tokens": 507
+   },
+   "latency_ms": 11748,
+   "error": null
+  },
+  {
+   "id": "M170",
+   "pred": [
+    {
+     "type": "anulare",
+     "order_code": "C1047",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Clientul a turnat cu betoniera proprie și nu mai are nevoie de beton",
+     "evidence": "nu mai am nevoie de beton, am turnat cu betoniera mea",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-26T14:00",
+     "warnings": [
+      "Momentul limită a trecut: confirmați imediat cu stația și șoferii."
+     ]
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2105,
+    "output_tokens": 379
+   },
+   "latency_ms": 9162,
+   "error": null
+  },
+  {
+   "id": "M171",
+   "pred": [],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2114,
+    "output_tokens": 769
+   },
+   "latency_ms": 15346,
+   "error": null
+  },
+  {
+   "id": "M172",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1049",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Clientul confirmă livrarea și anunță că va aduce propria pompă de la 8:30.",
+     "evidence": "C1049 confirm, venim cu pompa noastră de la 8:30.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2108,
+    "output_tokens": 405
+   },
+   "latency_ms": 9778,
+   "error": null
+  },
+  {
+   "id": "M173",
+   "pred": [
+    {
+     "type": "confirmare",
+     "order_code": "C1050",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "ISU a dat avizul",
+     "evidence": "ISU a dat avizul",
+     "resolves_constraint_id": "K901",
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2214,
+    "output_tokens": 390
+   },
+   "latency_ms": 9279,
+   "error": null
+  },
+  {
+   "id": "M174",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": null,
+     "new_volume": null,
+     "description": "Livrarea se mută de pe 1 decembrie pe 2 decembrie, aceeași oră.",
+     "evidence": "Mutati C1046 de pe 1 pe 2 decembrie, aceeasi ora.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T13:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2110,
+    "output_tokens": 489
+   },
+   "latency_ms": 13068,
+   "error": null
+  },
+  {
+   "id": "M175",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1043",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Vreme incertă (ploaie), clientul nu știe dacă poate turna sâmbătă; va suna mâine să confirme.",
+     "evidence": "plouă tare la noi, nu cred că putem turna sâmbătă. Vă sun mâine să confirm.",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2124,
+    "output_tokens": 410
+   },
+   "latency_ms": 10940,
+   "error": null
+  },
+  {
+   "id": "M176",
+   "pred": [
+    {
+     "type": "amanare",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": "2026-12-02",
+     "new_time": "13:00",
+     "new_volume": null,
+     "description": "Turnarea se mută de marți pe miercuri, la aceeași oră",
+     "evidence": "mutăm turnarea de marți pe miercuri la aceeași oră",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-12-01T13:00",
+     "warnings": []
+    },
+    {
+     "type": "modificare_volum",
+     "order_code": "C1046",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": 100.0,
+     "description": "Volumul crește de la 90 mc la 100 mc",
+     "evidence": "avem nevoie de 100 mc în loc de 90",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": "2026-11-30T13:00",
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2123,
+    "output_tokens": 810
+   },
+   "latency_ms": 15772,
+   "error": null
+  },
+  {
+   "id": "M177",
+   "pred": [
+    {
+     "type": "restrictie",
+     "order_code": "C1045",
+     "order_found": true,
+     "new_date": null,
+     "new_time": null,
+     "new_volume": null,
+     "description": "Accesul pe șantier se face doar după ora 9, înainte strada e închisă. Livrarea programată la 08:00 este blocată.",
+     "evidence": "accesul se face doar după ora 9, înainte e strada închisă",
+     "resolves_constraint_id": null,
+     "last_responsible_moment": null,
+     "warnings": []
+    }
+   ],
+   "usage": {
+    "llm_calls": 1,
+    "input_tokens": 2117,
+    "output_tokens": 808
+   },
+   "latency_ms": 16347,
+   "error": null
+  }
+ ]
+}

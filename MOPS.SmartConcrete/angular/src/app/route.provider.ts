@@ -26,6 +26,14 @@ function configureRoutes() {
       requiredPolicy: 'SmartConcrete.Orders',
     },
     {
+      path: '/order-constraints',
+      name: 'Mesaje clienți',
+      iconClass: 'fas fa-envelope-open-text',
+      layout: eLayoutType.application,
+      order: 2,
+      requiredPolicy: 'SmartConcrete.Orders',
+    },
+    {
       path: '/client-lists',
       name: 'Client',
       iconClass: 'fas fa-user',

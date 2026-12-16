@@ -61,6 +61,7 @@ public class SmartConcreteDbContext :
     public DbSet<Statuses.Status> Status { get; set; }
     public DbSet<Mentions.Mention> Mention { get; set; }
     public DbSet<Elements.Element> Element { get; set; }
+    public DbSet<OrderConstraints.OrderConstraint> OrderConstraint { get; set; }
     #region Entities from the modules
 
     /* Notice: We only implemented IIdentityProDbContext and ISaasDbContext

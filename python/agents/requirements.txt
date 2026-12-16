@@ -1,0 +1,6 @@
+openai>=3.60
+langgraph>=1.2
+fastapi>=0.165
+uvicorn>=0.54
+pydantic>=2.14
+pytest>=8

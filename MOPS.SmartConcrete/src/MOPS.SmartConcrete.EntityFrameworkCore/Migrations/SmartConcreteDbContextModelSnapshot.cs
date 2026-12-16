@@ -724,9 +724,6 @@ namespace MOPS.SmartConcrete.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("LastModifierId");
 
-                    b.Property<string>("Notice2")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("NoticeExp")
                         .HasColumnType("nvarchar(max)");
 
@@ -737,9 +734,6 @@ namespace MOPS.SmartConcrete.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Qtty")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("Qtty2")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("QttyDeliver")
@@ -844,6 +838,54 @@ namespace MOPS.SmartConcrete.Migrations
                     b.HasIndex("PositionId");
 
                     b.ToTable("Drivers");
+                });
+
+            modelBuilder.Entity("MOPS.SmartConcrete.ElementXProduct.ElementXProduct", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("ConcurrencyStamp");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("CreationTime");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("CreatorId");
+
+                    b.Property<Guid?>("ElementId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ExtraProperties")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("ExtraProperties");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("LastModificationTime");
+
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("LastModifierId");
+
+                    b.Property<Guid?>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ElementId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ElementXProduct");
                 });
 
             modelBuilder.Entity("MOPS.SmartConcrete.Elements.Element", b =>
@@ -1173,6 +1215,94 @@ namespace MOPS.SmartConcrete.Migrations
                     b.ToTable("NomenclatureDistricts");
                 });
 
+            modelBuilder.Entity("MOPS.SmartConcrete.OrderConstraints.OrderConstraint", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("ConcurrencyStamp");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("CreationTime");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("CreatorId");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Evidence")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ExtraProperties")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("ExtraProperties");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("LastModificationTime");
+
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("LastModifierId");
+
+                    b.Property<DateTime?>("LastResponsibleMoment")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Mode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OrderCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ProposedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ProposedTime")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("ProposedVolume")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("ReceivedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ResolvesConstraintId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SourceMessage")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Warnings")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderConstraint");
+                });
+
             modelBuilder.Entity("MOPS.SmartConcrete.OrderXStations.OrderXStation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1319,6 +1449,61 @@ namespace MOPS.SmartConcrete.Migrations
                     b.HasIndex("StatusId");
 
                     b.ToTable("Order");
+                });
+
+            modelBuilder.Entity("MOPS.SmartConcrete.Orders.PredictionNextWeek", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Moment")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TotalConsumed")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PredictionNextWeek");
+                });
+
+            modelBuilder.Entity("MOPS.SmartConcrete.Orders.WeeklyProductConsumption", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TotalConsumed")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("WeekEnd")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("WeekStart")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("WeeklyProductConsumption");
                 });
 
             modelBuilder.Entity("MOPS.SmartConcrete.Partners.Partner", b =>
@@ -3689,6 +3874,21 @@ namespace MOPS.SmartConcrete.Migrations
                     b.Navigation("PositionFk");
                 });
 
+            modelBuilder.Entity("MOPS.SmartConcrete.ElementXProduct.ElementXProduct", b =>
+                {
+                    b.HasOne("MOPS.SmartConcrete.Elements.Element", "ElementFk")
+                        .WithMany()
+                        .HasForeignKey("ElementId");
+
+                    b.HasOne("MOPS.SmartConcrete.Products.Product", "ProductFk")
+                        .WithMany()
+                        .HasForeignKey("ProductId");
+
+                    b.Navigation("ElementFk");
+
+                    b.Navigation("ProductFk");
+                });
+
             modelBuilder.Entity("MOPS.SmartConcrete.Mentions.Mention", b =>
                 {
                     b.HasOne("MOPS.SmartConcrete.Stations.Station", "StationFk")
@@ -3696,6 +3896,15 @@ namespace MOPS.SmartConcrete.Migrations
                         .HasForeignKey("StationId");
 
                     b.Navigation("StationFk");
+                });
+
+            modelBuilder.Entity("MOPS.SmartConcrete.OrderConstraints.OrderConstraint", b =>
+                {
+                    b.HasOne("MOPS.SmartConcrete.Orders.Order", "OrderFk")
+                        .WithMany()
+                        .HasForeignKey("OrderId");
+
+                    b.Navigation("OrderFk");
                 });
 
             modelBuilder.Entity("MOPS.SmartConcrete.OrderXStations.OrderXStation", b =>

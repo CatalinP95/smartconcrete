@@ -1,0 +1,119 @@
+<div class="card">
+  <div class="card-header">
+    <h5 class="card-title mb-0">Mesaje clienți – asistent pentru comenzi</h5>
+    <small class="text-muted">
+      Lipiți un email, un SMS sau notițele după un telefon. Agenții propun modificările; dumneavoastră le aprobați.
+    </small>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <textarea class="form-control" rows="6" [(ngModel)]="message" [disabled]="analyzing"
+          placeholder="Ex.: Bună ziua, betonul pentru Bd. Muncii de vineri îl mutăm pe luni la 9 și avem nevoie de 40 mc."></textarea>
+        <div class="d-flex flex-wrap gap-2 mt-2 align-items-center">
+          <select class="form-select w-auto" [(ngModel)]="mode" [disabled]="analyzing">
+            <option *ngFor="let m of modes" [value]="m.value">{{ m.label }}</option>
+          </select>
+          <button class="btn btn-primary" type="button" (click)="analyze()" [disabled]="analyzing || !message.trim()">
+            <span *ngIf="analyzing" class="spinner-border spinner-border-sm me-1"></span>
+            <i *ngIf="!analyzing" class="fa fa-magic me-1"></i>
+            {{ analyzing ? 'Se analizează…' : 'Analizează mesajul' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="col-lg-5" *ngIf="lastResult?.success">
+        <div class="border rounded p-3 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong>Răspuns propus pentru client</strong>
+            <button *ngIf="lastResult.replyDraft" class="btn btn-sm btn-outline-secondary" type="button" (click)="copyReply()">
+              <i class="fa fa-copy me-1"></i>Copiază
+            </button>
+          </div>
+          <p class="mb-2" style="white-space: pre-line">{{ lastResult.replyDraft || 'Mesajul nu necesită răspuns.' }}</p>
+          <small class="text-muted">
+            {{ lastResult.proposals.length }} propuneri · {{ lastResult.llmCalls }} apeluri LLM ·
+            {{ lastResult.inputTokens + lastResult.outputTokens }} tokeni · {{ lastResult.latencyMs / 1000 | number: '1.1-1' }} s
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-3">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h5 class="card-title mb-0">Constrângeri</h5>
+    <div class="btn-group btn-group-sm" role="group">
+      <button *ngFor="let s of states" type="button" class="btn"
+        [ngClass]="stateFilter === s.value ? 'btn-primary' : 'btn-outline-primary'"
+        (click)="stateFilter = s.value; load()">{{ s.label }}</button>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Comandă</th>
+            <th>Tip</th>
+            <th>Propunere</th>
+            <th>Din mesaj</th>
+            <th>Termen limită</th>
+            <th>Stare</th>
+            <th class="text-end">Acțiuni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="constraints.length === 0">
+            <td colspan="7" class="text-center text-muted py-4">Nu există constrângeri în această stare.</td>
+          </tr>
+          <tr *ngFor="let row of constraints">
+            <td>
+              <strong>{{ row.orderCode || '—' }}</strong>
+              <div *ngIf="row.orderId" class="small text-muted">
+                {{ row.clientName }}<br />
+                {{ row.orderDate | date: 'dd.MM.yyyy' }} {{ row.orderTime }} · {{ row.orderVolume }} mc
+              </div>
+              <div *ngIf="!row.orderId" class="small text-danger">Comandă neidentificată</div>
+            </td>
+            <td><span class="badge" [ngClass]="typeColors[row.type] || 'bg-light text-dark'">{{ typeLabels[row.type] || row.type }}</span></td>
+            <td>
+              <div *ngIf="row.proposedDate || row.proposedTime">
+                <i class="fa fa-calendar me-1"></i>{{ row.proposedDate | date: 'dd.MM.yyyy' }} {{ row.proposedTime }}
+              </div>
+              <div *ngIf="row.proposedVolume"><i class="fa fa-cube me-1"></i>{{ row.proposedVolume }} mc</div>
+              <div class="small">{{ row.description }}</div>
+              <div *ngFor="let w of row.warnings" class="small text-warning-emphasis">
+                <i class="fa fa-exclamation-triangle me-1"></i>{{ w }}
+              </div>
+            </td>
+            <td class="small fst-italic" style="max-width: 280px">
+              „{{ row.evidence }}”
+              <div class="text-muted fst-normal">{{ row.receivedAt | date: 'dd.MM HH:mm' }} · {{ row.mode }}</div>
+            </td>
+            <td class="small" [ngClass]="{ 'text-danger fw-bold': isLate(row) && row.state === 'Propusa' }">
+              {{ row.lastResponsibleMoment ? (row.lastResponsibleMoment | date: 'dd.MM HH:mm') : '—' }}
+            </td>
+            <td><span class="badge bg-light text-dark border">{{ row.state }}</span></td>
+            <td class="text-end text-nowrap">
+              <ng-container *ngIf="row.state === 'Propusa'">
+                <button *abpPermission="'SmartConcrete.Orders.Edit'" class="btn btn-sm btn-success me-1" type="button"
+                  [disabled]="!canApply(row)" (click)="apply(row)" title="Aplică pe comandă">
+                  <i class="fa fa-check"></i> Aplică
+                </button>
+                <button *abpPermission="'SmartConcrete.Orders.Edit'" class="btn btn-sm btn-outline-danger" type="button"
+                  (click)="reject(row)">
+                  <i class="fa fa-times"></i> Respinge
+                </button>
+              </ng-container>
+              <button *ngIf="row.state === 'Activa'" class="btn btn-sm btn-outline-success" type="button" (click)="resolve(row)">
+                <i class="fa fa-unlock"></i> Rezolvată
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

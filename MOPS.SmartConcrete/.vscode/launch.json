@@ -1,0 +1,42 @@
+{
+  // Configurații de lansare pentru VS Code deschis pe folderul MOPS.SmartConcrete.
+  // Cheia API se cere la fiecare pornire (F5) și nu se salvează nicăieri.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Agenți: uvicorn (port 8000)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["service:app", "--port", "8000"],
+      "cwd": "${workspaceFolder}/../python/agents",
+      "python": "${workspaceFolder}/../python/agents/.venv/Scripts/python.exe",
+      "env": {
+        "LLM_API_KEY": "${input:llmApiKey}",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Agenți: pytest",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["tests", "-q"],
+      "cwd": "${workspaceFolder}/../python/agents",
+      "python": "${workspaceFolder}/../python/agents/.venv/Scripts/python.exe",
+      "env": { "PYTHONIOENCODING": "utf-8" },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ],
+  "inputs": [
+    {
+      "id": "llmApiKey",
+      "type": "promptString",
+      "description": "Cheia API de la facultate (LLM_API_KEY); nu se salvează",
+      "password": true
+    }
+  ]
+}

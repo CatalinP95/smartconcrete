@@ -1,5 +1,179 @@
 /* You can add global styles to this file, and also import other style files */
 
+/* ========================================================
+   SmartConcrete – Global UI/UX Standards
+   Pârlea P1 · Prundaru P1/P2/P3/P4 · Schmidt P1/P3/P4/P5
+   ======================================================== */
+
+/* Pârlea P1 – Inter font loaded via index.html <link> */
+
+:root {
+  /* Typography scale: 14px tables, 16px forms, 20px titles */
+  --sc-text-table:  14px;
+  --sc-text-form:   16px;
+  --sc-text-title:  20px;
+}
+
+/* Apply Inter globally */
+body, .modal-body, .card-body, .card-header,
+input, select, textarea, button, label {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+}
+
+/* Pârlea P1 – Typography hierarchy via size+weight only */
+.modal-title, h4, h5, .card-title, .sc-section-title {
+  font-size: var(--sc-text-title) !important;
+  font-weight: 600 !important;
+}
+.form-label, label {
+  font-size: var(--sc-text-form);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.ngx-datatable .datatable-body-cell-label,
+.ngx-datatable .datatable-header-cell-label {
+  font-size: var(--sc-text-table) !important;
+}
+
+/* Prundaru P1 – Minimum 44×44 px touch targets */
+.btn {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+}
+/* Exception: icon-only buttons in dense data tables */
+.btn-sm {
+  min-height: 34px;
+  min-width: 34px;
+  padding: 0.25rem 0.5rem;
+}
+
+/* Schmidt P3 – Status badges: color + icon + text (never color alone) */
+.sc-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sc-status-badge.sc-s-new          { background: #dbeafe; color: #1e40af; }
+.sc-status-badge.sc-s-edit         { background: #ede9fe; color: #5b21b6; }
+.sc-status-badge.sc-s-plan         { background: #dbeafe; color: #1e40af; }
+.sc-status-badge.sc-s-exec         { background: #fef3c7; color: #92400e; }
+.sc-status-badge.sc-s-done         { background: #dcfce7; color: #166534; }
+.sc-status-badge.sc-s-cancelled    { background: #f3f4f6; color: #374151; }
+
+/* Prundaru P2 – Field-level validation feedback */
+.sc-field-error {
+  font-size: 12px;
+  color: #b91c1c;
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sc-field-warning {
+  font-size: 12px;
+  color: #b45309;
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Pârlea P3 – Empty state blocks */
+.sc-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1rem;
+  color: #6b7280;
+  text-align: center;
+  gap: 0.75rem;
+}
+.sc-empty-state i       { font-size: 2.5rem; opacity: 0.35; }
+.sc-empty-state p       { font-size: 15px; margin: 0; }
+.sc-empty-state .btn    { margin-top: 0.25rem; }
+
+/* Pârlea P2 – Undo toast */
+.sc-undo-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1f2937;
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  z-index: 9999;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  font-size: 15px;
+  min-width: 300px;
+  animation: scToastIn 0.2s ease;
+}
+.sc-undo-toast .sc-btn-undo {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.45);
+  color: #fff;
+  padding: 0.2rem 0.75rem;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 30px;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+.sc-undo-toast .sc-countdown {
+  font-size: 12px;
+  opacity: 0.6;
+  margin-left: auto;
+}
+@keyframes scToastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(14px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0);    }
+}
+
+/* Schmidt P5 – Top progress bar for long operations */
+.sc-progress-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 9998;
+  height: 3px;
+  background: #e5e7eb;
+}
+.sc-progress-bar-fill {
+  height: 100%;
+  background: #2563eb;
+  transition: width 0.35s ease;
+}
+
+/* Schmidt P3 – WCAG focus ring */
+:focus-visible {
+  outline: 2px solid #2563eb !important;
+  outline-offset: 2px !important;
+}
+
+/* Prundaru P3 – Labels always above fields */
+.sc-field { display: flex; flex-direction: column; }
+.sc-field > label { margin-bottom: 4px; }
+
+/* Prundaru P5 – Search/filter panel */
+.sc-filter-panel {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+}
 
 :root {
   --lpx-theme-light-bg: url('/assets/images/login/login-bg-img-light.svg');

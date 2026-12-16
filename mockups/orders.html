@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>SmartConcrete – Comenzi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #f0f0f0; font-size: 14px; }
+    .sidebar {
+      width: 200px; min-height: 100vh; background: #343a40; color: #adb5bd;
+      position: fixed; left: 0; top: 0; bottom: 0; z-index: 100;
+    }
+    .sidebar-logo { padding: 15px; border-bottom: 1px solid #495057;
+      font-size: 16px; font-weight: bold; color: #fff; }
+    .sidebar-section { font-size: 11px; color: #6c757d; padding: 12px 15px 3px; }
+    .sidebar-item { display: block; padding: 8px 15px; color: #adb5bd; text-decoration: none; font-size: 13px; }
+    .sidebar-item:hover { background: #495057; color: #fff; }
+    .sidebar-item.active { background: #0d6efd; color: #fff; }
+    .sidebar-item i { margin-right: 8px; }
+    .topbar { position: fixed; left: 200px; right: 0; top: 0; height: 48px; background: #fff;
+      border-bottom: 1px solid #dee2e6; z-index: 99; display: flex; align-items: center; padding: 0 16px; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .topbar-avatar { width: 32px; height: 32px; border-radius: 50%; background: #0d6efd;
+      display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: bold; }
+    .main-content { margin-left: 200px; padding-top: 64px; min-height: 100vh; padding: 64px 16px 20px 216px; }
+    .btn-xs { padding: 2px 6px; font-size: 12px; }
+    .row-highlight-blue { background: #cfe2ff !important; }
+    .row-highlight-yellow { background: #fff3cd !important; }
+    .filter-bar { background: #fff; border: 1px solid #dee2e6; padding: 10px 14px; margin-bottom: 12px; }
+    .form-section-title { font-weight: bold; border-bottom: 1px solid #dee2e6; padding-bottom: 4px; margin: 10px 0 8px; }
+    .mention-dot::before { content: "-"; margin-right: 5px; }
+    .mock-modal { background: #fff; border: 1px solid #dee2e6; }
+    .mock-modal .modal-header { border-bottom: 1px solid #dee2e6; padding: 12px 16px; }
+    .mock-modal .modal-body { padding: 16px; }
+    .mock-modal .modal-footer { border-top: 1px solid #dee2e6; padding: 10px 16px; background: #f8f9fa; }
+</style>
+</head>
+<body>
+<div class="sidebar"><div class="sidebar-logo">Smart<span>Concrete</span></div><div class="sidebar-section">Principal</div><a class="sidebar-item" href="home.html"><i class="fas fa-chart-pie"></i>Dashboard</a><a class="sidebar-item active" href="orders.html"><i class="fas fa-clipboard-list"></i>Comenzi</a><div class="sidebar-section">Configurare</div><a class="sidebar-item" href="products.html"><i class="fas fa-cube"></i>Produse</a><a class="sidebar-item" href="partners.html"><i class="fas fa-handshake"></i>Parteneri</a><a class="sidebar-item" href="stations.html"><i class="fas fa-industry"></i>Stații</a><a class="sidebar-item" href="cars.html"><i class="fas fa-truck"></i>Automobile</a><a class="sidebar-item" href="drivers.html"><i class="fas fa-id-card"></i>Șoferi</a><div class="sidebar-section">Nomenclatoare</div><a class="sidebar-item" href="nomenclature.html"><i class="fas fa-list"></i>Elemente</a><a class="sidebar-item" href="nomenclature.html"><i class="fas fa-tags"></i>Tipuri articole</a><a class="sidebar-item" href="nomenclature.html"><i class="fas fa-ruler"></i>Unități măsură</a><a class="sidebar-item" href="nomenclature.html"><i class="fas fa-comment-alt"></i>Mențiuni</a><a class="sidebar-item" href="nomenclature.html"><i class="fas fa-traffic-light"></i>Stări</a><div style="margin-top:auto;padding:14px 18px;font-size:12px;color:#6c7a9c;border-top:1px solid rgba(255,255,255,.07)"><i class="fas fa-user-circle me-1"></i>Admin User</div></div>
+<div class="topbar">
+      <div style="font-size:14px;color:#6c757d">Comenzi</div>
+      <div class="topbar-right">
+        <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-bell"></i></button>
+        <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-cog"></i></button>
+        <div class="topbar-avatar">A</div>
+      </div>
+    </div>
+<div class="main-content">
+<div class="filter-bar mb-2">
+  <div class="d-flex align-items-center gap-2">
+    <label class="me-1">Dată</label>
+    <button class="btn btn-secondary btn-sm"><i class="fa fa-calendar"></i></button>
+    <button class="btn btn-secondary btn-sm"><i class="fa fa-angle-double-left"></i></button>
+    <div class="input-group" style="max-width:160px">
+      <input class="form-control form-control-sm" value="2026-05-09"/>
+      <button class="btn btn-outline-secondary btn-sm"><i class="fa fa-calendar-alt"></i></button>
+    </div>
+    <button class="btn btn-secondary btn-sm"><i class="fa fa-angle-double-right"></i></button>
+  </div>
+  <div class="d-flex align-items-center flex-wrap gap-3 ms-3">
+    <label>Status</label>
+    <div class="form-check form-check-inline mb-0"><input type="checkbox" class="form-check-input" checked><label class="form-check-label">Inregistrat</label></div>
+    <div class="form-check form-check-inline mb-0"><input type="checkbox" class="form-check-input" checked><label class="form-check-label">Confirmat</label></div>
+    <div class="form-check form-check-inline mb-0"><input type="checkbox" class="form-check-input" checked><label class="form-check-label">In livrare</label></div>
+    <div class="form-check form-check-inline mb-0"><input type="checkbox" class="form-check-input"><label class="form-check-label">Finalizat</label></div>
+    <div class="form-check form-check-inline mb-0"><input type="checkbox" class="form-check-input"><label class="form-check-label">Anulat</label></div>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <b>Comenzi</b>
+    <button class="btn btn-sm btn-primary"><i class="fa fa-plus me-1"></i>Adaugă</button>
+  </div>
+  <div class="card-body p-0" style="overflow-x:auto">
+    <table class="table table-sm table-bordered mb-0">
+      <thead class="table-light"><tr>
+        <th style="width:60px">Actiuni</th><th>Status</th><th>Ora</th><th>Data</th>
+        <th>Client</th><th>Produs</th><th>Adresa</th>
+        <th>Solicitat</th><th>Livrat</th><th>Statie Nord</th><th>Statie Sud</th>
+        <th>Observatii</th><th>Pompa</th><th>Element</th><th>Telefon</th><th>Contact</th><th>Cod</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><button class="btn btn-warning btn-xs"><i class="fas fa-pencil-alt"></i></button></td>
+          <td>Confirmat</td>
+          <td>07:00</td><td>09.05.2026</td><td>SC Construct SRL</td><td>C25/30 XC2</td>
+          <td>Str. Mihai Viteazu 14</td><td>60</td><td>40</td><td>40</td><td>-</td>
+          <td>Urgent!</td><td>Da</td><td>Fundatie</td>
+          <td>0722 111 222</td><td>Ion Popescu</td><td>CMD-2026-0042</td>
+        </tr>
+        <tr class="table-info">
+          <td><button class="btn btn-warning btn-xs"><i class="fas fa-pencil-alt"></i></button></td>
+          <td>In livrare</td>
+          <td>08:30</td><td>09.05.2026</td><td>Alfa Construct SA</td><td>C30/37 XC3</td>
+          <td>Bd. Unirii 5</td><td>80</td><td>80</td><td>-</td><td>80</td>
+          <td></td><td>Nu</td><td>Stalp</td><td>0744 333 444</td><td>Maria Ionescu</td><td>CMD-2026-0041</td>
+        </tr>
+        <tr class="table-warning">
+          <td><button class="btn btn-warning btn-xs"><i class="fas fa-pencil-alt"></i></button></td>
+          <td>Inregistrat</td>
+          <td>10:00</td><td>09.05.2026</td><td>Beta Infra SRL</td><td>C20/25 XC1</td>
+          <td>Calea Floreasca 22</td><td>30</td><td>0</td><td>30</td><td>-</td>
+          <td></td><td>Nu</td><td>Placa</td><td>0733 555 666</td><td>Andrei Stan</td><td>CMD-2026-0043</td>
+        </tr>
+        <tr>
+          <td><button class="btn btn-warning btn-xs"><i class="fas fa-pencil-alt"></i></button></td>
+          <td>Confirmat</td>
+          <td>13:00</td><td>09.05.2026</td><td>Gamma Build SRL</td><td>C25/30 XC2</td>
+          <td>Str. Victoriei 8</td><td>50</td><td>0</td><td>25</td><td>25</td>
+          <td></td><td>Nu</td><td>Grinda</td><td>0755 777 888</td><td>Elena Popa</td><td>CMD-2026-0044</td>
+        </tr>
+        <tr class="table-info">
+          <td><button class="btn btn-warning btn-xs"><i class="fas fa-pencil-alt"></i></button></td>
+          <td>In livrare</td>
+          <td>15:30</td><td>09.05.2026</td><td>Delta Invest SA</td><td>C35/45 XC4</td>
+          <td>Str. Principala 1</td><td>120</td><td>72</td><td>72</td><td>-</td>
+          <td>Macarale in zona</td><td>Da</td><td>Panou</td>
+          <td>0766 999 000</td><td>Radu Marin</td><td>CMD-2026-0040</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="d-flex justify-content-between align-items-center px-2 py-1 border-top" style="font-size:12px">
+      <span class="text-muted">5 / pagina - Total: 17</span>
+      <nav><ul class="pagination pagination-sm mb-0">
+        <li class="page-item disabled"><a class="page-link">«</a></li>
+        <li class="page-item active"><a class="page-link">1</a></li>
+        <li class="page-item"><a class="page-link">2</a></li>
+        <li class="page-item"><a class="page-link">3</a></li>
+        <li class="page-item"><a class="page-link">»</a></li>
+      </ul></nav>
+    </div>
+  </div>
+</div>
+
+<div class="row g-2">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">
+        <div class="d-flex align-items-center gap-3">
+          <label>Statii</label>
+          <div class="form-check form-check-inline mb-0"><input type="checkbox" class="form-check-input" checked><label class="form-check-label">Statie Nord</label></div>
+          <div class="form-check form-check-inline mb-0"><input type="checkbox" class="form-check-input" checked><label class="form-check-label">Statie Sud</label></div>
+        </div>
+      </div>
+      <div class="card-body p-0" style="overflow-x:auto">
+        <table class="table table-sm table-bordered mb-0">
+          <thead class="table-light"><tr><th>Status</th><th>Data</th><th>Client</th><th>Aviz</th><th>Cant. Aviz</th><th>Cant.</th><th>Retur</th><th>Statie</th><th>Adresa</th><th>Nr. auto</th><th>Delegat</th></tr></thead>
+          <tbody>
+            <tr><td>In livrare</td><td>09.05.2026</td><td>SC Construct SRL</td><td>AV-001245</td><td>8</td><td>8</td><td>0</td><td>Statie Nord</td><td>Str. Mihai Viteazu 14</td><td>B 22 XYZ</td><td>Gheorghe Dinu</td></tr>
+            <tr><td>In livrare</td><td>09.05.2026</td><td>SC Construct SRL</td><td>AV-001246</td><td>8</td><td>8</td><td>0</td><td>Statie Nord</td><td>Str. Mihai Viteazu 14</td><td>B 33 ABC</td><td>Vasile Mihai</td></tr>
+            <tr><td>Finalizat</td><td>09.05.2026</td><td>Alfa Construct SA</td><td>AV-001244</td><td>10</td><td>10</td><td>0</td><td>Statie Sud</td><td>Bd. Unirii 5</td><td>IF 44 DEF</td><td>Ion Rotaru</td></tr>
+            <tr><td>Inregistrat</td><td>09.05.2026</td><td>Gamma Build SRL</td><td>-</td><td>-</td><td>0</td><td>0</td><td>Statie Nord</td><td>Str. Victoriei 8</td><td>-</td><td>-</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="mb-2">
+          <label class="form-label">Statie</label>
+          <select class="form-select form-select-sm"><option selected>Statie Nord</option><option>Statie Sud</option></select>
+        </div>
+        <div class="form-section-title">Mentiuni de azi</div>
+        <div class="mention-dot mb-1">Revizie programata agregat - 14:00</div>
+        <div class="mention-dot mb-1">Verificare pompa - Statie Nord</div>
+        <div class="mention-dot mb-1">Personal redus vineri</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
