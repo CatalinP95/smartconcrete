@@ -1,3 +1,4 @@
+import type { TraceStepDto } from '../../mailbox/models';
 
 export interface OrderConstraintDto {
   id?: string;
@@ -21,6 +22,10 @@ export interface OrderConstraintDto {
   warnings: string[];
   mode?: string;
   creationTime?: string;
+  decision?: string;
+  decisionReasons: string[];
+  appliedBy?: string;
+  inboundMessageId?: string;
 }
 
 export interface GetAllOrderConstraintsInput {
@@ -42,4 +47,7 @@ export interface AnalyzeMessageOutput {
   inputTokens: number;
   outputTokens: number;
   latencyMs: number;
+  mode?: string;
+  fallbackReason?: string;
+  trace: TraceStepDto[];
 }

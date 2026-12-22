@@ -15,6 +15,10 @@ ConstraintType = Literal[
 ]
 CONSTRAINT_TYPES: tuple[str, ...] = ConstraintType.__args__
 
+# Decizia politicii de autonomie (nodul "decide"): se aplică singură sau merge la dispecer.
+DECISION_AUTO = "auto"
+DECISION_ESCALATE = "escalate"
+
 
 class OrderRef(BaseModel):
     """O comandă deschisă din SmartConcrete, trimisă agenților drept context."""
@@ -35,12 +39,26 @@ class ActiveConstraint(BaseModel):
     description: str
 
 
+class Sender(BaseModel):
+    """Expeditorul mesajului, așa cum l-a identificat backend-ul (după adresa de email sau după nume)."""
+    email: str | None = None
+    name: str | None = None
+    client: str | None = Field(default=None, description="numele clientului din SmartConcrete, dacă a fost identificat")
+    client_order_codes: list[str] = Field(default_factory=list, description="comenzile deschise ale acestui client")
+
+
 class AnalyzeRequest(BaseModel):
     message: str
     received_at: str = Field(description="momentul primirii, ISO 8601")
     orders: list[OrderRef]
     active_constraints: list[ActiveConstraint] = []
     draft_reply: bool = True
+    # --- bucla agentică: mesajul vine singur (email, SMS, simulator), nu lipit de dispecer ---
+    channel: str = Field(default="manual", description="manual, email, sms sau simulator")
+    subject: str | None = None
+    sender: Sender | None = None
+    # True: cazurile sigure primesc decizia "auto" și backend-ul le aplică fără dispecer.
+    autonomy: bool = False
 
 
 # --- ieșirile structurate ale LLM-ului (fără valori implicite: toate câmpurile sunt cerute) ---
@@ -97,6 +115,9 @@ class Proposal(BaseModel):
     resolves_constraint_id: str | None = None
     last_responsible_moment: str | None = None
     warnings: list[str] = []
+    # Politica de autonomie: "auto" = se aplică fără dispecer; "escalate" = așteaptă decizia lui.
+    decision: str = DECISION_ESCALATE
+    decision_reasons: list[str] = []
 
 
 class Usage(BaseModel):
@@ -105,9 +126,21 @@ class Usage(BaseModel):
     output_tokens: int = 0
 
 
+class TraceStep(BaseModel):
+    """Un pas din jurnalul agenților: ce a făcut fiecare și cât a durat (transparența din articol)."""
+    agent: str
+    title: str
+    detail: str = ""
+    llm_calls: int = 0
+    duration_ms: int = 0
+
+
 class AnalyzeResponse(BaseModel):
     mode: str
     proposals: list[Proposal]
     reply_draft: str | None = None
     usage: Usage
     latency_ms: int
+    trace: list[TraceStep] = []
+    # Completat când LLM-ul nu a răspuns și s-a trecut pe varianta cu reguli.
+    fallback_reason: str | None = None

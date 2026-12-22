@@ -1,4 +1,10 @@
-﻿using Volo.Abp.PermissionManagement;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using MOPS.SmartConcrete.Mailbox;
+using Volo.Abp;
+using Volo.Abp.BackgroundWorkers;
+using Volo.Abp.PermissionManagement;
 using Volo.Abp.SettingManagement;
 using Volo.Abp.Account;
 using Volo.Abp.Identity;
@@ -17,7 +23,8 @@ namespace MOPS.SmartConcrete;
     typeof(AbpIdentityApplicationModule),
     typeof(AbpAccountApplicationModule),
     typeof(AbpTenantManagementApplicationModule),
-    typeof(AbpSettingManagementApplicationModule)
+    typeof(AbpSettingManagementApplicationModule),
+    typeof(AbpBackgroundWorkersModule)
     )]
 public class SmartConcreteApplicationModule : AbpModule
 {
@@ -27,5 +34,15 @@ public class SmartConcreteApplicationModule : AbpModule
         {
             options.AddMaps<SmartConcreteApplicationModule>();
         });
+    }
+
+    // Bucla agentică: workerul care ia mesajele sosite și le dă agenților (Mailbox:WorkerEnabled = false îl oprește).
+    public override async Task OnApplicationInitializationAsync(ApplicationInitializationContext context)
+    {
+        var configuration = context.ServiceProvider.GetRequiredService<IConfiguration>();
+        if (configuration.GetValue("Mailbox:WorkerEnabled", true))
+        {
+            await context.AddBackgroundWorkerAsync<InboxProcessingWorker>();
+        }
     }
 }

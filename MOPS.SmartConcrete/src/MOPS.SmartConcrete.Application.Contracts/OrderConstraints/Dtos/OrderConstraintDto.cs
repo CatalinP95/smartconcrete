@@ -26,6 +26,11 @@ namespace MOPS.SmartConcrete.OrderConstraints.Dtos
         public List<string> Warnings { get; set; } = new();
         public string? Mode { get; set; }
         public DateTime CreationTime { get; set; }
+        // Politica de autonomie (Agent 4): auto = aplicată fără dispecer, escalate = așteaptă decizia lui.
+        public string? Decision { get; set; }
+        public List<string> DecisionReasons { get; set; } = new();
+        public string? AppliedBy { get; set; }
+        public Guid? InboundMessageId { get; set; }
     }
 
     public class GetAllOrderConstraintsInput
@@ -53,5 +58,9 @@ namespace MOPS.SmartConcrete.OrderConstraints.Dtos
         public int InputTokens { get; set; }
         public int OutputTokens { get; set; }
         public int LatencyMs { get; set; }
+        public string? Mode { get; set; }
+        // Completat când LLM-ul nu a răspuns și analiza a trecut pe reguli.
+        public string? FallbackReason { get; set; }
+        public List<MOPS.SmartConcrete.Mailbox.Dtos.TraceStepDto> Trace { get; set; } = new();
     }
 }

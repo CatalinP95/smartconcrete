@@ -4,11 +4,14 @@ Reproducerea și adaptarea articolului Zhao, Kuang și Kim (2025), *Leveraging M
 
 | Fișier | Rol |
 | --- | --- |
-| `agents.py` | Cei 3 agenți și graful LangGraph; varianta cu un singur apel LLM (ablație) |
-| `baselines.py` | Baseline fără LLM (reguli și regex) |
+| `agents.py` | Cei 5 agenți și graful LangGraph (extragere → verificare → plan → supervizor → comunicare); varianta cu un singur apel LLM (ablație) |
+| `baselines.py` | Baseline fără LLM (reguli și regex); e și fallback-ul când serverul LLM nu răspunde |
 | `llm.py` | Apelurile LLM către endpoint-ul facultății (SDK `openai`), cu ieșire JSON pe schemă |
-| `schemas.py` | Modelele de date, comune cu backend-ul .NET |
-| `service.py` | API HTTP apelat de SmartConcrete (`POST /analyze`) |
+| `schemas.py` | Modelele de date, comune cu backend-ul .NET (inclusiv expeditorul, decizia și trace-ul) |
+| `service.py` | API HTTP apelat de SmartConcrete (`POST /analyze?mode=&fallback=`, `GET /health`) |
+| `mailserver.py` | Server SMTP mock: arhivează emailurile și le livrează în SmartConcrete (`/api/app/mailbox/receive`) |
+| `send_email.py` | Trimite emailuri de test (scenarii gata scrise sau text liber) către serverul mock |
+| `tools/stub_llm.py` | Server „LLM” fals pentru teste automate, pe reguli; nu se folosește la demo sau evaluare |
 | `eval/build_dataset.py` | Generează setul de evaluare (177 de mesaje, seed fix) |
 | `eval/evaluate.py` | Metricile: F1, cap-coadă, halucinații, cost, latență |
 | `tests/` | Teste fără API (LLM simulat) |
@@ -31,19 +34,26 @@ Implicit se folosește endpoint-ul facultății (`https://api.llm.acc.unibuc.ro/
 | `AGENTS_EFFORT` | `low` | `reasoning_effort`: low, medium sau high |
 | `AGENTS_CALENDAR` | `1` | `0` scoate calendarul din prompt (ablație) |
 | `PLAN_LEAD_HOURS` | `24` | cu câte ore înainte trebuie confirmată replanificarea |
+| `AUTO_MAX_VOLUME_CHANGE_PCT` | `50` | peste acest procent de schimbare a volumului, modificarea se escaladează |
+| `MOCK_SMTP_PORT` / `SMARTCONCRETE_API` | `1025` / `http://localhost:22745` | portul serverului SMTP mock și adresa backend-ului către care livrează |
 
 ## Pornire
 
 ```powershell
-.venv\Scripts\python -m uvicorn service:app --port 8000
+.venv\Scripts\python -m uvicorn service:app --port 8000     # serviciul de agenți
+.venv\Scripts\python mailserver.py                           # serverul SMTP mock (port 1025)
+.venv\Scripts\python send_email.py --scenario amanare --code DEMO-A --client "Beta Construct"
 ```
 
-Backend-ul SmartConcrete citește adresa din `appsettings.json` → `AgentService:Url`. În aplicație: meniul **Mesaje clienți**.
+Backend-ul SmartConcrete citește adresa serviciului din `appsettings.json` → `AgentService:Url`. În aplicație: **Centru de coordonare** (inboxul procesat automat) și **Mesaje clienți** (analiză manuală). Scenariile pentru `send_email.py`: `amanare`, `doua_schimbari`, `restrictie`, `confirmare`, `anulare`, `irelevant`; sau `--subject` și `--body` pentru text liber. Fluxul complet este descris în [README-ul proiectului](../../README.md).
+
+Când `LLM_API_KEY` lipsește sau serverul LLM nu răspunde, `POST /analyze?fallback=true` întoarce analiza pe reguli (`mode: regex_fallback`, cu `fallback_reason`), în care nicio propunere nu este marcată `auto`.
 
 ## Teste și evaluare
 
 ```powershell
-.venv\Scripts\python -m pytest tests
+.venv\Scripts\python -m pytest tests                      # 18 teste, LLM simulat
+.venv\Scripts\python tools\stub_llm.py                    # pentru testarea manuală a buclei fără cheie: LLM_BASE_URL=http://localhost:8010/v1, LLM_API_KEY=stub
 .venv\Scripts\python eval\evaluate.py --modes regex
 .venv\Scripts\python eval\evaluate.py --modes single_agent,multi_agent --limit 20
 .venv\Scripts\python eval\evaluate.py --modes regex,single_agent,multi_agent --runs 3

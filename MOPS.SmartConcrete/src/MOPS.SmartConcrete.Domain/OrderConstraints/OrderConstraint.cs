@@ -44,6 +44,17 @@ public class OrderConstraint : AuditedAggregateRoot<Guid>
 
     public virtual string? Mode { get; set; }
 
+    // Mesajul sosit automat din care provine (null când dispecerul a lipit mesajul manual).
+    public virtual Guid? InboundMessageId { get; set; }
+
+    // Decizia Agentului 4 (supervizor): auto sau escalate, cu motivele escaladării.
+    public virtual string? Decision { get; set; }
+
+    public virtual string? DecisionReasons { get; set; }
+
+    // Cine a aplicat modificarea: agent (automat) sau dispecer.
+    public virtual string? AppliedBy { get; set; }
+
     // Aplică propunerea pe comandă. Restricțiile rămân active până la o confirmare.
     public void ApplyTo(Order order, Guid? cancelledStatusId)
     {
@@ -120,6 +131,18 @@ public static class OrderConstraintTypes
     public const string Cancel = "anulare";
     public const string Restriction = "restrictie";
     public const string Confirmation = "confirmare";
+}
+
+public static class OrderConstraintDecisions
+{
+    public const string Auto = "auto";
+    public const string Escalate = "escalate";
+}
+
+public static class OrderConstraintAppliers
+{
+    public const string Agent = "agent";
+    public const string Dispatcher = "dispecer";
 }
 
 public static class OrderConstraintStates

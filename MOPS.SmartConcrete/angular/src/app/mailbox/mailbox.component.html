@@ -1,0 +1,214 @@
+<!-- Starea sistemului agentic -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <div>
+        <h5 class="mb-0"><i class="fa fa-robot me-2"></i>Centru de coordonare</h5>
+        <small class="text-muted">Emailurile clienților sosesc singure; agenții le citesc, actualizează programarea și răspund. Dumneavoastră vedeți doar ce a fost escaladat.</small>
+      </div>
+      <div class="ms-auto d-flex flex-wrap gap-2 small" *ngIf="status">
+        <span class="badge rounded-pill" [ngClass]="status.workerEnabled ? 'bg-success' : 'bg-secondary'" title="Workerul de fundal care preia mesajele">
+          <i class="fa fa-sync me-1"></i>Worker {{ status.workerEnabled ? 'activ · la ' + status.pollSeconds + ' s' : 'oprit' }}
+          <span *ngIf="status.lastRunAt"> · {{ status.lastRunAt | date: 'HH:mm:ss' }}</span>
+        </span>
+        <span class="badge rounded-pill" [ngClass]="status.agentServiceOnline ? 'bg-success' : 'bg-danger'" [title]="status.agentServiceUrl">
+          <i class="fa fa-brain me-1"></i>Agenți {{ status.agentServiceOnline ? 'online · ' + (status.agentServiceModel || 'LLM') + (status.agentServiceHasKey === false ? ' · fără cheie (reguli)' : '') : 'offline' }}
+        </span>
+        <span class="badge rounded-pill" [ngClass]="status.autonomy ? 'bg-primary' : 'bg-secondary'" title="Politica de autonomie: cazurile sigure se aplică fără dispecer">
+          <i class="fa fa-shield-alt me-1"></i>Autonomie {{ status.autonomy ? 'activă' : 'oprită' }}
+        </span>
+        <span class="badge rounded-pill bg-light text-dark border" [title]="'Căsuța dispeceratului: ' + status.plantAddress">
+          <i class="fa fa-paper-plane me-1"></i>SMTP {{ status.smtpEnabled ? status.smtpTarget : 'doar în aplicație' }}
+        </span>
+        <span class="badge rounded-pill bg-light text-dark border">
+          {{ status.processedTotal }} procesate · {{ count('Escaladat') }} de decis · {{ count('Nou') + count('InLucru') }} în lucru
+        </span>
+      </div>
+    </div>
+    <div *ngIf="status?.lastError" class="small text-danger mt-1"><i class="fa fa-exclamation-circle me-1"></i>{{ status.lastError }}</div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Stânga: inbox + simulator -->
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <ul class="nav nav-pills nav-sm mb-0">
+          <li class="nav-item"><a class="nav-link py-1" [class.active]="tab === 'inbox'" href="javascript:void(0)" (click)="setTab('inbox')"><i class="fa fa-inbox me-1"></i>Primite</a></li>
+          <li class="nav-item"><a class="nav-link py-1" [class.active]="tab === 'outbox'" href="javascript:void(0)" (click)="setTab('outbox')"><i class="fa fa-paper-plane me-1"></i>Trimise</a></li>
+        </ul>
+        <div class="btn-group btn-group-sm" role="group" *ngIf="tab === 'inbox'">
+          <button *ngFor="let f of stateFilters" type="button" class="btn" [ngClass]="stateFilter === f.value ? 'btn-primary' : 'btn-outline-primary'" (click)="setFilter(f.value)">{{ f.label }}</button>
+        </div>
+      </div>
+
+      <div class="list-group list-group-flush" *ngIf="tab === 'inbox'" style="max-height: 520px; overflow-y: auto">
+        <div *ngIf="messages.length === 0" class="list-group-item text-center text-muted py-4">Niciun mesaj. Trimiteți unul din simulator sau prin SMTP.</div>
+        <a *ngFor="let m of messages" href="javascript:void(0)" class="list-group-item list-group-item-action" [class.active]="m.id === selectedId" (click)="select(m)">
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="me-2 text-truncate">
+              <i class="fa me-1" [ngClass]="channelIcons[m.channel] || 'fa-envelope'"></i>
+              <strong>{{ m.fromName || m.fromAddress || '—' }}</strong>
+              <span *ngIf="m.clientName" class="small" [class.text-muted]="m.id !== selectedId"> · {{ m.clientName }}</span>
+            </div>
+            <span class="badge text-nowrap" [ngClass]="stateColors[m.state] || 'bg-light text-dark'">{{ stateLabels[m.state] || m.state }}</span>
+          </div>
+          <div class="small text-truncate">{{ m.subject || '(fără subiect)' }}</div>
+          <div class="small" [class.text-muted]="m.id !== selectedId">
+            {{ m.receivedAt | date: 'dd.MM HH:mm' }}<span *ngIf="m.summary"> · {{ m.summary }}</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="table-responsive" *ngIf="tab === 'outbox'" style="max-height: 520px; overflow-y: auto">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead class="table-light"><tr><th>Către</th><th>Subiect</th><th>Trimis</th><th>Stare</th></tr></thead>
+          <tbody>
+            <tr *ngIf="outbox.length === 0"><td colspan="4" class="text-center text-muted py-4">Nimic trimis încă.</td></tr>
+            <tr *ngFor="let o of outbox" [title]="o.body">
+              <td class="small"><strong>{{ o.toName || o.toAddress }}</strong><br /><span class="text-muted">{{ o.toAddress }}</span></td>
+              <td class="small">{{ o.subject }}<div class="text-muted text-truncate" style="max-width: 260px">{{ o.body }}</div></td>
+              <td class="small text-nowrap">{{ o.sentAt | date: 'dd.MM HH:mm' }}</td>
+              <td><span class="badge" [ngClass]="o.state === 'Trimis' ? 'bg-success' : o.state === 'Eroare' ? 'bg-danger' : 'bg-light text-dark border'" [title]="o.error || ''">{{ o.state }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Simulator -->
+    <div class="card mt-3" *ngIf="status">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div><i class="fa fa-flask me-2"></i><strong>Simulator de emailuri</strong> <small class="text-muted">construite din comenzile deschise reale</small></div>
+        <div *abpPermission="'SmartConcrete.Orders.Edit'">
+          <button *ngIf="!autoplay" class="btn btn-sm btn-outline-primary" type="button" (click)="runAll()" [disabled]="!!simulating"><i class="fa fa-play me-1"></i>Rulează tot scenariul</button>
+          <button *ngIf="autoplay" class="btn btn-sm btn-outline-danger" type="button" (click)="stopAll()"><i class="fa fa-stop me-1"></i>Oprește</button>
+        </div>
+      </div>
+      <div class="card-body py-2">
+        <div class="d-flex flex-wrap gap-2">
+          <button *ngFor="let s of status.scenarios" type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!!simulating || autoplay"
+            (click)="simulate(s.key)" [title]="s.description + ' → ' + s.expected">
+            <span *ngIf="simulating === s.key" class="spinner-border spinner-border-sm me-1"></span>{{ s.title }}
+          </button>
+        </div>
+        <div class="small text-muted mt-2">
+          Sau trimiteți un email real către <code>{{ status.plantAddress }}</code> prin serverul SMTP mock (<code>python mailserver.py</code>), de exemplu:
+          <code class="d-block mt-1">{{ smtpCommand() }}</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dreapta: detaliul mesajului -->
+  <div class="col-lg-7">
+    <div class="card h-100" *ngIf="!selected">
+      <div class="card-body text-center text-muted py-5">Selectați un mesaj din listă.</div>
+    </div>
+
+    <ng-container *ngIf="selected as m">
+      <div class="card">
+        <div class="card-header">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <h6 class="mb-1">{{ m.subject || '(fără subiect)' }}</h6>
+              <div class="small text-muted">
+                De la <strong>{{ m.fromName || '—' }}</strong> &lt;{{ m.fromAddress }}&gt; · {{ m.receivedAt | date: 'dd.MM.yyyy HH:mm' }} · canal {{ m.channel }}
+              </div>
+              <div class="small">
+                <i class="fa fa-user-check me-1"></i>
+                <ng-container *ngIf="m.clientName; else unknownClient">Client identificat: <strong>{{ m.clientName }}</strong> <span class="text-muted">({{ m.senderResolution }})</span></ng-container>
+                <ng-template #unknownClient><span class="text-warning-emphasis">Expeditor neidentificat ca client{{ m.senderResolution ? ' (' + m.senderResolution + ')' : '' }}</span></ng-template>
+              </div>
+            </div>
+            <div class="text-end">
+              <span class="badge" [ngClass]="stateColors[m.state] || 'bg-light text-dark'">{{ stateLabels[m.state] || m.state }}</span>
+              <div class="small text-muted mt-1" *ngIf="m.mode">{{ m.mode }} · {{ m.llmCalls }} apeluri LLM · {{ m.inputTokens + m.outputTokens }} tokeni · {{ m.latencyMs / 1000 | number: '1.1-1' }} s</div>
+              <button *ngIf="m.state === 'Eroare' || m.state === 'Irelevant'" class="btn btn-sm btn-outline-secondary mt-1" type="button" (click)="reprocess(m)"><i class="fa fa-redo me-1"></i>Reprocesează</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="mb-0" style="white-space: pre-line">{{ m.body }}</p>
+          <div *ngIf="m.error" class="alert alert-danger py-2 mt-3 mb-0 small"><i class="fa fa-exclamation-triangle me-1"></i>{{ m.error }}</div>
+          <div *ngIf="m.fallbackReason" class="alert alert-warning py-2 mt-3 mb-0 small"><i class="fa fa-life-ring me-1"></i>LLM indisponibil, s-au folosit regulile: {{ m.fallbackReason }}. Nimic nu s-a aplicat automat.</div>
+        </div>
+      </div>
+
+      <!-- Jurnalul agenților -->
+      <div class="card mt-3" *ngIf="m.trace?.length">
+        <div class="card-header"><i class="fa fa-stream me-2"></i><strong>Ce au făcut agenții</strong></div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item py-2" *ngFor="let t of m.trace; let i = index">
+            <div class="d-flex justify-content-between">
+              <div><span class="badge bg-dark me-2">{{ i + 1 }}</span><strong>{{ t.agent }}</strong> · {{ t.title }}</div>
+              <small class="text-muted text-nowrap">{{ t.llmCalls }} LLM · {{ t.durationMs }} ms</small>
+            </div>
+            <div class="small text-muted ms-4" *ngIf="t.detail">{{ t.detail }}</div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Modificările și deciziile -->
+      <div class="card mt-3">
+        <div class="card-header d-flex justify-content-between">
+          <div><i class="fa fa-tasks me-2"></i><strong>Modificări pe comenzi</strong></div>
+          <small class="text-muted">{{ m.autoAppliedCount }} aplicate automat · {{ m.escalatedCount }} escaladate</small>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th>Comandă</th><th>Tip</th><th>Propunere</th><th>Decizia agenților</th><th>Stare</th><th class="text-end">Acțiuni</th></tr></thead>
+            <tbody>
+              <tr *ngIf="!m.constraints?.length"><td colspan="6" class="text-center text-muted py-3">Mesajul nu afectează nicio comandă.</td></tr>
+              <tr *ngFor="let row of m.constraints">
+                <td>
+                  <strong>{{ row.orderCode || '—' }}</strong>
+                  <div *ngIf="row.orderId" class="small text-muted">{{ row.clientName }}<br />{{ row.orderDate | date: 'dd.MM' }} {{ row.orderTime }} · {{ row.orderVolume }} mc</div>
+                  <div *ngIf="!row.orderId" class="small text-danger">neidentificată</div>
+                </td>
+                <td><span class="badge" [ngClass]="typeColors[row.type] || 'bg-light text-dark'">{{ typeLabels[row.type] || row.type }}</span></td>
+                <td class="small">
+                  <div *ngIf="row.proposedDate || row.proposedTime"><i class="fa fa-calendar me-1"></i>{{ row.proposedDate | date: 'dd.MM.yyyy' }} {{ row.proposedTime }}</div>
+                  <div *ngIf="row.proposedVolume"><i class="fa fa-cube me-1"></i>{{ row.proposedVolume }} mc</div>
+                  <div>{{ row.description }}</div>
+                  <div class="fst-italic text-muted">„{{ row.evidence }}”</div>
+                  <div *ngFor="let w of row.warnings" class="text-warning-emphasis"><i class="fa fa-exclamation-triangle me-1"></i>{{ w }}</div>
+                  <div *ngIf="row.lastResponsibleMoment" class="text-muted">termen limită {{ row.lastResponsibleMoment | date: 'dd.MM HH:mm' }}</div>
+                </td>
+                <td class="small">
+                  <span class="badge" [ngClass]="row.decision === 'auto' ? 'bg-success' : 'bg-warning text-dark'">
+                    <i class="fa me-1" [ngClass]="row.decision === 'auto' ? 'fa-bolt' : 'fa-user-clock'"></i>{{ row.decision === 'auto' ? 'aplicare automată' : 'escaladată' }}
+                  </span>
+                  <div *ngFor="let r of row.decisionReasons" class="text-muted">· {{ r }}</div>
+                </td>
+                <td>
+                  <span class="badge bg-light text-dark border">{{ row.state }}</span>
+                  <div class="small text-muted" *ngIf="row.appliedBy">de {{ row.appliedBy }}</div>
+                </td>
+                <td class="text-end text-nowrap">
+                  <ng-container *ngIf="row.state === 'Propusa'">
+                    <button *abpPermission="'SmartConcrete.Orders.Edit'" class="btn btn-sm btn-success me-1" type="button" [disabled]="!canApply(row)" (click)="apply(row)"><i class="fa fa-check"></i> Aplică</button>
+                    <button *abpPermission="'SmartConcrete.Orders.Edit'" class="btn btn-sm btn-outline-danger" type="button" (click)="reject(row)"><i class="fa fa-times"></i> Respinge</button>
+                  </ng-container>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Răspunsul trimis -->
+      <div class="card mt-3" *ngIf="m.reply as r">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div><i class="fa fa-reply me-2"></i><strong>Răspuns trimis clientului</strong> <span class="badge ms-2" [ngClass]="r.state === 'Trimis' ? 'bg-success' : 'bg-light text-dark border'" [title]="r.error || ''">{{ r.state === 'Trimis' ? 'trimis prin SMTP' : 'păstrat în aplicație' }}</span></div>
+          <button class="btn btn-sm btn-outline-secondary" type="button" (click)="copy(r.body)"><i class="fa fa-copy me-1"></i>Copiază</button>
+        </div>
+        <div class="card-body">
+          <div class="small text-muted mb-2">Către {{ r.toName }} &lt;{{ r.toAddress }}&gt; · {{ r.subject }} · {{ r.sentAt | date: 'dd.MM HH:mm' }}</div>
+          <p class="mb-0" style="white-space: pre-line">{{ r.body }}</p>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

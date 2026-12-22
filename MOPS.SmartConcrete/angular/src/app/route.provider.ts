@@ -26,11 +26,19 @@ function configureRoutes() {
       requiredPolicy: 'SmartConcrete.Orders',
     },
     {
+      path: '/mailbox',
+      name: 'Centru de coordonare',
+      iconClass: 'fas fa-robot',
+      layout: eLayoutType.application,
+      order: 2,
+      requiredPolicy: 'SmartConcrete.Orders',
+    },
+    {
       path: '/order-constraints',
       name: 'Mesaje clienți',
       iconClass: 'fas fa-envelope-open-text',
       layout: eLayoutType.application,
-      order: 2,
+      order: 3,
       requiredPolicy: 'SmartConcrete.Orders',
     },
     {

@@ -79,3 +79,7 @@ def parse(system: str, user: str, schema: type[BaseModel], usage: Usage):
 def text(system: str, user: str, usage: Usage) -> str:
     """Apel cu răspuns în text liber (folosit pentru răspunsul propus către client)."""
     return _chat(system, user, usage, None)
+
+
+def has_api_key() -> bool:
+    return bool(os.environ.get("LLM_API_KEY"))

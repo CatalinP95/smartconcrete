@@ -62,6 +62,8 @@ public class SmartConcreteDbContext :
     public DbSet<Mentions.Mention> Mention { get; set; }
     public DbSet<Elements.Element> Element { get; set; }
     public DbSet<OrderConstraints.OrderConstraint> OrderConstraint { get; set; }
+    public DbSet<Mailbox.InboundMessage> InboundMessage { get; set; }
+    public DbSet<Mailbox.OutboundMessage> OutboundMessage { get; set; }
     #region Entities from the modules
 
     /* Notice: We only implemented IIdentityProDbContext and ISaasDbContext
@@ -114,6 +116,21 @@ public class SmartConcreteDbContext :
         builder.ConfigureBlobStoring();
         
         /* Configure your own tables/entities inside here */
+
+        builder.Entity<Mailbox.InboundMessage>(b =>
+        {
+            b.HasIndex(x => x.State);
+            b.HasIndex(x => x.ExternalId);
+            b.HasIndex(x => x.ReceivedAt);
+        });
+        builder.Entity<Mailbox.OutboundMessage>(b =>
+        {
+            b.HasIndex(x => x.InReplyToId);
+        });
+        builder.Entity<OrderConstraints.OrderConstraint>(b =>
+        {
+            b.HasIndex(x => x.InboundMessageId);
+        });
 
         //builder.Entity<YourEntity>(b =>
         //{

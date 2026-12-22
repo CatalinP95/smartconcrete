@@ -30,6 +30,9 @@
               <i class="fa fa-copy me-1"></i>Copiază
             </button>
           </div>
+          <div *ngIf="lastResult.fallbackReason" class="alert alert-warning py-1 px-2 small mb-2">
+            <i class="fa fa-life-ring me-1"></i>LLM indisponibil, s-au folosit regulile: {{ lastResult.fallbackReason }}
+          </div>
           <p class="mb-2" style="white-space: pre-line">{{ lastResult.replyDraft || 'Mesajul nu necesită răspuns.' }}</p>
           <small class="text-muted">
             {{ lastResult.proposals.length }} propuneri · {{ lastResult.llmCalls }} apeluri LLM ·
@@ -95,7 +98,11 @@
             <td class="small" [ngClass]="{ 'text-danger fw-bold': isLate(row) && row.state === 'Propusa' }">
               {{ row.lastResponsibleMoment ? (row.lastResponsibleMoment | date: 'dd.MM HH:mm') : '—' }}
             </td>
-            <td><span class="badge bg-light text-dark border">{{ row.state }}</span></td>
+            <td>
+              <span class="badge bg-light text-dark border">{{ row.state }}</span>
+              <div class="small text-muted" *ngIf="row.appliedBy">de {{ row.appliedBy }}</div>
+              <div class="small text-muted" *ngIf="row.inboundMessageId"><i class="fa fa-robot me-1"></i>din inbox</div>
+            </td>
             <td class="text-end text-nowrap">
               <ng-container *ngIf="row.state === 'Propusa'">
                 <button *abpPermission="'SmartConcrete.Orders.Edit'" class="btn btn-sm btn-success me-1" type="button"

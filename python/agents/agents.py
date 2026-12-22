@@ -3,22 +3,28 @@
 Agent 1 (limbaj natural)  -> extrage constrângerile din mesaj (LLM)
 Agent 2 (constrângeri)    -> verifică extragerea pe datele reale și decide ce constrângeri active
                              sunt rezolvate (verificări deterministe + LLM doar când există constrângeri active)
-Agent 3 (plan)            -> transformă constrângerile în modificări propuse ale comenzilor,
-                             calculează momentul limită (LRM) și scrie un răspuns către client (LLM)
+Agent 3 (plan)            -> transformă constrângerile în modificări propuse ale comenzilor și
+                             calculează momentul limită (LRM)
+Agent 4 (supervizor)      -> politica de autonomie: ce se aplică singur și ce merge la dispecer
+Agent 5 (comunicare)      -> scrie răspunsul către client, în funcție de deciziile luate (LLM)
 
-Toți agenții citesc și scriu aceeași stare (AgentState), ca în LangGraph-ul din articol.
+Toți agenții citesc și scriu aceeași stare (AgentState), ca în LangGraph-ul din articol, și lasă
+în `trace` un jurnal al pașilor: ce au făcut, câte apeluri LLM și cât a durat.
 """
 import json
+import operator
 import os
 import time
 import unicodedata
 from datetime import datetime, timedelta
-from typing import TypedDict
+from typing import Annotated, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
 import llm
 from schemas import (
+    DECISION_AUTO,
+    DECISION_ESCALATE,
     ActiveConstraint,
     AnalyzeRequest,
     AnalyzeResponse,
@@ -28,6 +34,7 @@ from schemas import (
     Proposal,
     Review,
     SingleAgentOutput,
+    TraceStep,
     Usage,
 )
 
@@ -36,6 +43,8 @@ PLAN_LEAD_HOURS = float(os.environ.get("PLAN_LEAD_HOURS", "24"))
 DEFAULT_TIME = "08:00"
 # Calendarul explicit în context (AGENTS_CALENDAR=0 îl dezactivează, pentru ablație).
 USE_CALENDAR = os.environ.get("AGENTS_CALENDAR", "1") != "0"
+# Peste acest procent, o schimbare de volum nu se mai aplică automat.
+AUTO_MAX_VOLUME_CHANGE_PCT = float(os.environ.get("AUTO_MAX_VOLUME_CHANGE_PCT", "50"))
 
 WEEKDAYS_RO = ["luni", "marți", "miercuri", "joi", "vineri", "sâmbătă", "duminică"]
 
@@ -55,10 +64,11 @@ Reguli:
 - O intrare pentru fiecare comandă afectată și fiecare schimbare. Un mesaj poate avea mai multe intrări.
 - Dacă mesajul e irelevant, întoarce exact o intrare de tip irelevant, cu order_code null.
 - order_code: doar coduri din listă. Dacă mesajul nu dă codul, identifică comanda după client, adresă, dată sau produs. Dacă rămân mai multe comenzi posibile sau niciuna, pune null.
+- Dacă expeditorul a fost identificat ca un client, comenzile lui (client_order_codes) au prioritate; nu alege comanda altui client decât dacă mesajul o numește explicit prin cod.
 - Datele relative ("mâine", "joi", "săptămâna viitoare") le calculezi față de momentul primirii mesajului.
 - Nu inventa valori: un câmp care nu reiese din mesaj rămâne null.
 - evidence: copiezi exact fragmentul din mesaj, fără să-l reformulezi.
-- Mesajele pot fi fără diacritice, prescurtate sau cu greșeli de tastare."""
+- Mesajele pot fi fără diacritice, prescurtate sau cu greșeli de tastare. Ignoră semnăturile, formulele de politețe și textul citat din mesaje anterioare."""
 
 REVIEW_SYSTEM = """Ești agentul care gestionează constrângerile active ale comenzilor de beton.
 O constrângere rămâne activă până când clientul anunță explicit că s-a rezolvat.
@@ -73,8 +83,10 @@ SINGLE_SYSTEM = EXTRACT_SYSTEM + """
 id-ul constrângerii active pe care mesajul o rezolvă (de obicei la tipul confirmare), altfel null."""
 
 REPLY_SYSTEM = """Scrii, în numele dispeceratului stației de betoane, un răspuns scurt (2-4 propoziții) către client, în română.
-Confirmi ce ai înțeles din mesajul lui, comandă cu comandă, și spui că dispecerul va confirma definitiv programarea.
-Nu promite nimic ce nu apare în modificările primite și nu adăuga detalii inventate."""
+Confirmi ce ai înțeles din mesajul lui, comandă cu comandă. Fiecare modificare are o stare:
+- "confirmată": programarea a fost deja actualizată în sistem; o confirmi ferm.
+- "în așteptare": dispecerul o va verifica și confirma; spui exact asta, fără să promiți rezultatul.
+Nu promite nimic ce nu apare în modificările primite și nu adăuga detalii inventate. Nu semna cu un nume de persoană."""
 
 
 class AgentState(TypedDict, total=False):
@@ -84,6 +96,8 @@ class AgentState(TypedDict, total=False):
     resolutions: dict[int, str | None]
     proposals: list[Proposal]
     reply: str | None
+    # Fiecare nod adaugă pașii lui; LangGraph le concatenează (reducer operator.add).
+    trace: Annotated[list[TraceStep], operator.add]
 
 
 # ---------- context comun ----------
@@ -116,6 +130,12 @@ def _context(request: AnalyzeRequest, with_active: bool) -> str:
             "Constrângeri active:",
             json.dumps([c.model_dump() for c in request.active_constraints], ensure_ascii=False, indent=1),
         ]
+    if request.sender:
+        parts += ["Expeditor (identificat de sistem):", json.dumps(request.sender.model_dump(), ensure_ascii=False)]
+    if request.channel != "manual":
+        parts.append(f"Canal: {request.channel}")
+    if request.subject:
+        parts.append(f"Subiect: {request.subject}")
     parts += ["Mesajul clientului:", request.message]
     return "\n\n".join(parts)
 
@@ -126,24 +146,37 @@ def _norm(s: str) -> str:
     return " ".join(s.split())
 
 
+def _step(agent: str, title: str, detail: str, usage: Usage, calls_before: int, started: float) -> TraceStep:
+    return TraceStep(agent=agent, title=title, detail=detail, llm_calls=usage.llm_calls - calls_before,
+                     duration_ms=int((time.perf_counter() - started) * 1000))
+
+
 # ---------- Agent 1: limbaj natural ----------
 
 def extract_node(state: AgentState) -> AgentState:
-    request = state["request"]
-    result = llm.parse(EXTRACT_SYSTEM, _context(request, with_active=False), Extraction, state["usage"])
-    return {"extracted": result.constraints}
+    request, usage = state["request"], state["usage"]
+    started, calls = time.perf_counter(), usage.llm_calls
+    result = llm.parse(EXTRACT_SYSTEM, _context(request, with_active=False), Extraction, usage)
+    kinds = [c.type for c in result.constraints]
+    detail = ", ".join(f"{c.type} {c.order_code or '?'}" for c in result.constraints) or "nimic"
+    title = "Mesaj irelevant" if kinds == ["irelevant"] else f"{len(result.constraints)} constrângeri extrase"
+    return {"extracted": result.constraints,
+            "trace": [_step("Agent 1 · limbaj natural", title, detail, usage, calls, started)]}
 
 
 # ---------- Agent 2: constrângeri ----------
 
 def review_node(state: AgentState) -> AgentState:
-    request = state["request"]
+    request, usage = state["request"], state["usage"]
+    started, calls = time.perf_counter(), usage.llm_calls
     extracted = state["extracted"]
     codes = {c.order_code for c in extracted if c.order_code}
     active = [a for a in request.active_constraints if a.order_code in codes]
     if not active:
         # Nimic de rezolvat: fără apel LLM.
-        return {"resolutions": {}}
+        return {"resolutions": {},
+                "trace": [_step("Agent 2 · constrângeri", "Nicio constrângere activă pe comenzile afectate",
+                                "verificări deterministe, fără apel LLM", usage, calls, started)]}
 
     user = "\n\n".join([
         "Mesajul nou:", request.message,
@@ -152,7 +185,7 @@ def review_node(state: AgentState) -> AgentState:
         "Constrângeri active:",
         json.dumps([a.model_dump() for a in active], ensure_ascii=False, indent=1),
     ])
-    review = llm.parse(REVIEW_SYSTEM, user, Review, state["usage"])
+    review = llm.parse(REVIEW_SYSTEM, user, Review, usage)
     # Acceptăm doar id-uri care există cu adevărat: un id inventat de model devine None.
     active_ids = {a.id for a in active}
     resolutions = {}
@@ -161,7 +194,10 @@ def review_node(state: AgentState) -> AgentState:
             resolutions[d.index] = d.resolves_constraint_id
         else:
             resolutions[d.index] = None
-    return {"resolutions": resolutions}
+    resolved = sum(1 for v in resolutions.values() if v)
+    return {"resolutions": resolutions,
+            "trace": [_step("Agent 2 · constrângeri", f"{len(active)} constrângeri active verificate",
+                            f"{resolved} rezolvate de mesaj", usage, calls, started)]}
 
 
 def ground(request: AnalyzeRequest, extracted: list[ExtractedConstraint],
@@ -236,18 +272,92 @@ def plan(request: AnalyzeRequest, proposals: list[Proposal]) -> list[Proposal]:
 
 
 def plan_node(state: AgentState) -> AgentState:
-    request = state["request"]
+    request, usage = state["request"], state["usage"]
+    started, calls = time.perf_counter(), usage.llm_calls
     proposals = plan(request, ground(request, state["extracted"], state.get("resolutions", {})))
-    reply = None
-    if request.draft_reply and proposals:
-        user = "\n\n".join([
-            "Mesajul clientului:", request.message,
-            "Modificări înțelese:",
-            json.dumps([p.model_dump(include={"type", "order_code", "new_date", "new_time", "new_volume", "description"})
-                        for p in proposals], ensure_ascii=False, indent=1),
-        ])
-        reply = llm.text(REPLY_SYSTEM, user, state["usage"])
-    return {"proposals": proposals, "reply": reply}
+    warned = sum(1 for p in proposals if p.warnings)
+    return {"proposals": proposals,
+            "trace": [_step("Agent 3 · plan", f"{len(proposals)} modificări propuse, {warned} cu avertismente",
+                            "; ".join(f"{p.type} {p.order_code or '?'} LRM {p.last_responsible_moment or '-'}"
+                                      for p in proposals), usage, calls, started)]}
+
+
+# ---------- Agent 4: supervizor (politica de autonomie) ----------
+
+def decide(request: AnalyzeRequest, proposals: list[Proposal]) -> list[Proposal]:
+    """Decide, cu reguli explicite, ce se aplică fără dispecer. Orice îndoială înseamnă escaladare.
+
+    Diferența față de articol: acolo planul se modifică automat întotdeauna; aici autonomia e
+    condiționată de verificări, iar motivele escaladării sunt vizibile dispecerului.
+    """
+    orders = {o.order_code: o for o in request.orders}
+    sender = request.sender
+    for p in proposals:
+        reasons = []
+        if not request.autonomy:
+            reasons.append("Mod manual: decizia rămâne la dispecer.")
+        if not p.order_found:
+            reasons.append("Comanda nu a fost identificată cu certitudine.")
+        if p.warnings:
+            reasons.append("Verificările au ridicat avertismente.")
+        if p.type == "anulare":
+            reasons.append("Anulările se aprobă întotdeauna de dispecer.")
+        order = orders.get(p.order_code)
+        if order:
+            if sender is None or not sender.client:
+                reasons.append("Expeditorul nu a fost identificat ca un client cunoscut.")
+            elif _norm(sender.client) != _norm(order.client):
+                reasons.append(f"Expeditorul ({sender.client}) nu este clientul comenzii ({order.client}).")
+        if p.type == "amanare" and not (p.new_date or p.new_time):
+            reasons.append("Amânare fără dată sau oră nouă.")
+        if p.type == "modificare_volum":
+            if p.new_volume is None or p.new_volume <= 0:
+                reasons.append("Volumul nou lipsește.")
+            elif order and order.volume > 0:
+                pct = abs(p.new_volume - order.volume) / order.volume * 100
+                if pct > AUTO_MAX_VOLUME_CHANGE_PCT:
+                    reasons.append(f"Schimbare de volum de {pct:.0f}%, peste pragul de {AUTO_MAX_VOLUME_CHANGE_PCT:.0f}%.")
+        if p.type == "confirmare" and not p.resolves_constraint_id:
+            reasons.append("Confirmarea nu rezolvă nicio constrângere activă.")
+        p.decision = DECISION_ESCALATE if reasons else DECISION_AUTO
+        p.decision_reasons = reasons
+    return proposals
+
+
+def decide_node(state: AgentState) -> AgentState:
+    request, usage = state["request"], state["usage"]
+    started, calls = time.perf_counter(), usage.llm_calls
+    proposals = decide(request, state["proposals"])
+    auto = sum(1 for p in proposals if p.decision == DECISION_AUTO)
+    detail = "; ".join(f"{p.type} {p.order_code or '?'}: {p.decision}" +
+                       (f" ({p.decision_reasons[0]})" if p.decision_reasons else "") for p in proposals)
+    return {"proposals": proposals,
+            "trace": [_step("Agent 4 · supervizor", f"{auto} aplicate automat, {len(proposals) - auto} escaladate",
+                            detail, usage, calls, started)]}
+
+
+# ---------- Agent 5: comunicare ----------
+
+def reply_node(state: AgentState) -> AgentState:
+    request, usage = state["request"], state["usage"]
+    started, calls = time.perf_counter(), usage.llm_calls
+    proposals = state["proposals"]
+    if not (request.draft_reply and proposals):
+        return {"reply": None,
+                "trace": [_step("Agent 5 · comunicare", "Fără răspuns", "nimic de confirmat clientului",
+                                usage, calls, started)]}
+    changes = []
+    for p in proposals:
+        item = p.model_dump(include={"type", "order_code", "new_date", "new_time", "new_volume", "description"})
+        item["stare"] = "confirmată" if p.decision == DECISION_AUTO else "în așteptare"
+        changes.append(item)
+    user = "\n\n".join([
+        "Mesajul clientului:", request.message,
+        "Modificări înțelese:", json.dumps(changes, ensure_ascii=False, indent=1),
+    ])
+    reply = llm.text(REPLY_SYSTEM, user, usage)
+    return {"reply": reply,
+            "trace": [_step("Agent 5 · comunicare", "Răspuns pentru client scris", reply[:160], usage, calls, started)]}
 
 
 def _has_relevant(state: AgentState) -> str:
@@ -263,10 +373,14 @@ def build_graph():
     graph.add_node("extract", extract_node)
     graph.add_node("review", review_node)
     graph.add_node("plan", plan_node)
+    graph.add_node("decide", decide_node)
+    graph.add_node("reply", reply_node)
     graph.add_edge(START, "extract")
     graph.add_conditional_edges("extract", _has_relevant, {"review": "review", "done": END})
     graph.add_edge("review", "plan")
-    graph.add_edge("plan", END)
+    graph.add_edge("plan", "decide")
+    graph.add_edge("decide", "reply")
+    graph.add_edge("reply", END)
     return graph.compile()
 
 
@@ -274,21 +388,22 @@ GRAPH = build_graph()
 
 
 def analyze_multi_agent(request: AnalyzeRequest) -> AnalyzeResponse:
-    """Varianta din articol: cei 3 agenți, rulați prin graf."""
+    """Varianta din articol: agenții, rulați prin graf."""
     start = time.perf_counter()
     usage = Usage()
-    state = GRAPH.invoke({"request": request, "usage": usage})
+    state = GRAPH.invoke({"request": request, "usage": usage, "trace": []})
     return AnalyzeResponse(
         mode="multi_agent",
         proposals=state.get("proposals", []),
         reply_draft=state.get("reply"),
         usage=usage,
         latency_ms=int((time.perf_counter() - start) * 1000),
+        trace=state.get("trace", []),
     )
 
 
 def analyze_single_agent(request: AnalyzeRequest) -> AnalyzeResponse:
-    """Ablație: un singur apel LLM face extragerea și rezolvarea; verificările și planul rămân aceleași."""
+    """Ablație: un singur apel LLM face extragerea și rezolvarea; verificările, planul și politica rămân aceleași."""
     start = time.perf_counter()
     usage = Usage()
     result = llm.parse(SINGLE_SYSTEM, _context(request, with_active=True), SingleAgentOutput, usage)
@@ -298,10 +413,12 @@ def analyze_single_agent(request: AnalyzeRequest) -> AnalyzeResponse:
     for i, c in enumerate(result.constraints):
         resolutions[i] = c.resolves_constraint_id if c.resolves_constraint_id in active_ids else None
         extracted.append(ExtractedConstraint(**c.model_dump(exclude={"resolves_constraint_id"})))
-    proposals = plan(request, ground(request, extracted, resolutions))
+    proposals = decide(request, plan(request, ground(request, extracted, resolutions)))
     return AnalyzeResponse(
         mode="single_agent",
         proposals=proposals,
         usage=usage,
         latency_ms=int((time.perf_counter() - start) * 1000),
+        trace=[TraceStep(agent="Un singur apel LLM", title=f"{len(proposals)} modificări propuse",
+                         llm_calls=usage.llm_calls, duration_ms=int((time.perf_counter() - start) * 1000))],
     )

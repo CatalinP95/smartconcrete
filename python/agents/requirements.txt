@@ -4,3 +4,4 @@ fastapi>=0.165
 uvicorn>=0.54
 pydantic>=2.14
 pytest>=8
+aiosmtpd>=1.4

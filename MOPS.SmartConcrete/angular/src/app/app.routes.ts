@@ -96,6 +96,12 @@ export const APP_ROUTES: Routes = [
     data: { requiredPolicy: 'SmartConcrete.Mentions' }
   },
   {
+    path: 'mailbox',
+    loadComponent: () => import('./mailbox/mailbox.component').then(c => c.MailboxComponent),
+    canActivate: [authGuard, permissionGuard],
+    data: { requiredPolicy: 'SmartConcrete.Orders' }
+  },
+  {
     path: 'order-constraints',
     loadComponent: () => import('./order-constraints/order-constraint.component').then(c => c.OrderConstraintComponent),
     canActivate: [authGuard, permissionGuard],
