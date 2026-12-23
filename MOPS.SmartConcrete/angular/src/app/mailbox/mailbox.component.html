@@ -1,4 +1,4 @@
-<!-- Starea sistemului agentic -->
+<!-- starea sistemului -->
 <div class="card mb-3">
   <div class="card-body py-2">
     <div class="d-flex flex-wrap align-items-center gap-3">
@@ -21,7 +21,7 @@
           <i class="fa fa-paper-plane me-1"></i>SMTP {{ status.smtpEnabled ? status.smtpTarget : 'doar în aplicație' }}
         </span>
         <span class="badge rounded-pill bg-light text-dark border">
-          {{ status.processedTotal }} procesate · {{ count('Escaladat') }} de decis · {{ count('Nou') + count('InLucru') }} în lucru
+          {{ status.processedTotal }} procesate · {{ count('Escaladat') }} de decis · {{ count('Negociere') }} în negociere · {{ count('Nou') + count('InLucru') }} în lucru
         </span>
       </div>
     </div>
@@ -118,7 +118,7 @@
               </div>
               <div class="small">
                 <i class="fa fa-user-check me-1"></i>
-                <ng-container *ngIf="m.clientName; else unknownClient">Client identificat: <strong>{{ m.clientName }}</strong> <span class="text-muted">({{ m.senderResolution }})</span></ng-container>
+                <ng-container *ngIf="m.clientName; else unknownClient">{{ m.kind === 'furnizor' ? 'Furnizor identificat' : 'Client identificat' }}: <strong>{{ m.clientName }}</strong> <span class="text-muted">({{ m.senderResolution }})</span></ng-container>
                 <ng-template #unknownClient><span class="text-warning-emphasis">Expeditor neidentificat ca client{{ m.senderResolution ? ' (' + m.senderResolution + ')' : '' }}</span></ng-template>
               </div>
             </div>
@@ -154,7 +154,7 @@
       <div class="card mt-3">
         <div class="card-header d-flex justify-content-between">
           <div><i class="fa fa-tasks me-2"></i><strong>Modificări pe comenzi</strong></div>
-          <small class="text-muted">{{ m.autoAppliedCount }} aplicate automat · {{ m.escalatedCount }} escaladate</small>
+          <small class="text-muted">{{ m.autoAppliedCount }} aplicate automat · {{ m.negotiatedCount }} în negociere · {{ m.escalatedCount }} escaladate</small>
         </div>
         <div class="table-responsive">
           <table class="table table-sm align-middle mb-0">
@@ -173,22 +173,27 @@
                   <div *ngIf="row.proposedVolume"><i class="fa fa-cube me-1"></i>{{ row.proposedVolume }} mc</div>
                   <div>{{ row.description }}</div>
                   <div class="fst-italic text-muted">„{{ row.evidence }}”</div>
+                  <div *ngIf="row.capacityNote" [ngClass]="row.capacityNote.startsWith('Depășit') ? 'text-danger' : 'text-success'"><i class="fa fa-industry me-1"></i>{{ row.capacityNote }}</div>
+                  <div *ngIf="row.alternatives?.length" class="mt-1">
+                    <i class="fa fa-exchange-alt me-1"></i>Alternative propuse clientului:
+                    <span *ngFor="let a of row.alternatives" class="badge bg-light text-dark border me-1">{{ a.date | date: 'dd.MM' }} {{ a.time }}<span *ngIf="a.station"> · {{ a.station }}</span></span>
+                  </div>
                   <div *ngFor="let w of row.warnings" class="text-warning-emphasis"><i class="fa fa-exclamation-triangle me-1"></i>{{ w }}</div>
                   <div *ngIf="row.lastResponsibleMoment" class="text-muted">termen limită {{ row.lastResponsibleMoment | date: 'dd.MM HH:mm' }}</div>
                 </td>
                 <td class="small">
-                  <span class="badge" [ngClass]="row.decision === 'auto' ? 'bg-success' : 'bg-warning text-dark'">
-                    <i class="fa me-1" [ngClass]="row.decision === 'auto' ? 'fa-bolt' : 'fa-user-clock'"></i>{{ row.decision === 'auto' ? 'aplicare automată' : 'escaladată' }}
+                  <span class="badge" [ngClass]="decisionColors[row.decision] || 'bg-warning text-dark'">
+                    <i class="fa me-1" [ngClass]="decisionIcons[row.decision] || 'fa-user-clock'"></i>{{ decisionLabels[row.decision] || 'escaladată' }}
                   </span>
                   <div *ngFor="let r of row.decisionReasons" class="text-muted">· {{ r }}</div>
                 </td>
                 <td>
-                  <span class="badge bg-light text-dark border">{{ row.state }}</span>
+                  <span class="badge" [ngClass]="row.state === 'Negociere' ? 'bg-secondary' : 'bg-light text-dark border'">{{ row.state === 'Negociere' ? 'În negociere' : row.state }}</span>
                   <div class="small text-muted" *ngIf="row.appliedBy">de {{ row.appliedBy }}</div>
                 </td>
                 <td class="text-end text-nowrap">
-                  <ng-container *ngIf="row.state === 'Propusa'">
-                    <button *abpPermission="'SmartConcrete.Orders.Edit'" class="btn btn-sm btn-success me-1" type="button" [disabled]="!canApply(row)" (click)="apply(row)"><i class="fa fa-check"></i> Aplică</button>
+                  <ng-container *ngIf="row.state === 'Propusa' || row.state === 'Negociere'">
+                    <button *abpPermission="'SmartConcrete.Orders.Edit'" class="btn btn-sm btn-success me-1" type="button" [disabled]="!canApply(row)" (click)="apply(row)" [title]="row.state === 'Negociere' ? 'Forțează intervalul cerut de client, peste capacitatea planificată' : ''"><i class="fa fa-check"></i> {{ row.state === 'Negociere' ? 'Forțează' : 'Aplică' }}</button>
                     <button *abpPermission="'SmartConcrete.Orders.Edit'" class="btn btn-sm btn-outline-danger" type="button" (click)="reject(row)"><i class="fa fa-times"></i> Respinge</button>
                   </ng-container>
                 </td>

@@ -10,7 +10,9 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using MOPS.SmartConcrete.Mailbox.Dtos;
 using MOPS.SmartConcrete.OrderConstraints;
+using MOPS.SmartConcrete.OrderConstraints.Dtos;
 using MOPS.SmartConcrete.Orders;
+using MOPS.SmartConcrete.OrderXStations;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Linq;
@@ -29,12 +31,12 @@ namespace MOPS.SmartConcrete.Agents
         public string Channel { get; set; } = "manual";
         public string? Subject { get; set; }
         public AgentSender? Sender { get; set; }
-        // True doar pentru workerul de fundal: agenții pot marca modificări ca „auto”.
+        // doar workerul poate aplica automat
         public bool Autonomy { get; set; }
-        // Dacă LLM-ul nu răspunde, serviciul Python trece pe reguli în loc să dea eroare.
+        // dacă LLM-ul nu răspunde, serviciul Python trece pe reguli
         public bool Fallback { get; set; } = true;
         public Guid? InboundMessageId { get; set; }
-        // Comenzile deschise, dacă apelantul le-a încărcat deja.
+        // comenzile deschise, dacă le avem deja
         public List<Order>? Orders { get; set; }
     }
 
@@ -54,36 +56,40 @@ namespace MOPS.SmartConcrete.Agents
         public List<Order> Orders { get; set; } = new();
     }
 
-    // Puntea dintre SmartConcrete și serviciul Python cu agenți: construiește contextul (comenzile deschise,
-    // constrângerile active, expeditorul), apelează POST /analyze și salvează propunerile ca OrderConstraint.
-    // Folosit și de ecranul manual „Mesaje clienți”, și de workerul care procesează mesajele sosite singure.
+    // legătura cu serviciul Python: construiește contextul, apelează /analyze și salvează propunerile
     public class AgentAnalysisService : ITransientDependency
     {
-        // Serviciul Python poate dura câteva zeci de secunde (mai multe apeluri LLM).
-        private static readonly HttpClient _agentClient = new() { Timeout = TimeSpan.FromSeconds(180) };
+        // poate dura (mai multe apeluri LLM)
+        internal static readonly HttpClient AgentClient = new() { Timeout = TimeSpan.FromSeconds(180) };
         private static readonly HttpClient _healthClient = new() { Timeout = TimeSpan.FromSeconds(3) };
-        private static readonly JsonSerializerOptions _snakeCase = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
+        internal static readonly JsonSerializerOptions SnakeCase = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
 
         private readonly IRepository<Order, Guid> _orderRepository;
         private readonly IRepository<OrderConstraint, Guid> _constraintRepository;
+        private readonly IRepository<OrderXStation, Guid> _orderXStationRepository;
+        private readonly CapacityProvider _capacity;
         private readonly IConfiguration _configuration;
         private readonly IAsyncQueryableExecuter _asyncExecuter;
 
         public AgentAnalysisService(
             IRepository<Order, Guid> orderRepository,
             IRepository<OrderConstraint, Guid> constraintRepository,
+            IRepository<OrderXStation, Guid> orderXStationRepository,
+            CapacityProvider capacity,
             IConfiguration configuration,
             IAsyncQueryableExecuter asyncExecuter)
         {
             _orderRepository = orderRepository;
             _constraintRepository = constraintRepository;
+            _orderXStationRepository = orderXStationRepository;
+            _capacity = capacity;
             _configuration = configuration;
             _asyncExecuter = asyncExecuter;
         }
 
         public string ServiceUrl => (_configuration["AgentService:Url"] ?? "http://localhost:8000").TrimEnd('/');
 
-        // Comenzile trimise agenților drept context: de ieri până peste 21 de zile, fără cele anulate sau finalizate.
+        // comenzile deschise de ieri până peste 21 de zile
         public async Task<List<Order>> GetOpenOrdersAsync(DateTime receivedAt)
         {
             var from = receivedAt.Date.AddDays(-1);
@@ -94,14 +100,53 @@ namespace MOPS.SmartConcrete.Agents
                 (o.StatusFk == null || (o.StatusFk.Code != "AN" && o.StatusFk.Code != "FZ"))));
         }
 
+        // restricțiile active + negocierile în curs
         public async Task<List<OrderConstraint>> GetActiveConstraintsAsync(IEnumerable<Order> orders)
         {
             var orderIds = orders.Select(o => o.Id).ToList();
             if (orderIds.Count == 0)
                 return new List<OrderConstraint>();
             return await _constraintRepository.GetListAsync(c =>
-                c.State == OrderConstraintStates.Active && c.OrderId != null && orderIds.Contains(c.OrderId.Value));
+                (c.State == OrderConstraintStates.Active || c.State == OrderConstraintStates.Negotiating)
+                && c.OrderId != null && orderIds.Contains(c.OrderId.Value));
         }
+
+        // stația fiecărei comenzi (prima din OrderXStation)
+        public async Task<Dictionary<Guid, string>> GetStationCodesAsync(IEnumerable<Order> orders)
+        {
+            var ids = orders.Select(o => o.Id).ToList();
+            var result = new Dictionary<Guid, string>();
+            if (ids.Count == 0)
+                return result;
+            var query = await _orderXStationRepository.WithDetailsAsync(x => x.StationFk);
+            var rows = await _asyncExecuter.ToListAsync(query.Where(x => x.OrderId != null && ids.Contains(x.OrderId.Value) && x.StationFk != null)
+                .Select(x => new { OrderId = x.OrderId!.Value, Code = x.StationFk!.Code, x.CreationTime }));
+            foreach (var row in rows.OrderBy(r => r.CreationTime))
+                result.TryAdd(row.OrderId, row.Code);
+            return result;
+        }
+
+        public static bool NeedsPump(Order o) =>
+            !string.IsNullOrWhiteSpace(o.Pump) && !string.Equals(o.Pump.Trim(), "NU", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(o.Pump.Trim(), "0", StringComparison.Ordinal);
+
+        internal async Task<List<AgentOrder>> BuildAgentOrdersAsync(List<Order> orders)
+        {
+            var stations = await GetStationCodesAsync(orders);
+            return orders.Select(o => new AgentOrder(
+                o.OrderCode,
+                o.ClientListsFk?.NumeClient ?? "",
+                o.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                o.Time,
+                o.RequestVolume,
+                o.ProductFk?.Name ?? "",
+                o.AddressFk == null ? "" : $"{o.AddressFk.Street} {o.AddressFk.No}".Trim(),
+                stations.GetValueOrDefault(o.Id, ""),
+                NeedsPump(o))).ToList();
+        }
+
+        internal async Task<AgentCapacityModel?> GetCapacityJsonAsync() =>
+            _capacity.Enabled ? CapacityProvider.ToJson(await _capacity.GetAsync()) : null;
 
         public async Task<AgentAnalysisResult> AnalyzeAsync(AgentAnalysisContext context)
         {
@@ -120,33 +165,29 @@ namespace MOPS.SmartConcrete.Agents
             var request = new AgentRequest(
                 context.Message,
                 context.ReceivedAt.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture),
-                orders.Select(o => new AgentOrder(
-                    o.OrderCode,
-                    o.ClientListsFk?.NumeClient ?? "",
-                    o.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                    o.Time,
-                    o.RequestVolume,
-                    o.ProductFk?.Name ?? "",
-                    o.AddressFk == null ? "" : $"{o.AddressFk.Street} {o.AddressFk.No}".Trim())).ToList(),
+                await BuildAgentOrdersAsync(orders),
                 active.Select(c => new AgentActiveConstraint(
-                    c.Id.ToString(), c.OrderCode ?? "", c.Type, c.Description ?? "")).ToList(),
+                    c.Id.ToString(), c.OrderCode ?? "", c.Type, c.Description ?? "", c.State,
+                    c.ProposedDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), c.ProposedTime,
+                    ReadAlternatives(c.Alternatives).Select(a => new AgentSlot(a.Date, a.Time, a.Station ?? "", a.Note ?? "")).ToList())).ToList(),
                 true,
                 context.Channel,
                 context.Subject,
                 context.Sender == null ? null : new AgentSenderJson(context.Sender.Email, context.Sender.Name, context.Sender.Client, context.Sender.ClientOrderCodes),
-                context.Autonomy);
+                context.Autonomy,
+                await GetCapacityJsonAsync());
 
             AgentResponse? response;
             try
             {
                 var url = $"{ServiceUrl}/analyze?mode={Uri.EscapeDataString(mode)}&fallback={(context.Fallback ? "true" : "false")}";
-                var http = await _agentClient.PostAsJsonAsync(url, request, _snakeCase);
+                var http = await AgentClient.PostAsJsonAsync(url, request, SnakeCase);
                 if (!http.IsSuccessStatusCode)
                 {
                     result.Error = $"Serviciul de agenți a răspuns {(int)http.StatusCode}: {await http.Content.ReadAsStringAsync()}";
                     return result;
                 }
-                response = await http.Content.ReadFromJsonAsync<AgentResponse>(_snakeCase);
+                response = await http.Content.ReadFromJsonAsync<AgentResponse>(SnakeCase);
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
@@ -185,6 +226,11 @@ namespace MOPS.SmartConcrete.Agents
                     InboundMessageId = context.InboundMessageId,
                     Decision = p.Decision ?? OrderConstraintDecisions.Escalate,
                     DecisionReasons = p.DecisionReasons is { Count: > 0 } ? string.Join("\n", p.DecisionReasons) : null,
+                    CapacityNote = p.Capacity == null ? null : (p.Capacity.Ok ? "Încape: " : "Depășit: ") + p.Capacity.Detail,
+                    Alternatives = p.Alternatives is { Count: > 0 } ? WriteAlternatives(p.Alternatives.Select(a => new AlternativeSlotDto
+                    {
+                        Date = a.Date, Time = a.Time, Station = a.Station, Note = a.Note,
+                    })) : null,
                 };
                 await _constraintRepository.InsertAsync(entity, autoSave: true);
                 result.Constraints.Add(entity);
@@ -198,10 +244,7 @@ namespace MOPS.SmartConcrete.Agents
             result.InputTokens = response.Usage.InputTokens;
             result.OutputTokens = response.Usage.OutputTokens;
             result.LatencyMs = response.LatencyMs;
-            result.Trace = (response.Trace ?? new List<AgentTraceStep>()).Select(t => new TraceStepDto
-            {
-                Agent = t.Agent, Title = t.Title, Detail = t.Detail ?? "", LlmCalls = t.LlmCalls, DurationMs = t.DurationMs,
-            }).ToList();
+            result.Trace = ToTrace(response.Trace);
             return result;
         }
 
@@ -209,7 +252,7 @@ namespace MOPS.SmartConcrete.Agents
         {
             try
             {
-                return await _healthClient.GetFromJsonAsync<AgentHealth>($"{ServiceUrl}/health", _snakeCase, cancellationToken);
+                return await _healthClient.GetFromJsonAsync<AgentHealth>($"{ServiceUrl}/health", SnakeCase, cancellationToken);
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
             {
@@ -217,21 +260,23 @@ namespace MOPS.SmartConcrete.Agents
             }
         }
 
-        private static DateTime? ParseDate(string? value, string format) =>
-            DateTime.TryParseExact(value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
+        internal static List<TraceStepDto> ToTrace(List<AgentTraceStep>? trace) =>
+            (trace ?? new List<AgentTraceStep>()).Select(t => new TraceStepDto
+            {
+                Agent = t.Agent, Title = t.Title, Detail = t.Detail ?? "", LlmCalls = t.LlmCalls, DurationMs = t.DurationMs,
+            }).ToList();
 
-        // Contractul JSON cu serviciul Python (python/agents/schemas.py), în snake_case.
-        private record AgentOrder(string OrderCode, string Client, string Date, string? Time, decimal Volume, string Product, string Address);
-        private record AgentActiveConstraint(string Id, string OrderCode, string Type, string Description);
-        private record AgentSenderJson(string? Email, string? Name, string? Client, List<string> ClientOrderCodes);
-        private record AgentRequest(string Message, string ReceivedAt, List<AgentOrder> Orders, List<AgentActiveConstraint> ActiveConstraints,
-            bool DraftReply, string Channel, string? Subject, AgentSenderJson? Sender, bool Autonomy);
-        private record AgentUsage(int LlmCalls, int InputTokens, int OutputTokens);
-        private record AgentTraceStep(string Agent, string Title, string? Detail, int LlmCalls, int DurationMs);
-        private record AgentProposal(string Type, string? OrderCode, bool OrderFound, string? NewDate, string? NewTime, decimal? NewVolume,
-            string? Description, string? Evidence, string? ResolvesConstraintId, string? LastResponsibleMoment, List<string> Warnings,
-            string? Decision, List<string>? DecisionReasons);
-        private record AgentResponse(string Mode, List<AgentProposal> Proposals, string? ReplyDraft, AgentUsage Usage, int LatencyMs,
-            List<AgentTraceStep>? Trace, string? FallbackReason);
+        public static List<AlternativeSlotDto> ReadAlternatives(string? json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return new List<AlternativeSlotDto>();
+            try { return JsonSerializer.Deserialize<List<AlternativeSlotDto>>(json) ?? new List<AlternativeSlotDto>(); }
+            catch (JsonException) { return new List<AlternativeSlotDto>(); }
+        }
+
+        public static string WriteAlternatives(IEnumerable<AlternativeSlotDto> slots) => JsonSerializer.Serialize(slots.ToList());
+
+        internal static DateTime? ParseDate(string? value, string format) =>
+            DateTime.TryParseExact(value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
     }
 }

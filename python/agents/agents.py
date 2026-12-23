@@ -1,19 +1,8 @@
-"""Sistemul multi-agent (Zhao et al., 2025) adaptat la comenzile de beton.
-
-Agent 1 (limbaj natural)  -> extrage constrângerile din mesaj (LLM)
-Agent 2 (constrângeri)    -> verifică extragerea pe datele reale și decide ce constrângeri active
-                             sunt rezolvate (verificări deterministe + LLM doar când există constrângeri active)
-Agent 3 (plan)            -> transformă constrângerile în modificări propuse ale comenzilor și
-                             calculează momentul limită (LRM)
-Agent 4 (supervizor)      -> politica de autonomie: ce se aplică singur și ce merge la dispecer
-Agent 5 (comunicare)      -> scrie răspunsul către client, în funcție de deciziile luate (LLM)
-
-Toți agenții citesc și scriu aceeași stare (AgentState), ca în LangGraph-ul din articol, și lasă
-în `trace` un jurnal al pașilor: ce au făcut, câte apeluri LLM și cât a durat.
-"""
+"""Agenții 1-5 (extragere, verificare, plan, supervizor, comunicare) și graful LangGraph."""
 import json
 import operator
 import os
+import re
 import time
 import unicodedata
 from datetime import datetime, timedelta
@@ -22,9 +11,12 @@ from typing import Annotated, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 import llm
+import planning
 from schemas import (
     DECISION_AUTO,
     DECISION_ESCALATE,
+    DECISION_NEGOTIATE,
+    STATE_NEGOTIATING,
     ActiveConstraint,
     AnalyzeRequest,
     AnalyzeResponse,
@@ -34,16 +26,17 @@ from schemas import (
     Proposal,
     Review,
     SingleAgentOutput,
+    Slot,
     TraceStep,
     Usage,
 )
 
-# Câte ore înainte de livrare trebuie confirmată replanificarea (producție, camion, pompă).
+# cu câte ore înainte de livrare trebuie confirmată replanificarea
 PLAN_LEAD_HOURS = float(os.environ.get("PLAN_LEAD_HOURS", "24"))
 DEFAULT_TIME = "08:00"
-# Calendarul explicit în context (AGENTS_CALENDAR=0 îl dezactivează, pentru ablație).
+# AGENTS_CALENDAR=0 scoate calendarul din prompt (ablație)
 USE_CALENDAR = os.environ.get("AGENTS_CALENDAR", "1") != "0"
-# Peste acest procent, o schimbare de volum nu se mai aplică automat.
+# peste acest procent schimbarea de volum nu se aplică automat
 AUTO_MAX_VOLUME_CHANGE_PCT = float(os.environ.get("AUTO_MAX_VOLUME_CHANGE_PCT", "50"))
 
 WEEKDAYS_RO = ["luni", "marți", "miercuri", "joi", "vineri", "sâmbătă", "duminică"]
@@ -65,6 +58,7 @@ Reguli:
 - Dacă mesajul e irelevant, întoarce exact o intrare de tip irelevant, cu order_code null.
 - order_code: doar coduri din listă. Dacă mesajul nu dă codul, identifică comanda după client, adresă, dată sau produs. Dacă rămân mai multe comenzi posibile sau niciuna, pune null.
 - Dacă expeditorul a fost identificat ca un client, comenzile lui (client_order_codes) au prioritate; nu alege comanda altui client decât dacă mesajul o numește explicit prin cod.
+- Dacă pentru comandă există o negociere în curs (stația a propus alternative) și mesajul acceptă una dintre ele („ok la 11", „rămâne 13:00", „merge joi"), extrage amanare cu new_date și new_time ale alternativei acceptate.
 - Datele relative ("mâine", "joi", "săptămâna viitoare") le calculezi față de momentul primirii mesajului.
 - Nu inventa valori: un câmp care nu reiese din mesaj rămâne null.
 - evidence: copiezi exact fragmentul din mesaj, fără să-l reformulezi.
@@ -75,6 +69,7 @@ O constrângere rămâne activă până când clientul anunță explicit că s-a
 Primești mesajul nou, constrângerile extrase din el (cu index) și constrângerile active ale acelorași comenzi.
 Pentru fiecare constrângere extrasă decizi dacă rezolvă o constrângere activă și care anume (resolves_constraint_id).
 O confirmare sau o amânare care înlocuiește o restricție o pot rezolva; o restricție nouă de alt fel nu.
+O amânare sau o confirmare prin care clientul acceptă una dintre alternativele unei negocieri în curs (state = Negociere) rezolvă acea constrângere.
 Dacă nu rezolvă nimic, resolves_constraint_id este null."""
 
 SINGLE_SYSTEM = EXTRACT_SYSTEM + """
@@ -86,6 +81,7 @@ REPLY_SYSTEM = """Scrii, în numele dispeceratului stației de betoane, un răsp
 Confirmi ce ai înțeles din mesajul lui, comandă cu comandă. Fiecare modificare are o stare:
 - "confirmată": programarea a fost deja actualizată în sistem; o confirmi ferm.
 - "în așteptare": dispecerul o va verifica și confirma; spui exact asta, fără să promiți rezultatul.
+- "de negociat": intervalul cerut nu poate fi onorat (capacitatea stației); spui asta pe scurt, enumeri alternativele primite (data și ora) și ceri clientului să confirme una. Nu promite intervalul cerut.
 Nu promite nimic ce nu apare în modificările primite și nu adăuga detalii inventate. Nu semna cu un nume de persoană."""
 
 
@@ -96,7 +92,7 @@ class AgentState(TypedDict, total=False):
     resolutions: dict[int, str | None]
     proposals: list[Proposal]
     reply: str | None
-    # Fiecare nod adaugă pașii lui; LangGraph le concatenează (reducer operator.add).
+    # fiecare nod adaugă pașii lui (reducer operator.add)
     trace: Annotated[list[TraceStep], operator.add]
 
 
@@ -110,7 +106,7 @@ def _context(request: AnalyzeRequest, with_active: bool) -> str:
     received = _received(request)
     parts = [f"Momentul primirii: {WEEKDAYS_RO[received.weekday()]}, {received:%Y-%m-%d %H:%M}"]
     if USE_CALENDAR:
-        # Îmbunătățire față de articol: modelul nu mai calculează singur ziua din săptămână.
+        # calendar explicit: modelul nu mai calculează ziua din săptămână
         lines = []
         for i in range(15):
             d = received + timedelta(days=i)
@@ -130,6 +126,12 @@ def _context(request: AnalyzeRequest, with_active: bool) -> str:
             "Constrângeri active:",
             json.dumps([c.model_dump() for c in request.active_constraints], ensure_ascii=False, indent=1),
         ]
+    negotiating = [a for a in request.active_constraints if a.state == STATE_NEGOTIATING]
+    if negotiating:
+        parts.append("Negocieri în curs (stația a propus alternative, clientul poate accepta una):\n" + "\n".join(
+            f"- {a.order_code}: cerut {a.new_date or ''} {a.new_time or ''}; alternative: "
+            + ", ".join(f"{s.date} {s.time}" + (f" ({s.note})" if s.note else "") for s in a.alternatives)
+            for a in negotiating))
     if request.sender:
         parts += ["Expeditor (identificat de sistem):", json.dumps(request.sender.model_dump(), ensure_ascii=False)]
     if request.channel != "manual":
@@ -160,6 +162,15 @@ def extract_node(state: AgentState) -> AgentState:
     kinds = [c.type for c in result.constraints]
     detail = ", ".join(f"{c.type} {c.order_code or '?'}" for c in result.constraints) or "nimic"
     title = "Mesaj irelevant" if kinds == ["irelevant"] else f"{len(result.constraints)} constrângeri extrase"
+    if set(kinds) <= {"irelevant"}:
+        # un „ok, rămâne 11” pe o comandă în negociere nu e irelevant
+        accepted = _detect_acceptance(request, _norm(request.message), [])
+        if accepted:
+            result.constraints = [ExtractedConstraint(type="confirmare", order_code=p.order_code, new_date=None, new_time=None,
+                                                      new_volume=None, description=p.description or "",
+                                                      evidence=p.evidence or request.message.strip()[:120]) for p in accepted]
+            title = f"{len(accepted)} acceptări de alternative (detectate determinist)"
+            detail = ", ".join(f"confirmare {p.order_code}" for p in accepted)
     return {"extracted": result.constraints,
             "trace": [_step("Agent 1 · limbaj natural", title, detail, usage, calls, started)]}
 
@@ -173,7 +184,7 @@ def review_node(state: AgentState) -> AgentState:
     codes = {c.order_code for c in extracted if c.order_code}
     active = [a for a in request.active_constraints if a.order_code in codes]
     if not active:
-        # Nimic de rezolvat: fără apel LLM.
+        # nimic de rezolvat, fără apel LLM
         return {"resolutions": {},
                 "trace": [_step("Agent 2 · constrângeri", "Nicio constrângere activă pe comenzile afectate",
                                 "verificări deterministe, fără apel LLM", usage, calls, started)]}
@@ -186,7 +197,7 @@ def review_node(state: AgentState) -> AgentState:
         json.dumps([a.model_dump() for a in active], ensure_ascii=False, indent=1),
     ])
     review = llm.parse(REVIEW_SYSTEM, user, Review, usage)
-    # Acceptăm doar id-uri care există cu adevărat: un id inventat de model devine None.
+    # doar id-uri care există; un id inventat devine None
     active_ids = {a.id for a in active}
     resolutions = {}
     for d in review.decisions:
@@ -202,7 +213,7 @@ def review_node(state: AgentState) -> AgentState:
 
 def ground(request: AnalyzeRequest, extracted: list[ExtractedConstraint],
            resolutions: dict[int, str | None]) -> list[Proposal]:
-    """Verificările deterministe ale Agentului 2: tot ce propune LLM-ul se confruntă cu datele reale."""
+    """Verificările Agentului 2 pe datele reale."""
     orders = {o.order_code: o for o in request.orders}
     message = _norm(request.message)
     received = _received(request)
@@ -242,7 +253,98 @@ def ground(request: AnalyzeRequest, extracted: list[ExtractedConstraint],
             resolves_constraint_id=resolutions.get(i),
             warnings=warnings,
         ))
+    proposals.extend(_detect_acceptance(request, message, proposals))
+    _accept_negotiations(request, proposals, message)
     return proposals
+
+
+# cuvinte de acord (text normalizat, fără diacritice)
+ACCEPT_CUES = ("ok", "de acord", "accept", "acceptam", "ramane", "ramanem", "merge", "e bine", "e in regula",
+               "perfect", "confirm", "confirmam", "da")
+
+
+def _detect_acceptance(request: AnalyzeRequest, message: str, proposals: list[Proposal]) -> list[Proposal]:
+    """Acceptarea unei alternative, fără LLM: codul comenzii în negociere + cuvânt de acord sau ora alternativei."""
+    negotiating = [a for a in request.active_constraints if a.state == STATE_NEGOTIATING and a.alternatives]
+    if not negotiating:
+        return []
+    covered = {p.order_code for p in proposals}
+    sender_codes = set(request.sender.client_order_codes) if request.sender else set()
+    own = [n for n in negotiating if n.order_code in sender_codes]
+    out = []
+    for neg in negotiating:
+        if neg.order_code in covered:
+            continue
+        code_mentioned = bool(neg.order_code) and _norm(neg.order_code) in message
+        only_one = len(own) == 1 and own[0] is neg
+        if not (code_mentioned or only_one):
+            continue
+        cue = any(re.search(rf"\b{re.escape(c)}\b", message) for c in ACCEPT_CUES)
+        probe = Proposal(type="confirmare", order_code=neg.order_code, order_found=True)
+        if not cue and _pick_alternative(neg, probe, message) is None:
+            continue
+        probe.description = f"Clientul acceptă una dintre alternativele propuse pentru {neg.order_code}."
+        probe.evidence = request.message.strip().splitlines()[0][:120] if request.message.strip() else None
+        out.append(probe)
+    return out
+
+
+def _ddmm(iso: str) -> str:
+    """2026-12-26 -> 26.12"""
+    try:
+        d = datetime.strptime(iso, "%Y-%m-%d")
+        return f"{d.day}.{d.month}"
+    except ValueError:
+        return iso
+
+
+def _pick_alternative(neg: ActiveConstraint, p: Proposal, message: str) -> Slot | None:
+    """Alternativa aleasă: cea extrasă de LLM sau cea a cărei oră apare în mesaj."""
+    for s in neg.alternatives:
+        if p.new_time == s.time and (p.new_date in (None, s.date)):
+            return s
+    # scoatem datele din text înainte de ore, ca „12” din „26.12” să nu pară ora 12
+    text = re.sub(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?\b", " ", message)
+    by_time = []
+    for s in neg.alternatives:
+        hour, minute = s.time.split(":")
+        pattern = rf"\b{int(hour)}(?:[:.]{minute}|[:.]00)?\b" if minute == "00" else rf"\b{int(hour)}[:.]{minute}\b"
+        if re.search(pattern, text):
+            by_time.append(s)
+    if len(by_time) == 1:
+        return by_time[0]
+    if len({s.date for s in neg.alternatives}) > 1:
+        by_date = [s for s in neg.alternatives if s.date in message or re.search(rf"\b{re.escape(_ddmm(s.date))}\b", message)]
+        if len(by_date) == 1 and not by_time:
+            return by_date[0]
+        both = [s for s in by_time if s in by_date]
+        if len(both) == 1:
+            return both[0]
+    if len(neg.alternatives) == 1 and p.type == "confirmare":
+        return neg.alternatives[0]
+    return None
+
+
+def _accept_negotiations(request: AnalyzeRequest, proposals: list[Proposal], message: str) -> None:
+    """Dacă pe comandă e o negociere în curs, o amânare/confirmare care alege o alternativă o rezolvă."""
+    negotiating = {a.order_code: a for a in request.active_constraints if a.state == STATE_NEGOTIATING}
+    for p in proposals:
+        neg = negotiating.get(p.order_code or "")
+        if neg is None or p.type not in ("amanare", "confirmare"):
+            continue
+        chosen = _pick_alternative(neg, p, message)
+        if p.type == "confirmare":
+            if chosen is None:
+                p.warnings.append("Confirmarea nu precizează care dintre alternativele propuse este acceptată.")
+                continue
+            p.type = "amanare"
+            p.new_date, p.new_time = chosen.date, chosen.time
+            p.description = p.description or f"Clientul acceptă {chosen.date} {chosen.time} pentru {p.order_code}."
+        elif chosen is not None:
+            p.new_date = p.new_date or chosen.date
+            p.new_time = p.new_time or chosen.time
+        p.resolves_constraint_id = p.resolves_constraint_id or neg.id
+        p.warnings = [w for w in p.warnings if not w.startswith("Amânare fără dată nouă")]
 
 
 # ---------- Agent 3: plan ----------
@@ -261,13 +363,20 @@ def plan(request: AnalyzeRequest, proposals: list[Proposal]) -> list[Proposal]:
             delivery = datetime.strptime(f"{day} {hour}", "%Y-%m-%d %H:%M")
         except ValueError:
             continue
-        # La anulare contează ora inițială: producția trebuie oprită înainte de ea.
+        # la anulare contează ora inițială
         if p.type == "anulare":
             delivery = datetime.strptime(f"{order.date} {order.time or DEFAULT_TIME}", "%Y-%m-%d %H:%M")
         lrm = delivery - timedelta(hours=PLAN_LEAD_HOURS)
         p.last_responsible_moment = lrm.strftime("%Y-%m-%dT%H:%M")
         if lrm < received:
             p.warnings.append("Momentul limită a trecut: confirmați imediat cu stația și șoferii.")
+        # încape intervalul în capacitate?
+        if request.capacity and p.type in ("amanare", "modificare_volum"):
+            schedule = planning.Schedule(request.orders, request.capacity, exclude_code=order.order_code)
+            volume = p.new_volume if (p.type == "modificare_volum" and p.new_volume) else order.volume
+            p.capacity = schedule.check(day, hour, order.station, volume, order.pump)
+            if not p.capacity.ok:
+                p.alternatives = schedule.alternatives(day, hour, order.station, volume, order.pump, not_before=received)
     return proposals
 
 
@@ -276,20 +385,22 @@ def plan_node(state: AgentState) -> AgentState:
     started, calls = time.perf_counter(), usage.llm_calls
     proposals = plan(request, ground(request, state["extracted"], state.get("resolutions", {})))
     warned = sum(1 for p in proposals if p.warnings)
+    over = sum(1 for p in proposals if p.capacity is not None and not p.capacity.ok)
+    title = f"{len(proposals)} modificări propuse, {warned} cu avertismente"
+    if request.capacity:
+        title += f", {over} peste capacitate"
     return {"proposals": proposals,
-            "trace": [_step("Agent 3 · plan", f"{len(proposals)} modificări propuse, {warned} cu avertismente",
+            "trace": [_step("Agent 3 · plan", title,
                             "; ".join(f"{p.type} {p.order_code or '?'} LRM {p.last_responsible_moment or '-'}"
+                                      + (f" | capacitate: {p.capacity.detail}" if p.capacity else "")
+                                      + (f" | alternative: {', '.join(s.date + ' ' + s.time for s in p.alternatives)}" if p.alternatives else "")
                                       for p in proposals), usage, calls, started)]}
 
 
 # ---------- Agent 4: supervizor (politica de autonomie) ----------
 
 def decide(request: AnalyzeRequest, proposals: list[Proposal]) -> list[Proposal]:
-    """Decide, cu reguli explicite, ce se aplică fără dispecer. Orice îndoială înseamnă escaladare.
-
-    Diferența față de articol: acolo planul se modifică automat întotdeauna; aici autonomia e
-    condiționată de verificări, iar motivele escaladării sunt vizibile dispecerului.
-    """
+    """Politica de autonomie: ce se aplică fără dispecer. Orice îndoială = escaladare."""
     orders = {o.order_code: o for o in request.orders}
     sender = request.sender
     for p in proposals:
@@ -319,6 +430,17 @@ def decide(request: AnalyzeRequest, proposals: list[Proposal]) -> list[Proposal]
                     reasons.append(f"Schimbare de volum de {pct:.0f}%, peste pragul de {AUTO_MAX_VOLUME_CHANGE_PCT:.0f}%.")
         if p.type == "confirmare" and not p.resolves_constraint_id:
             reasons.append("Confirmarea nu rezolvă nicio constrângere activă.")
+        if p.capacity is not None and not p.capacity.ok:
+            capacity_reason = f"Intervalul cerut depășește capacitatea stației: {p.capacity.detail}."
+            if not reasons and request.channel != "manual" and p.alternatives:
+                # nu încape: propunem alternativele, fără dispecer
+                p.decision = DECISION_NEGOTIATE
+                p.decision_reasons = [capacity_reason,
+                                      "Alternativele au fost trimise clientului; modificarea se aplică la acceptul lui."]
+                continue
+            reasons.append(capacity_reason)
+            if not p.alternatives:
+                reasons.append("Planificatorul nu a găsit un interval liber în zilele următoare.")
         p.decision = DECISION_ESCALATE if reasons else DECISION_AUTO
         p.decision_reasons = reasons
     return proposals
@@ -329,11 +451,14 @@ def decide_node(state: AgentState) -> AgentState:
     started, calls = time.perf_counter(), usage.llm_calls
     proposals = decide(request, state["proposals"])
     auto = sum(1 for p in proposals if p.decision == DECISION_AUTO)
+    negotiated = sum(1 for p in proposals if p.decision == DECISION_NEGOTIATE)
     detail = "; ".join(f"{p.type} {p.order_code or '?'}: {p.decision}" +
                        (f" ({p.decision_reasons[0]})" if p.decision_reasons else "") for p in proposals)
+    title = f"{auto} aplicate automat, {len(proposals) - auto - negotiated} escaladate"
+    if negotiated:
+        title += f", {negotiated} în negociere cu clientul"
     return {"proposals": proposals,
-            "trace": [_step("Agent 4 · supervizor", f"{auto} aplicate automat, {len(proposals) - auto} escaladate",
-                            detail, usage, calls, started)]}
+            "trace": [_step("Agent 4 · supervizor", title, detail, usage, calls, started)]}
 
 
 # ---------- Agent 5: comunicare ----------
@@ -349,7 +474,14 @@ def reply_node(state: AgentState) -> AgentState:
     changes = []
     for p in proposals:
         item = p.model_dump(include={"type", "order_code", "new_date", "new_time", "new_volume", "description"})
-        item["stare"] = "confirmată" if p.decision == DECISION_AUTO else "în așteptare"
+        if p.decision == DECISION_AUTO:
+            item["stare"] = "confirmată"
+        elif p.decision == DECISION_NEGOTIATE:
+            item["stare"] = "de negociat"
+            item["alternative"] = [f"{s.date} {s.time}" + (f" {s.note}" if s.note else "") for s in p.alternatives]
+            item["motiv"] = p.capacity.detail if p.capacity else ""
+        else:
+            item["stare"] = "în așteptare"
         changes.append(item)
     user = "\n\n".join([
         "Mesajul clientului:", request.message,
@@ -361,7 +493,7 @@ def reply_node(state: AgentState) -> AgentState:
 
 
 def _has_relevant(state: AgentState) -> str:
-    """Muchia condiționată: dacă totul e irelevant, graful se oprește după Agentul 1."""
+    """Dacă totul e irelevant, graful se oprește după Agentul 1."""
     for c in state["extracted"]:
         if c.type != "irelevant":
             return "review"
@@ -388,7 +520,7 @@ GRAPH = build_graph()
 
 
 def analyze_multi_agent(request: AnalyzeRequest) -> AnalyzeResponse:
-    """Varianta din articol: agenții, rulați prin graf."""
+    """Varianta multi-agent, prin graf."""
     start = time.perf_counter()
     usage = Usage()
     state = GRAPH.invoke({"request": request, "usage": usage, "trace": []})
@@ -403,7 +535,7 @@ def analyze_multi_agent(request: AnalyzeRequest) -> AnalyzeResponse:
 
 
 def analyze_single_agent(request: AnalyzeRequest) -> AnalyzeResponse:
-    """Ablație: un singur apel LLM face extragerea și rezolvarea; verificările, planul și politica rămân aceleași."""
+    """Ablație: un singur apel LLM pentru extragere și rezolvare."""
     start = time.perf_counter()
     usage = Usage()
     result = llm.parse(SINGLE_SYSTEM, _context(request, with_active=True), SingleAgentOutput, usage)

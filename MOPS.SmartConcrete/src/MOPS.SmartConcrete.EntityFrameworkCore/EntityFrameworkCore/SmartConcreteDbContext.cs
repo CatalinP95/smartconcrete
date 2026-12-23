@@ -64,6 +64,9 @@ public class SmartConcreteDbContext :
     public DbSet<OrderConstraints.OrderConstraint> OrderConstraint { get; set; }
     public DbSet<Mailbox.InboundMessage> InboundMessage { get; set; }
     public DbSet<Mailbox.OutboundMessage> OutboundMessage { get; set; }
+    public DbSet<Supply.MaterialStock> MaterialStock { get; set; }
+    public DbSet<Supply.SupplyOrder> SupplyOrder { get; set; }
+    public DbSet<Events.ExternalEvent> ExternalEvent { get; set; }
     #region Entities from the modules
 
     /* Notice: We only implemented IIdentityProDbContext and ISaasDbContext
@@ -130,6 +133,23 @@ public class SmartConcreteDbContext :
         builder.Entity<OrderConstraints.OrderConstraint>(b =>
         {
             b.HasIndex(x => x.InboundMessageId);
+            b.HasIndex(x => x.ExternalEventId);
+            b.HasIndex(x => x.State);
+        });
+        builder.Entity<Supply.MaterialStock>(b =>
+        {
+            b.HasIndex(x => x.ProductId).IsUnique();
+            b.HasIndex(x => x.Code);
+        });
+        builder.Entity<Supply.SupplyOrder>(b =>
+        {
+            b.HasIndex(x => x.MaterialStockId);
+            b.HasIndex(x => x.State);
+        });
+        builder.Entity<Events.ExternalEvent>(b =>
+        {
+            b.HasIndex(x => x.State);
+            b.HasIndex(x => x.ReceivedAt);
         });
 
         //builder.Entity<YourEntity>(b =>

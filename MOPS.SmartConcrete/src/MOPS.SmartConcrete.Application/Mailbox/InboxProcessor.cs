@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Mail;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -12,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using MOPS.SmartConcrete.Agents;
 using MOPS.SmartConcrete.OrderConstraints;
 using MOPS.SmartConcrete.Orders;
+using MOPS.SmartConcrete.Supply;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Timing;
@@ -19,12 +19,9 @@ using Volo.Abp.Uow;
 
 namespace MOPS.SmartConcrete.Mailbox
 {
-    // Procesează un mesaj sosit: identifică expeditorul, rulează agenții, aplică singur modificările
-    // marcate „auto” de politica de autonomie, escaladează restul și trimite răspunsul clientului.
+    // procesarea unui mesaj sosit: expeditor -> agenți -> aplică / negociază / escaladează -> răspuns
     public class InboxProcessor : ITransientDependency
     {
-        private const string Signature = "Dispeceratul stației de betoane SmartConcrete\n(mesaj generat de sistemul de agenți; un dispecer verifică modificările escaladate)";
-
         private static readonly Dictionary<string, string> TypeLabels = new()
         {
             [OrderConstraintTypes.Postpone] = "Amânare",
@@ -32,13 +29,18 @@ namespace MOPS.SmartConcrete.Mailbox
             [OrderConstraintTypes.Cancel] = "Anulare",
             [OrderConstraintTypes.Restriction] = "Restricție",
             [OrderConstraintTypes.Confirmation] = "Confirmare",
+            [OrderConstraintTypes.Risk] = "Risc",
         };
 
         private readonly IRepository<InboundMessage, Guid> _inboundRepository;
         private readonly IRepository<OutboundMessage, Guid> _outboundRepository;
         private readonly IRepository<OrderConstraint, Guid> _constraintRepository;
         private readonly IRepository<Order, Guid> _orderRepository;
+        private readonly IRepository<MaterialStock, Guid> _stockRepository;
         private readonly AgentAnalysisService _analysis;
+        private readonly SupplyReplyHandler _supplyReplies;
+        private readonly SupplyPlanner _supplyPlanner;
+        private readonly OutboundMailer _mailer;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IConfiguration _configuration;
         private readonly IClock _clock;
@@ -51,7 +53,11 @@ namespace MOPS.SmartConcrete.Mailbox
             IRepository<OutboundMessage, Guid> outboundRepository,
             IRepository<OrderConstraint, Guid> constraintRepository,
             IRepository<Order, Guid> orderRepository,
+            IRepository<MaterialStock, Guid> stockRepository,
             AgentAnalysisService analysis,
+            SupplyReplyHandler supplyReplies,
+            SupplyPlanner supplyPlanner,
+            OutboundMailer mailer,
             IUnitOfWorkManager unitOfWorkManager,
             IConfiguration configuration,
             IClock clock,
@@ -63,7 +69,11 @@ namespace MOPS.SmartConcrete.Mailbox
             _outboundRepository = outboundRepository;
             _constraintRepository = constraintRepository;
             _orderRepository = orderRepository;
+            _stockRepository = stockRepository;
             _analysis = analysis;
+            _supplyReplies = supplyReplies;
+            _supplyPlanner = supplyPlanner;
+            _mailer = mailer;
             _unitOfWorkManager = unitOfWorkManager;
             _configuration = configuration;
             _clock = clock;
@@ -74,6 +84,8 @@ namespace MOPS.SmartConcrete.Mailbox
 
         public int MaxAttempts => _configuration.GetValue("Mailbox:MaxAttempts", 3);
         public bool AutonomyEnabled => _configuration.GetValue("Mailbox:Autonomy", true);
+        // după o modificare aplicată, recalculăm aprovizionarea
+        public bool ReplanSupplyOnChange => _configuration.GetValue("Supply:ReplanOnChange", true);
 
         public async Task<int> ProcessPendingAsync(CancellationToken cancellationToken = default)
         {
@@ -109,134 +121,43 @@ namespace MOPS.SmartConcrete.Mailbox
 
             try
             {
-                using var uow = _unitOfWorkManager.Begin(requiresNew: true);
-                var message = await _inboundRepository.GetAsync(id, cancellationToken: cancellationToken);
-
-                // 1. Cine scrie? Doar clienții cu comenzi deschise sunt candidați.
-                var orders = await _analysis.GetOpenOrdersAsync(message.ReceivedAt);
-                var sender = SenderResolver.Resolve(message.FromAddress, message.FromName, message.Subject, message.Body, orders);
-                message.ClientId = sender.ClientId;
-                message.ClientName = sender.ClientName;
-                message.SenderResolution = sender.How;
-
-                // 2. Agenții: extragere, verificare, plan, politică de autonomie, răspuns.
-                var result = await _analysis.AnalyzeAsync(new AgentAnalysisContext
+                var replanSupply = false;
+                var ordersChanged = false;
+                // tranzacțional, ca să nu rămână propuneri orfane dacă pică la mijloc
+                using (var uow = _unitOfWorkManager.Begin(requiresNew: true, isTransactional: true))
                 {
-                    Message = message.Body,
-                    ReceivedAt = message.ReceivedAt,
-                    Channel = message.Channel,
-                    Subject = message.Subject,
-                    Sender = new AgentSender(message.FromAddress, message.FromName, sender.ClientName, sender.OrderCodes),
-                    Autonomy = AutonomyEnabled,
-                    Fallback = true,
-                    InboundMessageId = message.Id,
-                    Orders = orders,
-                });
+                    var message = await _inboundRepository.GetAsync(id, cancellationToken: cancellationToken);
 
-                if (!result.Success)
-                {
-                    message.MarkFailed(result.Error ?? "Analiza a eșuat.", MaxAttempts);
-                    await _inboundRepository.UpdateAsync(message, autoSave: true, cancellationToken);
-                    await uow.CompleteAsync(cancellationToken);
-                    _status.LastError = result.Error;
-                    await NotifyAsync(false);
-                    return;
-                }
-
-                // 3. Ce e sigur se aplică acum; restul rămâne „Propusa” și așteaptă dispecerul.
-                int autoApplied = 0, escalated = 0;
-                foreach (var constraint in result.Constraints)
-                {
-                    var safe = AutonomyEnabled
-                               && constraint.Decision == OrderConstraintDecisions.Auto
-                               && constraint.OrderId != null
-                               && constraint.Type != OrderConstraintTypes.Cancel;
-                    if (!safe)
+                    // furnizor? -> agentul de aprovizionare
+                    var stocks = await _stockRepository.GetListAsync(cancellationToken: cancellationToken);
+                    var supplier = SupplierResolver.Resolve(message.FromAddress, message.FromName, stocks);
+                    if (supplier != null)
                     {
-                        escalated++;
-                        continue;
+                        replanSupply = await _supplyReplies.HandleAsync(message, supplier, cancellationToken);
+                        await _inboundRepository.UpdateAsync(message, autoSave: true, cancellationToken);
+                        await uow.CompleteAsync(cancellationToken);
                     }
-
-                    var order = orders.FirstOrDefault(o => o.Id == constraint.OrderId)
-                                ?? await _orderRepository.GetAsync(constraint.OrderId!.Value, cancellationToken: cancellationToken);
-                    constraint.ApplyTo(order, null);
-                    constraint.AppliedBy = OrderConstraintAppliers.Agent;
-                    if (constraint.Type == OrderConstraintTypes.Confirmation && constraint.ResolvesConstraintId != null)
+                    else
                     {
-                        var resolved = await _constraintRepository.FindAsync(constraint.ResolvesConstraintId.Value, cancellationToken: cancellationToken);
-                        if (resolved?.State == OrderConstraintStates.Active)
+                        var outcome = await ProcessClientMessageAsync(message, cancellationToken);
+                        await _inboundRepository.UpdateAsync(message, autoSave: true, cancellationToken);
+                        await uow.CompleteAsync(cancellationToken);
+                        if (outcome == null)
                         {
-                            resolved.Resolve(order);
-                            await _constraintRepository.UpdateAsync(resolved, cancellationToken: cancellationToken);
+                            await NotifyAsync(false);
+                            return;
                         }
+                        ordersChanged = outcome.Value > 0;
+                        replanSupply = ordersChanged && ReplanSupplyOnChange;
                     }
-                    await _orderRepository.UpdateAsync(order, cancellationToken: cancellationToken);
-                    await _constraintRepository.UpdateAsync(constraint, cancellationToken: cancellationToken);
-                    autoApplied++;
                 }
-
-                message.Mode = result.Mode;
-                message.FallbackReason = result.FallbackReason;
-                message.LlmCalls = result.LlmCalls;
-                message.InputTokens = result.InputTokens;
-                message.OutputTokens = result.OutputTokens;
-                message.LatencyMs = result.LatencyMs;
-                message.TraceJson = JsonSerializer.Serialize(result.Trace);
-                message.Summary = BuildSummary(result.Constraints);
-                message.MarkDone(result.Constraints.Count, autoApplied, escalated, _clock.Now);
-
-                // Fără LLM, „nicio constrângere” nu e de încredere: un client cunoscut nu scrie degeaba, deci un om verifică.
-                var unanalyzed = result.Mode == "regex_fallback" && result.Constraints.Count == 0 && sender.ClientId != null;
-                if (unanalyzed)
-                {
-                    message.State = InboundMessageStates.Escalated;
-                    message.Summary = "LLM indisponibil: regulile nu au găsit nicio modificare; de verificat manual.";
-                }
-
-                // 4. Comunicarea sintetizată: răspunsul către client și, la nevoie, alerta pentru dispecer.
-                if (!string.IsNullOrWhiteSpace(result.ReplyDraft) && message.Channel != InboundChannels.Manual)
-                {
-                    var reply = new OutboundMessage
-                    {
-                        InReplyToId = message.Id,
-                        Kind = OutboundMessageKinds.ClientReply,
-                        ToAddress = message.FromAddress,
-                        ToName = message.FromName ?? sender.ClientName,
-                        Subject = ReplySubject(message.Subject),
-                        Body = result.ReplyDraft.Trim() + "\n\n" + Signature,
-                        SentAt = _clock.Now,
-                    };
-                    await TrySendAsync(reply, message.ExternalId);
-                    await _outboundRepository.InsertAsync(reply, autoSave: true, cancellationToken);
-                    message.ReplyId = reply.Id;
-                }
-
-                var dispatcherEmail = _configuration["Mailbox:DispatcherEmail"];
-                if ((escalated > 0 || unanalyzed) && !string.IsNullOrWhiteSpace(dispatcherEmail))
-                {
-                    var alert = new OutboundMessage
-                    {
-                        InReplyToId = message.Id,
-                        Kind = OutboundMessageKinds.DispatcherAlert,
-                        ToAddress = dispatcherEmail,
-                        ToName = "Dispecerat",
-                        Subject = unanalyzed
-                            ? $"[SmartConcrete] Mesaj neanalizat (LLM indisponibil): {message.FromName ?? message.FromAddress}"
-                            : $"[SmartConcrete] {escalated} modificări așteaptă decizia: {message.FromName ?? message.FromAddress}",
-                        Body = BuildAlert(message, result.Constraints, unanalyzed ? message.Summary : null),
-                        SentAt = _clock.Now,
-                    };
-                    await TrySendAsync(alert);
-                    await _outboundRepository.InsertAsync(alert, autoSave: true, cancellationToken);
-                }
-
-                await _inboundRepository.UpdateAsync(message, autoSave: true, cancellationToken);
-                await uow.CompleteAsync(cancellationToken);
 
                 _status.LastProcessedAt = _clock.Now;
                 _status.ProcessedTotal++;
                 _status.LastError = null;
-                await NotifyAsync(autoApplied > 0);
+                await NotifyAsync(ordersChanged);
+                if (replanSupply)
+                    await _supplyPlanner.RunAsync(ordersChanged ? "modificare aplicată automat" : "răspuns furnizor", cancellationToken);
             }
             catch (Exception ex)
             {
@@ -251,6 +172,156 @@ namespace MOPS.SmartConcrete.Mailbox
             }
         }
 
+        // întoarce câte modificări s-au aplicat automat; null = analiza a eșuat (se reia)
+        private async Task<int?> ProcessClientMessageAsync(InboundMessage message, CancellationToken cancellationToken)
+        {
+            // 1. expeditorul
+            var orders = await _analysis.GetOpenOrdersAsync(message.ReceivedAt);
+            var sender = SenderResolver.Resolve(message.FromAddress, message.FromName, message.Subject, message.Body, orders);
+            message.Kind = InboundKinds.Client;
+            message.ClientId = sender.ClientId;
+            message.ClientName = sender.ClientName;
+            message.SenderResolution = sender.How;
+
+            // 2. agenții
+            var result = await _analysis.AnalyzeAsync(new AgentAnalysisContext
+            {
+                Message = message.Body,
+                ReceivedAt = message.ReceivedAt,
+                Channel = message.Channel,
+                Subject = message.Subject,
+                Sender = new AgentSender(message.FromAddress, message.FromName, sender.ClientName, sender.OrderCodes),
+                Autonomy = AutonomyEnabled,
+                Fallback = true,
+                InboundMessageId = message.Id,
+                Orders = orders,
+            });
+
+            if (!result.Success)
+            {
+                message.MarkFailed(result.Error ?? "Analiza a eșuat.", MaxAttempts);
+                _status.LastError = result.Error;
+                return null;
+            }
+
+            // 3. auto se aplică, negotiate intră în negociere, restul rămâne Propusa
+            int autoApplied = 0, escalated = 0, negotiated = 0;
+            foreach (var constraint in result.Constraints)
+            {
+                if (AutonomyEnabled && constraint.Decision == OrderConstraintDecisions.Negotiate && constraint.OrderId != null)
+                {
+                    constraint.State = OrderConstraintStates.Negotiating;
+                    await _constraintRepository.UpdateAsync(constraint, cancellationToken: cancellationToken);
+                    negotiated++;
+                    continue;
+                }
+
+                var safe = AutonomyEnabled
+                           && constraint.Decision == OrderConstraintDecisions.Auto
+                           && constraint.OrderId != null
+                           && constraint.Type != OrderConstraintTypes.Cancel;
+                if (!safe)
+                {
+                    escalated++;
+                    continue;
+                }
+
+                var order = orders.FirstOrDefault(o => o.Id == constraint.OrderId)
+                            ?? await _orderRepository.GetAsync(constraint.OrderId!.Value, cancellationToken: cancellationToken);
+                constraint.ApplyTo(order, null);
+                constraint.AppliedBy = OrderConstraintAppliers.Agent;
+                await CloseResolvedAsync(constraint, order, cancellationToken);
+                await _orderRepository.UpdateAsync(order, cancellationToken: cancellationToken);
+                await _constraintRepository.UpdateAsync(constraint, cancellationToken: cancellationToken);
+                autoApplied++;
+            }
+
+            message.Mode = result.Mode;
+            message.FallbackReason = result.FallbackReason;
+            message.LlmCalls = result.LlmCalls;
+            message.InputTokens = result.InputTokens;
+            message.OutputTokens = result.OutputTokens;
+            message.LatencyMs = result.LatencyMs;
+            message.TraceJson = JsonSerializer.Serialize(result.Trace);
+            message.Summary = BuildSummary(result.Constraints);
+            message.MarkDone(result.Constraints.Count, autoApplied, escalated, _clock.Now, negotiated);
+
+            // fără LLM nu ne bazăm pe „nicio constrângere”: verifică un om
+            var unanalyzed = result.Mode == "regex_fallback" && result.Constraints.Count == 0 && sender.ClientId != null;
+            if (unanalyzed)
+            {
+                message.State = InboundMessageStates.Escalated;
+                message.Summary = "LLM indisponibil: regulile nu au găsit nicio modificare; de verificat manual.";
+            }
+
+            // 4. răspunsul către client + alerta pentru dispecer
+            if (!string.IsNullOrWhiteSpace(result.ReplyDraft) && message.Channel != InboundChannels.Manual)
+            {
+                var reply = new OutboundMessage
+                {
+                    InReplyToId = message.Id,
+                    Kind = OutboundMessageKinds.ClientReply,
+                    ToAddress = message.FromAddress,
+                    ToName = message.FromName ?? sender.ClientName,
+                    Subject = ReplySubject(message.Subject),
+                    Body = result.ReplyDraft.Trim() + "\n\n" + OutboundMailer.Signature,
+                    SentAt = _clock.Now,
+                };
+                await _mailer.SendAsync(reply, message.ExternalId);
+                await _outboundRepository.InsertAsync(reply, autoSave: true, cancellationToken);
+                message.ReplyId = reply.Id;
+            }
+
+            if ((escalated > 0 || unanalyzed) && !string.IsNullOrWhiteSpace(_mailer.DispatcherEmail))
+            {
+                var alert = new OutboundMessage
+                {
+                    InReplyToId = message.Id,
+                    Kind = OutboundMessageKinds.DispatcherAlert,
+                    ToAddress = _mailer.DispatcherEmail,
+                    ToName = "Dispecerat",
+                    Subject = unanalyzed
+                        ? $"[SmartConcrete] Mesaj neanalizat (LLM indisponibil): {message.FromName ?? message.FromAddress}"
+                        : $"[SmartConcrete] {escalated} modificări așteaptă decizia: {message.FromName ?? message.FromAddress}",
+                    Body = BuildAlert(message, result.Constraints, unanalyzed ? message.Summary : null),
+                    SentAt = _clock.Now,
+                };
+                await _mailer.SendAsync(alert);
+                await _outboundRepository.InsertAsync(alert, autoSave: true, cancellationToken);
+            }
+
+            return autoApplied;
+        }
+
+        // confirmarea închide restricția; amânarea acceptată închide negocierea (și celelalte de pe aceeași comandă)
+        private async Task CloseResolvedAsync(OrderConstraint constraint, Order order, CancellationToken cancellationToken)
+        {
+            if (constraint.ResolvesConstraintId != null)
+            {
+                var resolved = await _constraintRepository.FindAsync(constraint.ResolvesConstraintId.Value, cancellationToken: cancellationToken);
+                if (resolved?.State == OrderConstraintStates.Active)
+                {
+                    resolved.Resolve(order);
+                    await _constraintRepository.UpdateAsync(resolved, cancellationToken: cancellationToken);
+                }
+                else if (resolved?.State == OrderConstraintStates.Negotiating)
+                {
+                    resolved.CloseNegotiation(true);
+                    await _constraintRepository.UpdateAsync(resolved, cancellationToken: cancellationToken);
+                }
+            }
+            if (constraint.Type == OrderConstraintTypes.Postpone)
+            {
+                var others = await _constraintRepository.GetListAsync(c =>
+                    c.OrderId == order.Id && c.State == OrderConstraintStates.Negotiating && c.Id != constraint.Id, cancellationToken: cancellationToken);
+                foreach (var neg in others.Where(n => n.State == OrderConstraintStates.Negotiating))
+                {
+                    neg.CloseNegotiation(true);
+                    await _constraintRepository.UpdateAsync(neg, cancellationToken: cancellationToken);
+                }
+            }
+        }
+
         private async Task NotifyAsync(bool ordersChanged)
         {
             try
@@ -262,46 +333,6 @@ namespace MOPS.SmartConcrete.Mailbox
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Notificarea SignalR a eșuat");
-            }
-        }
-
-        // Trimite prin SMTP dacă e configurat (de exemplu serverul mock din python/agents/mailserver.py);
-        // altfel mesajul rămâne doar în aplicație, în starea Mock.
-        /// <param name="inReplyTo">Message-ID-ul emailului primit, ca răspunsul să apară în același fir la client.</param>
-        private async Task TrySendAsync(OutboundMessage message, string? inReplyTo = null)
-        {
-            var smtp = _configuration.GetSection("Mailbox:Smtp");
-            if (!smtp.GetValue("Enabled", false) || string.IsNullOrWhiteSpace(message.ToAddress))
-            {
-                message.State = OutboundMessageStates.Mock;
-                return;
-            }
-            try
-            {
-                using var client = new SmtpClient(smtp["Host"] ?? "localhost", smtp.GetValue("Port", 1025)) { Timeout = 5000 };
-                var from = new MailAddress(smtp["From"] ?? _configuration["Mailbox:PlantAddress"] ?? "dispecerat@smartconcrete.local",
-                    smtp["FromName"] ?? "SmartConcrete Dispecerat", Encoding.UTF8);
-                using var mail = new MailMessage(from, new MailAddress(message.ToAddress, message.ToName, Encoding.UTF8))
-                {
-                    Subject = message.Subject,
-                    SubjectEncoding = Encoding.UTF8,
-                    Body = message.Body,
-                    BodyEncoding = Encoding.UTF8,
-                    IsBodyHtml = false,
-                };
-                if (!string.IsNullOrWhiteSpace(inReplyTo))
-                {
-                    mail.Headers.Add("In-Reply-To", inReplyTo);
-                    mail.Headers.Add("References", inReplyTo);
-                }
-                await client.SendMailAsync(mail);
-                message.State = OutboundMessageStates.Sent;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Trimiterea prin SMTP a eșuat; mesajul rămâne în aplicație");
-                message.State = OutboundMessageStates.Mock;
-                message.Error = $"SMTP indisponibil: {ex.Message}";
             }
         }
 
@@ -325,7 +356,9 @@ namespace MOPS.SmartConcrete.Mailbox
                     OrderConstraintTypes.VolumeChange => $"{c.ProposedVolume} mc",
                     _ => "",
                 };
-                var outcome = c.AppliedBy == OrderConstraintAppliers.Agent ? "aplicată automat" : "așteaptă dispecerul";
+                var outcome = c.State == OrderConstraintStates.Negotiating ? "în negociere cu clientul"
+                    : c.AppliedBy == OrderConstraintAppliers.Agent ? "aplicată automat"
+                    : "așteaptă dispecerul";
                 return $"{label} {c.OrderCode ?? "?"} {what}".Trim() + $" ({outcome})";
             }));
         }
@@ -343,9 +376,11 @@ namespace MOPS.SmartConcrete.Mailbox
                 sb.AppendLine(message.Body.Trim());
                 sb.AppendLine();
             }
-            foreach (var c in constraints.Where(c => c.AppliedBy != OrderConstraintAppliers.Agent))
+            foreach (var c in constraints.Where(c => c.AppliedBy != OrderConstraintAppliers.Agent && c.State != OrderConstraintStates.Negotiating))
             {
                 sb.AppendLine($"- {TypeLabels.GetValueOrDefault(c.Type, c.Type)} pe {c.OrderCode ?? "comandă neidentificată"}: {c.Description}");
+                if (!string.IsNullOrWhiteSpace(c.CapacityNote))
+                    sb.AppendLine($"    plan: {c.CapacityNote}");
                 foreach (var reason in (c.DecisionReasons ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries))
                     sb.AppendLine($"    motiv: {reason}");
             }

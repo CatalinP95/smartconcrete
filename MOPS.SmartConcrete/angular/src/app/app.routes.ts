@@ -102,6 +102,12 @@ export const APP_ROUTES: Routes = [
     data: { requiredPolicy: 'SmartConcrete.Orders' }
   },
   {
+    path: 'planning',
+    loadComponent: () => import('./planning/planning.component').then(c => c.PlanningComponent),
+    canActivate: [authGuard, permissionGuard],
+    data: { requiredPolicy: 'SmartConcrete.Orders' }
+  },
+  {
     path: 'order-constraints',
     loadComponent: () => import('./order-constraints/order-constraint.component').then(c => c.OrderConstraintComponent),
     canActivate: [authGuard, permissionGuard],

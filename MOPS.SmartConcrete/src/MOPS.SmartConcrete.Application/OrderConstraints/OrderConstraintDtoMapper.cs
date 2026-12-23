@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using MOPS.SmartConcrete.Agents;
 using MOPS.SmartConcrete.OrderConstraints.Dtos;
 
 namespace MOPS.SmartConcrete.OrderConstraints
@@ -33,6 +34,9 @@ namespace MOPS.SmartConcrete.OrderConstraints
             DecisionReasons = string.IsNullOrEmpty(c.DecisionReasons) ? new() : c.DecisionReasons.Split('\n').ToList(),
             AppliedBy = c.AppliedBy,
             InboundMessageId = c.InboundMessageId,
+            CapacityNote = c.CapacityNote,
+            Alternatives = AgentAnalysisService.ReadAlternatives(c.Alternatives),
+            ExternalEventId = c.ExternalEventId,
         };
     }
 }

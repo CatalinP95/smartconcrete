@@ -3,7 +3,7 @@ using Volo.Abp.DependencyInjection;
 
 namespace MOPS.SmartConcrete.Mailbox
 {
-    // Starea workerului de fundal, vizibilă în ecranul de coordonare.
+    // starea workerului, afișată în ecran
     public class MailboxRuntimeStatus : ISingletonDependency
     {
         public DateTime? LastRunAt { get; set; }

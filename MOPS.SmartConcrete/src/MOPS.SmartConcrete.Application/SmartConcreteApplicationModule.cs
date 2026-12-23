@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MOPS.SmartConcrete.Mailbox;
+using MOPS.SmartConcrete.Supply;
 using Volo.Abp;
 using Volo.Abp.BackgroundWorkers;
 using Volo.Abp.PermissionManagement;
@@ -36,13 +37,18 @@ public class SmartConcreteApplicationModule : AbpModule
         });
     }
 
-    // Bucla agentică: workerul care ia mesajele sosite și le dă agenților (Mailbox:WorkerEnabled = false îl oprește).
+    // workerul pentru inbox (Mailbox:WorkerEnabled)
     public override async Task OnApplicationInitializationAsync(ApplicationInitializationContext context)
     {
         var configuration = context.ServiceProvider.GetRequiredService<IConfiguration>();
         if (configuration.GetValue("Mailbox:WorkerEnabled", true))
         {
             await context.AddBackgroundWorkerAsync<InboxProcessingWorker>();
+        }
+        // workerul de aprovizionare (Supply:WorkerEnabled)
+        if (configuration.GetValue("Supply:WorkerEnabled", true))
+        {
+            await context.AddBackgroundWorkerAsync<SupplyPlanningWorker>();
         }
     }
 }

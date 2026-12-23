@@ -1,0 +1,318 @@
+<!-- starea agenților -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <div>
+        <h5 class="mb-0"><i class="fa fa-calendar-check me-2"></i>Plan și aprovizionare</h5>
+        <small class="text-muted">Planificatorul verifică fiecare modificare pe capacitatea stației, agentul de aprovizionare comandă materialele, agentul de risc urmărește vremea, traficul și stațiile. Dumneavoastră decideți doar ce a fost escaladat.</small>
+      </div>
+      <div class="ms-auto d-flex flex-wrap gap-2 small" *ngIf="status">
+        <span class="badge rounded-pill" [ngClass]="lookahead?.agentServiceOnline ? 'bg-success' : 'bg-danger'" title="Serviciul Python cu agenți">
+          <i class="fa fa-brain me-1"></i>Agenți {{ lookahead?.agentServiceOnline ? 'online' : 'offline' }}
+        </span>
+        <span class="badge rounded-pill" [ngClass]="status.workerEnabled ? 'bg-success' : 'bg-secondary'" title="Agentul de aprovizionare rulează periodic și după fiecare modificare aplicată automat">
+          <i class="fa fa-boxes me-1"></i>Aprovizionare {{ status.workerEnabled ? 'la ' + status.pollSeconds + ' s' : 'oprită' }}
+          <span *ngIf="status.lastRunAt"> · {{ status.lastRunAt | date: 'HH:mm:ss' }} ({{ status.lastTrigger }})</span>
+        </span>
+        <span class="badge rounded-pill" [ngClass]="status.autonomy ? 'bg-primary' : 'bg-secondary'" title="Comenzile mici, în termen, către furnizori cunoscuți pleacă fără dispecer">
+          <i class="fa fa-shield-alt me-1"></i>Autonomie {{ status.autonomy ? 'activă' : 'oprită' }}
+        </span>
+        <span class="badge rounded-pill bg-light text-dark border" *ngIf="lookahead">
+          {{ lookahead.openOrders }} comenzi deschise · {{ lookahead.negotiating }} în negociere · {{ count('Propusa') }} comenzi furnizor de aprobat
+        </span>
+        <span class="badge rounded-pill bg-light text-dark border" *ngIf="status.mode" [title]="status.fallbackReason || ''">
+          <i class="fa me-1" [ngClass]="status.mode.includes('fallback') ? 'fa-life-ring' : 'fa-robot'"></i>{{ status.mode }}
+        </span>
+      </div>
+    </div>
+    <div *ngIf="status?.lastError" class="small text-danger mt-1"><i class="fa fa-exclamation-circle me-1"></i>{{ status.lastError }}</div>
+    <div *ngIf="lookahead?.error" class="small text-danger mt-1"><i class="fa fa-exclamation-circle me-1"></i>{{ lookahead.error }}</div>
+  </div>
+</div>
+
+<!-- Planul pe intervale -->
+<div class="card mb-3">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <i class="fa fa-th me-2"></i><strong>Încărcarea stațiilor pe intervale</strong>
+      <small class="text-muted" *ngIf="lookahead">
+        · {{ lookahead.capacity.defaultStationCapacityM3 }} mc/oră pe stație · {{ lookahead.capacity.pumpCount }} pompe · {{ lookahead.capacity.truckCount }} camioane × {{ lookahead.capacity.truckCapacityM3 }} mc · turnare {{ lookahead.capacity.pourRateM3PerHour }} mc/oră
+      </small>
+    </div>
+    <div class="d-flex align-items-center gap-2 small">
+      <span class="badge" style="background: #d1e7dd; color: #0f5132">încape</span>
+      <span class="badge" style="background: #fff3cd; color: #664d03">≥ 80 %</span>
+      <span class="badge" style="background: #f8d7da; color: #842029">depășit</span>
+      <select class="form-select form-select-sm w-auto" [(ngModel)]="days" (ngModelChange)="refreshPlan()">
+        <option [ngValue]="3">3 zile</option>
+        <option [ngValue]="7">7 zile</option>
+        <option [ngValue]="14">14 zile</option>
+      </select>
+    </div>
+  </div>
+  <div class="card-body p-0" *ngIf="lookahead?.days?.length; else noPlan">
+    <div class="table-responsive" *ngFor="let station of stationCodes()">
+      <table class="table table-sm table-bordered align-middle mb-0 text-center small">
+        <thead class="table-light">
+          <tr>
+            <th class="text-start" style="min-width: 120px"><i class="fa fa-industry me-1"></i>Stația {{ station }}</th>
+            <th *ngFor="let t of times()">{{ t }}</th>
+            <th>total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let day of lookahead.days">
+            <td class="text-start text-nowrap">
+              <strong>{{ day.weekday }}</strong> {{ day.date | date: 'dd.MM' }}
+              <span *ngIf="day.conflicts" class="badge bg-danger ms-1" title="intervale depășite">{{ day.conflicts }}</span>
+            </td>
+            <td *ngFor="let t of times()" [ngStyle]="slotStyle(slot(day, station, t))" [title]="slotTitle(slot(day, station, t))" style="min-width: 44px">
+              <ng-container *ngIf="slot(day, station, t) as s">
+                <span *ngIf="s.loadM3 > 0">{{ s.loadM3 | number: '1.0-0' }}</span>
+              </ng-container>
+            </td>
+            <td class="text-muted text-nowrap">{{ day.orders }} com. · {{ day.volumeM3 | number: '1.0-0' }} mc</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <ng-template #noPlan>
+    <div class="card-body text-center text-muted py-4">
+      <span *ngIf="loadingPlan" class="spinner-border spinner-border-sm me-2"></span>
+      {{ loadingPlan ? 'Se calculează planul…' : 'Planul nu este disponibil. Porniți serviciul de agenți din python/agents.' }}
+    </div>
+  </ng-template>
+</div>
+
+<div class="row g-3">
+  <!-- Stocuri și comenzi la furnizori -->
+  <div class="col-xl-7">
+    <div class="card">
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div><i class="fa fa-warehouse me-2"></i><strong>Stocuri de materiale</strong> <small class="text-muted" *ngIf="status">· orizont {{ status.horizonDays }} zile, consum din rețete × comenzi</small></div>
+        <div class="d-flex gap-2" *abpPermission="'SmartConcrete.Orders.Edit'">
+          <button class="btn btn-sm btn-outline-secondary" type="button" (click)="seedDemo()" [disabled]="!!busy" title="Aduce un material într-o situație de lipsă, ca agentul să aibă ce comanda">
+            <span *ngIf="busy === 'seed'" class="spinner-border spinner-border-sm me-1"></span><i *ngIf="busy !== 'seed'" class="fa fa-flask me-1"></i>Stoc demo
+          </button>
+          <button class="btn btn-sm btn-outline-primary" type="button" (click)="run()" [disabled]="!!busy">
+            <span *ngIf="busy === 'run'" class="spinner-border spinner-border-sm me-1"></span><i *ngIf="busy !== 'run'" class="fa fa-play me-1"></i>Rulează acum
+          </button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr><th>Material</th><th class="text-end">Stoc</th><th class="text-end">Prag</th><th class="text-end">Lot min.</th><th class="text-end">Auto max.</th><th class="text-end">Termen</th><th>Furnizor</th><th>Acoperire</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="stocks.length === 0"><td colspan="9" class="text-center text-muted py-3">Niciun material. Stocurile se creează din rețetele produselor la prima rulare.</td></tr>
+            <ng-container *ngFor="let s of stocks">
+              <tr *ngIf="!editing[s.id]" [class.table-danger]="s.shortageDate" [class.table-warning]="!s.shortageDate && s.quantity <= s.reorderPoint">
+                <td><strong>{{ s.name }}</strong><div class="text-muted">{{ s.code }}</div></td>
+                <td class="text-end text-nowrap">{{ s.quantity | number: '1.0-0' }} {{ s.unit }}</td>
+                <td class="text-end">{{ s.reorderPoint | number: '1.0-0' }}</td>
+                <td class="text-end">{{ s.minOrderQty | number: '1.0-0' }}</td>
+                <td class="text-end">{{ s.autoOrderMaxQty | number: '1.0-0' }}</td>
+                <td class="text-end">{{ s.leadTimeDays }} zile</td>
+                <td>{{ s.supplierName }}<div class="text-muted">{{ s.supplierEmail }}</div></td>
+                <td>
+                  <span *ngIf="s.shortageDate" class="text-danger"><i class="fa fa-exclamation-triangle me-1"></i>lipsă din {{ s.shortageDate | date: 'dd.MM' }}</span>
+                  <span *ngIf="!s.shortageDate && s.coveredUntil" class="text-success"><i class="fa fa-check me-1"></i>până pe {{ s.coveredUntil | date: 'dd.MM' }}</span>
+                  <span *ngIf="!s.shortageDate && !s.coveredUntil" class="text-muted">fără consum în orizont</span>
+                  <div class="text-muted" *ngIf="s.demandInHorizon">consum {{ s.demandInHorizon | number: '1.0-0' }} {{ s.unit }}<span *ngIf="s.pendingOrders"> · {{ s.pendingOrders }} comenzi în curs</span></div>
+                </td>
+                <td class="text-end"><button *abpPermission="'SmartConcrete.Orders.Edit'" class="btn btn-sm btn-outline-secondary" type="button" (click)="startEdit(s)" title="Editează"><i class="fa fa-pen"></i></button></td>
+              </tr>
+              <tr *ngIf="editing[s.id] as e" class="table-active">
+                <td><strong>{{ s.name }}</strong><div class="text-muted">{{ s.unit }}</div></td>
+                <td><input type="number" class="form-control form-control-sm text-end" [(ngModel)]="e.quantity" /></td>
+                <td><input type="number" class="form-control form-control-sm text-end" [(ngModel)]="e.reorderPoint" /></td>
+                <td><input type="number" class="form-control form-control-sm text-end" [(ngModel)]="e.minOrderQty" /></td>
+                <td><input type="number" class="form-control form-control-sm text-end" [(ngModel)]="e.autoOrderMaxQty" /></td>
+                <td><input type="number" class="form-control form-control-sm text-end" [(ngModel)]="e.leadTimeDays" /></td>
+                <td>
+                  <input type="text" class="form-control form-control-sm mb-1" [(ngModel)]="e.supplierName" placeholder="furnizor" />
+                  <input type="email" class="form-control form-control-sm" [(ngModel)]="e.supplierEmail" placeholder="email furnizor" />
+                </td>
+                <td colspan="2" class="text-end text-nowrap">
+                  <button class="btn btn-sm btn-success me-1" type="button" (click)="saveEdit(s)"><i class="fa fa-check"></i></button>
+                  <button class="btn btn-sm btn-outline-secondary" type="button" (click)="cancelEdit(s)"><i class="fa fa-times"></i></button>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Proiecția materialelor în lipsă -->
+    <div class="card mt-3" *ngIf="shortages().length">
+      <div class="card-header"><i class="fa fa-chart-line me-2"></i><strong>Proiecția stocului pentru materialele în lipsă</strong></div>
+      <div class="table-responsive" *ngFor="let p of shortages()">
+        <table class="table table-sm table-bordered text-center small mb-0">
+          <thead class="table-light">
+            <tr><th class="text-start">{{ p.materialName }} ({{ p.unit }})</th><th *ngFor="let d of p.days">{{ d.date | date: 'dd.MM' }}</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="text-start text-muted">consum</td><td *ngFor="let d of p.days">{{ d.demand ? (d.demand | number: '1.0-0') : '' }}</td></tr>
+            <tr><td class="text-start text-muted">livrări</td><td *ngFor="let d of p.days" class="text-success">{{ d.incoming ? '+' + (d.incoming | number: '1.0-0') : '' }}</td></tr>
+            <tr><td class="text-start"><strong>stoc la final de zi</strong></td><td *ngFor="let d of p.days" [class.text-danger]="d.stockEnd < 0" [class.fw-bold]="d.stockEnd < 0">{{ d.stockEnd | number: '1.0-0' }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Comenzi la furnizori -->
+    <div class="card mt-3">
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div><i class="fa fa-truck-loading me-2"></i><strong>Comenzi către furnizori</strong></div>
+        <div class="btn-group btn-group-sm" role="group">
+          <button *ngFor="let f of supplyFilters" type="button" class="btn" [ngClass]="orderFilter === f.value ? 'btn-primary' : 'btn-outline-primary'" (click)="setOrderFilter(f.value)">
+            {{ f.label }}<span *ngIf="f.value && count(f.value)" class="badge bg-light text-dark ms-1">{{ count(f.value) }}</span>
+          </button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0 small">
+          <thead class="table-light"><tr><th>Material</th><th>Cantitate</th><th>Necesar până</th><th>Furnizor</th><th>Decizia agentului</th><th>Stare</th><th class="text-end">Acțiuni</th></tr></thead>
+          <tbody>
+            <tr *ngIf="orders.length === 0"><td colspan="7" class="text-center text-muted py-3">Nicio comandă. Agentul propune comenzi când proiecția stocului coboară sub prag.</td></tr>
+            <ng-container *ngFor="let o of orders">
+              <tr>
+                <td>
+                  <a href="javascript:void(0)" (click)="toggle(o)" class="text-decoration-none"><i class="fa me-1" [ngClass]="expanded.has(o.id) ? 'fa-chevron-down' : 'fa-chevron-right'"></i><strong>{{ o.materialName }}</strong></a>
+                  <div class="text-muted" *ngIf="o.affectedOrders?.length">pentru {{ o.affectedOrders.join(', ') }}</div>
+                </td>
+                <td class="text-nowrap">{{ o.quantity | number: '1.0-0' }} {{ o.unit }}<div class="text-muted" *ngIf="o.confirmedQty && o.confirmedQty !== o.quantity">confirmat {{ o.confirmedQty | number: '1.0-0' }}</div></td>
+                <td class="text-nowrap">{{ o.neededBy | date: 'dd.MM' }}<div class="text-muted">comandă până {{ o.orderBy | date: 'dd.MM' }}</div><div *ngIf="o.confirmedDate" [class.text-danger]="o.state === 'Intarziata'">furnizor: {{ o.confirmedDate | date: 'dd.MM' }}</div></td>
+                <td>{{ o.supplierName }}<div class="text-muted">{{ o.supplierEmail }}</div></td>
+                <td>
+                  <span class="badge" [ngClass]="o.decision === 'auto' ? 'bg-success' : 'bg-warning text-dark'"><i class="fa me-1" [ngClass]="o.decision === 'auto' ? 'fa-bolt' : 'fa-user-clock'"></i>{{ o.decision === 'auto' ? 'trimisă automat' : 'escaladată' }}</span>
+                  <div class="text-muted" *ngFor="let r of o.decisionReasons">· {{ r }}</div>
+                </td>
+                <td>
+                  <span class="badge" [ngClass]="supplyStateColors[o.state] || 'bg-light text-dark border'">{{ supplyStateLabels[o.state] || o.state }}</span>
+                  <div class="text-muted" *ngIf="o.sentBy">de {{ o.sentBy }}<span *ngIf="o.sentAt"> · {{ o.sentAt | date: 'dd.MM HH:mm' }}</span></div>
+                  <div class="text-muted" *ngIf="o.supplierNote">„{{ o.supplierNote }}”</div>
+                </td>
+                <td class="text-end text-nowrap">
+                  <ng-container *abpPermission="'SmartConcrete.Orders.Edit'">
+                    <ng-container *ngIf="o.state === 'Propusa'">
+                      <button class="btn btn-sm btn-success me-1" type="button" (click)="approve(o)"><i class="fa fa-paper-plane"></i> Trimite</button>
+                      <button class="btn btn-sm btn-outline-danger" type="button" (click)="reject(o)"><i class="fa fa-times"></i></button>
+                    </ng-container>
+                    <button *ngIf="o.state === 'Trimisa' || o.state === 'Confirmata' || o.state === 'Intarziata'" class="btn btn-sm btn-outline-dark" type="button" (click)="delivered(o)"><i class="fa fa-dolly"></i> Recepționat</button>
+                  </ng-container>
+                </td>
+              </tr>
+              <tr *ngIf="expanded.has(o.id)" class="table-light">
+                <td colspan="7">
+                  <div class="text-muted mb-1">{{ o.reason }}</div>
+                  <div class="border rounded bg-white p-2" *ngIf="o.messageBody">
+                    <div class="d-flex justify-content-between"><strong>{{ o.messageSubject }}</strong><button class="btn btn-sm btn-link py-0" type="button" (click)="copy(o.messageBody)">copiază</button></div>
+                    <div style="white-space: pre-line">{{ o.messageBody }}</div>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Jurnalul agentului de aprovizionare -->
+    <div class="card mt-3" *ngIf="status?.trace?.length">
+      <div class="card-header"><i class="fa fa-stream me-2"></i><strong>Ultima rulare a agentului de aprovizionare</strong> <small class="text-muted" *ngIf="status.fallbackReason">· LLM indisponibil: {{ status.fallbackReason }}</small></div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item py-2 small" *ngFor="let t of status.trace; let i = index">
+          <div class="d-flex justify-content-between"><div><span class="badge bg-dark me-2">{{ i + 1 }}</span><strong>{{ t.agent }}</strong> · {{ t.title }}</div><small class="text-muted text-nowrap">{{ t.llmCalls }} LLM · {{ t.durationMs }} ms</small></div>
+          <div class="text-muted ms-4" *ngIf="t.detail">{{ t.detail }}</div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Evenimente externe -->
+  <div class="col-xl-5">
+    <div class="card">
+      <div class="card-header"><i class="fa fa-bolt me-2"></i><strong>Evenimente externe</strong> <small class="text-muted">· vreme, trafic, stații</small></div>
+      <div class="card-body py-2" *abpPermission="'SmartConcrete.Orders.Edit'">
+        <div class="d-flex flex-wrap gap-2">
+          <button *ngFor="let s of scenarios" type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!!busy" (click)="simulateEvent(s.key)" [title]="s.description">
+            <span *ngIf="busy === s.key" class="spinner-border spinner-border-sm me-1"></span>{{ s.title }}
+          </button>
+        </div>
+        <div class="small text-muted mt-2">Sau dintr-o sursă reală (webhook): <code>python send_event.py --kind vreme --title "Ploaie torențială"</code></div>
+      </div>
+      <div class="list-group list-group-flush" style="max-height: 320px; overflow-y: auto">
+        <div *ngIf="eventList.length === 0" class="list-group-item text-center text-muted py-4">Niciun eveniment încă.</div>
+        <a *ngFor="let ev of eventList" href="javascript:void(0)" class="list-group-item list-group-item-action py-2" [class.active]="ev.id === selectedEventId" (click)="selectEvent(ev)">
+          <div class="d-flex justify-content-between align-items-start">
+            <div><i class="fa me-1" [ngClass]="eventKindIcons[ev.kind] || 'fa-exclamation-circle'"></i><strong>{{ ev.title }}</strong><span *ngIf="ev.station"> · stația {{ ev.station }}</span></div>
+            <span class="badge" [ngClass]="eventStateColors[ev.state] || 'bg-light text-dark'">{{ ev.state }}</span>
+          </div>
+          <div class="small" [class.text-muted]="ev.id !== selectedEventId">{{ ev.startsAt | date: 'dd.MM HH:mm' }} – {{ ev.endsAt | date: 'dd.MM HH:mm' }} · {{ ev.affectedCount }} livrări afectate · {{ ev.source }}</div>
+        </a>
+      </div>
+    </div>
+
+    <ng-container *ngIf="selectedEvent as ev">
+      <div class="card mt-3">
+        <div class="card-header d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <h6 class="mb-1"><i class="fa me-1" [ngClass]="eventKindIcons[ev.kind] || 'fa-exclamation-circle'"></i>{{ ev.title }}</h6>
+            <div class="small text-muted">{{ ev.description }}</div>
+            <div class="small text-muted">{{ ev.startsAt | date: 'dd.MM.yyyy HH:mm' }} – {{ ev.endsAt | date: 'HH:mm' }} · severitate {{ ev.severity }} · primit {{ ev.receivedAt | date: 'dd.MM HH:mm' }}<span *ngIf="ev.mode"> · {{ ev.mode }} · {{ ev.llmCalls }} apeluri LLM</span></div>
+          </div>
+          <div class="text-end text-nowrap" *abpPermission="'SmartConcrete.Orders.Edit'">
+            <button *ngIf="ev.state === 'Evaluat' && ev.clientNoticeDraft && ev.affectedCount" class="btn btn-sm btn-primary me-1" type="button" (click)="notify(ev)"><i class="fa fa-paper-plane me-1"></i>Înștiințează clienții</button>
+            <button *ngIf="ev.state !== 'Inchis'" class="btn btn-sm btn-outline-secondary" type="button" (click)="closeEvent(ev)" title="Închide evenimentul și respinge propunerile rămase"><i class="fa fa-check"></i> Închide</button>
+          </div>
+        </div>
+        <div class="card-body py-2" *ngIf="ev.error"><div class="alert alert-danger small mb-0 py-2">{{ ev.error }}</div></div>
+        <div class="card-body py-2" *ngIf="ev.fallbackReason"><div class="alert alert-warning small mb-0 py-2"><i class="fa fa-life-ring me-1"></i>LLM indisponibil, s-au folosit regulile: {{ ev.fallbackReason }}</div></div>
+
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0 small">
+            <thead class="table-light"><tr><th>Livrare</th><th>Risc</th><th>Recomandare</th><th>Motiv</th></tr></thead>
+            <tbody>
+              <tr *ngIf="!ev.impacts?.length"><td colspan="4" class="text-center text-muted py-3">Nicio livrare în intervalul evenimentului.</td></tr>
+              <tr *ngFor="let i of ev.impacts">
+                <td><strong>{{ i.orderCode }}</strong><div class="text-muted">{{ i.client }}<br />{{ i.date | date: 'dd.MM' }} {{ i.time }}</div></td>
+                <td><span class="badge" [ngClass]="riskColors[i.risk] || 'bg-light text-dark'">{{ i.risk }}</span></td>
+                <td>
+                  {{ recommendationLabels[i.recommendation] || i.recommendation }}
+                  <div *ngIf="i.suggestedTime" class="text-nowrap"><i class="fa fa-arrow-right me-1"></i>{{ i.suggestedDate | date: 'dd.MM' }} {{ i.suggestedTime }}<span *ngIf="i.suggestedStation"> · {{ i.suggestedStation }}</span></div>
+                </td>
+                <td class="text-muted">{{ i.reason }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-body border-top" *ngIf="ev.constraints?.length">
+          <div class="small text-muted mb-1"><i class="fa fa-tasks me-1"></i>Propunerile create pentru dispecer ({{ ev.constraints.length }}) se aprobă din „Centru de coordonare” sau „Mesaje clienți”:</div>
+          <div class="d-flex flex-wrap gap-1">
+            <span *ngFor="let c of ev.constraints" class="badge bg-light text-dark border">{{ c.orderCode }} · {{ c.type }} · {{ c.state }}</span>
+          </div>
+        </div>
+
+        <div class="card-body border-top" *ngIf="ev.clientNoticeDraft">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong class="small"><i class="fa fa-envelope me-1"></i>Înștiințare pentru clienți{{ ev.notifiedAt ? ' · trimisă ' + (ev.notifiedAt | date: 'dd.MM HH:mm') + ' către ' + ev.notifiedClients + ' clienți' : ' (redactată de agent, netrimisă)' }}</strong>
+            <button class="btn btn-sm btn-outline-secondary" type="button" (click)="copy(ev.clientNoticeDraft)"><i class="fa fa-copy"></i></button>
+          </div>
+          <p class="small mb-0" style="white-space: pre-line">{{ ev.clientNoticeDraft }}</p>
+        </div>
+
+        <ul class="list-group list-group-flush" *ngIf="ev.trace?.length">
+          <li class="list-group-item py-2 small" *ngFor="let t of ev.trace; let i = index">
+            <div class="d-flex justify-content-between"><div><span class="badge bg-dark me-2">{{ i + 1 }}</span><strong>{{ t.agent }}</strong> · {{ t.title }}</div><small class="text-muted text-nowrap">{{ t.llmCalls }} LLM · {{ t.durationMs }} ms</small></div>
+            <div class="text-muted ms-4" *ngIf="t.detail">{{ t.detail }}</div>
+          </li>
+        </ul>
+      </div>
+    </ng-container>
+  </div>
+</div>

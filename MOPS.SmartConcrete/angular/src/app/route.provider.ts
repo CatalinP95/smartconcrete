@@ -34,6 +34,14 @@ function configureRoutes() {
       requiredPolicy: 'SmartConcrete.Orders',
     },
     {
+      path: '/planning',
+      name: 'Plan și aprovizionare',
+      iconClass: 'fas fa-calendar-check',
+      layout: eLayoutType.application,
+      order: 2,
+      requiredPolicy: 'SmartConcrete.Orders',
+    },
+    {
       path: '/order-constraints',
       name: 'Mesaje clienți',
       iconClass: 'fas fa-envelope-open-text',

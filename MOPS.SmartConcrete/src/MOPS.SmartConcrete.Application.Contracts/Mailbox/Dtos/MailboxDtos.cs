@@ -40,9 +40,12 @@ namespace MOPS.SmartConcrete.Mailbox.Dtos
         public int ProposalsCount { get; set; }
         public int AutoAppliedCount { get; set; }
         public int EscalatedCount { get; set; }
+        public int NegotiatedCount { get; set; }
         public string? Summary { get; set; }
         public Guid? ReplyId { get; set; }
         public DateTime CreationTime { get; set; }
+        // client sau furnizor
+        public string Kind { get; set; } = "client";
     }
 
     public class InboundMessageDetailDto : InboundMessageDto
@@ -72,7 +75,7 @@ namespace MOPS.SmartConcrete.Mailbox.Dtos
         public int MaxResultCount { get; set; } = 100;
     }
 
-    // Trimis de serverul SMTP mock, de un conector real sau de simulator. Cheia protejează endpoint-ul anonim.
+    // endpoint anonim, protejat cu cheie (server SMTP mock / simulator)
     public class ReceiveMessageInput
     {
         public string? ApiKey { get; set; }

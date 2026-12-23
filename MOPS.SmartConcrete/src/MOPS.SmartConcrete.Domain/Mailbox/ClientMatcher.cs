@@ -8,14 +8,13 @@ using MOPS.SmartConcrete.Orders;
 
 namespace MOPS.SmartConcrete.Mailbox;
 
-// Potrivirea expeditorului cu un client: după adresa de email, după numele din antet sau după
-// mențiunea din text. Logică pură, fără bază de date, ca să poată fi testată.
+// potrivirea expeditorului cu un client: email, nume din From, mențiune în text
 public static class ClientMatcher
 {
     private static readonly HashSet<string> LegalSuffixes = new(StringComparer.Ordinal)
         { "srl", "sa", "srld", "pfa" };
 
-    // „S.R.L.” sau „S.A.” -> „srl”, „sa”: literele izolate urmate de punct se lipesc.
+    // „S.R.L.” -> „srl”
     private static readonly Regex DottedAbbreviation = new(@"\b([a-z])\.", RegexOptions.Compiled);
 
     public static string Normalize(string? text)
@@ -40,7 +39,7 @@ public static class ClientMatcher
         !string.IsNullOrWhiteSpace(a) && !string.IsNullOrWhiteSpace(b) &&
         string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
 
-    // Numele din antetul „From” este clientul (egal sau îl conține în întregime).
+    // numele din From
     public static bool NameMatches(string? fromName, string? clientName)
     {
         var client = Normalize(clientName);
@@ -50,7 +49,7 @@ public static class ClientMatcher
         return name == client || ContainsWords(name, client);
     }
 
-    // Clientul este menționat în subiect sau în corpul mesajului (de obicei în semnătură).
+    // clientul e menționat în subiect / corp (semnătură)
     public static bool TextMentions(string? text, string? clientName)
     {
         var client = Normalize(clientName);
@@ -67,7 +66,7 @@ public sealed record SenderResolution(Guid? ClientId, string? ClientName, List<s
 
 public static class SenderResolver
 {
-    // Candidații sunt doar clienții cu comenzi deschise în fereastra trimisă agenților.
+    // doar clienții cu comenzi deschise
     public static SenderResolution Resolve(string? fromAddress, string? fromName, string? subject, string? body,
         IReadOnlyCollection<Order> openOrders)
     {
@@ -97,4 +96,25 @@ public static class SenderResolver
 
     private static SenderResolution Found(Guid? id, string name, List<string> codes, string how) =>
         new(id, name, codes, how);
+}
+
+public sealed record SupplierResolution(Guid MaterialStockId, string SupplierName, string SupplierEmail, string How);
+
+// furnizorii: după adresă sau după numele din stocuri
+public static class SupplierResolver
+{
+    public static SupplierResolution? Resolve(string? fromAddress, string? fromName,
+        IReadOnlyCollection<MOPS.SmartConcrete.Supply.MaterialStock> stocks)
+    {
+        var suppliers = stocks
+            .Where(s => !string.IsNullOrWhiteSpace(s.SupplierEmail) || !string.IsNullOrWhiteSpace(s.SupplierName))
+            .ToList();
+        var byEmail = suppliers.FirstOrDefault(s => ClientMatcher.SameEmail(s.SupplierEmail, fromAddress));
+        if (byEmail != null)
+            return new SupplierResolution(byEmail.Id, byEmail.SupplierName ?? byEmail.SupplierEmail!, byEmail.SupplierEmail ?? "", "adresa de email");
+        var byName = suppliers.FirstOrDefault(s => !string.IsNullOrWhiteSpace(s.SupplierName) && ClientMatcher.NameMatches(fromName, s.SupplierName));
+        if (byName != null)
+            return new SupplierResolution(byName.Id, byName.SupplierName!, byName.SupplierEmail ?? "", "numele expeditorului");
+        return null;
+    }
 }

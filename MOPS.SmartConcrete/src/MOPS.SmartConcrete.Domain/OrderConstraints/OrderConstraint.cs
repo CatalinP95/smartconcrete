@@ -7,8 +7,7 @@ using Volo.Abp.Domain.Entities.Auditing;
 
 namespace MOPS.SmartConcrete.OrderConstraints;
 
-// Constrângere extrasă de agenții LLM dintr-un mesaj al clientului (Zhao et al., 2025).
-// Agenții doar propun; dispecerul aprobă sau respinge.
+// constrângere extrasă de agenți dintr-un mesaj; agenții propun, dispecerul aprobă
 public class OrderConstraint : AuditedAggregateRoot<Guid>
 {
     public virtual Guid? OrderId { get; set; }
@@ -44,21 +43,32 @@ public class OrderConstraint : AuditedAggregateRoot<Guid>
 
     public virtual string? Mode { get; set; }
 
-    // Mesajul sosit automat din care provine (null când dispecerul a lipit mesajul manual).
+    // mesajul din care provine (null la introducere manuală)
     public virtual Guid? InboundMessageId { get; set; }
 
-    // Decizia Agentului 4 (supervizor): auto sau escalate, cu motivele escaladării.
+    // decizia supervizorului: auto / escalate / negotiate + motive
     public virtual string? Decision { get; set; }
 
     public virtual string? DecisionReasons { get; set; }
 
-    // Cine a aplicat modificarea: agent (automat) sau dispecer.
+    // agent sau dispecer
     public virtual string? AppliedBy { get; set; }
 
-    // Aplică propunerea pe comandă. Restricțiile rămân active până la o confirmare.
+    // nota de capacitate și alternativele (JSON)
+    public virtual string? CapacityNote { get; set; }
+
+    public virtual string? Alternatives { get; set; }
+
+    // evenimentul extern sursă
+    public virtual Guid? ExternalEventId { get; set; }
+
+    public bool IsOpen => State == OrderConstraintStates.Proposed || State == OrderConstraintStates.Negotiating;
+
+    // aplică propunerea pe comandă
     public void ApplyTo(Order order, Guid? cancelledStatusId)
     {
-        if (State != OrderConstraintStates.Proposed)
+        // dispecerul poate aplica și una în negociere (forțează)
+        if (!IsOpen)
             throw new BusinessException("SmartConcrete:ConstraintNotProposed")
                 .WithData("state", State);
         if (OrderId == null || order.Id != OrderId)
@@ -91,6 +101,10 @@ public class OrderConstraint : AuditedAggregateRoot<Guid>
                     : $"{order.Restrictions}; {Description}";
                 State = OrderConstraintStates.Active;
                 break;
+            case OrderConstraintTypes.Risk:
+                // riscul nu schimbă comanda, doar îl marcăm
+                State = OrderConstraintStates.Applied;
+                break;
             default:
                 State = OrderConstraintStates.Applied;
                 break;
@@ -99,13 +113,22 @@ public class OrderConstraint : AuditedAggregateRoot<Guid>
 
     public void Reject()
     {
-        if (State != OrderConstraintStates.Proposed)
+        if (!IsOpen)
             throw new BusinessException("SmartConcrete:ConstraintNotProposed")
                 .WithData("state", State);
         State = OrderConstraintStates.Rejected;
     }
 
-    // Închide o restricție activă și o scoate din textul restricțiilor comenzii.
+    // negocierea s-a încheiat (a acceptat sau a renunțat)
+    public void CloseNegotiation(bool accepted)
+    {
+        if (State != OrderConstraintStates.Negotiating)
+            throw new BusinessException("SmartConcrete:ConstraintNotNegotiating")
+                .WithData("state", State);
+        State = accepted ? OrderConstraintStates.Resolved : OrderConstraintStates.Rejected;
+    }
+
+    // închide o restricție activă
     public void Resolve(Order? order)
     {
         if (State != OrderConstraintStates.Active)
@@ -123,7 +146,7 @@ public class OrderConstraint : AuditedAggregateRoot<Guid>
     }
 }
 
-// Aceleași valori ca în serviciul Python (schemas.ConstraintType).
+// aceleași valori ca în schemas.py
 public static class OrderConstraintTypes
 {
     public const string Postpone = "amanare";
@@ -131,12 +154,16 @@ public static class OrderConstraintTypes
     public const string Cancel = "anulare";
     public const string Restriction = "restrictie";
     public const string Confirmation = "confirmare";
+    // risc dintr-un eveniment extern
+    public const string Risk = "risc";
 }
 
 public static class OrderConstraintDecisions
 {
     public const string Auto = "auto";
     public const string Escalate = "escalate";
+    // nu încape în capacitate; s-au propus alternative
+    public const string Negotiate = "negotiate";
 }
 
 public static class OrderConstraintAppliers
@@ -152,4 +179,6 @@ public static class OrderConstraintStates
     public const string Applied = "Aplicata";
     public const string Rejected = "Respinsa";
     public const string Resolved = "Rezolvata";
+    // așteaptă răspunsul clientului
+    public const string Negotiating = "Negociere";
 }

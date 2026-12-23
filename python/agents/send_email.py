@@ -1,4 +1,4 @@
-"""Trimite un email real, prin SMTP, către serverul mock (mailserver.py), ca un client al stației.
+r"""Trimite un email real, prin SMTP, către serverul mock (mailserver.py), ca un client al stației.
 
 Exemple:
   .venv\\Scripts\\python send_email.py --from "Beta Construct <office@beta-construct.ro>" ^
@@ -12,7 +12,7 @@ import smtplib
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 
-# Consola Windows folosește cp1250 și pică la diacritice; scriem UTF-8 și golim buffer-ul la fiecare linie.
+# consola Windows e cp1250; scriem UTF-8
 sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
 
 SCENARIOS = {

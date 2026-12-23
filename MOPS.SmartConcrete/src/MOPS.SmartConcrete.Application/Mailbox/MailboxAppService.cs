@@ -11,6 +11,7 @@ using MOPS.SmartConcrete.Mailbox.Dtos;
 using MOPS.SmartConcrete.OrderConstraints;
 using MOPS.SmartConcrete.Orders;
 using MOPS.SmartConcrete.Permissions;
+using MOPS.SmartConcrete.Supply;
 using Volo.Abp;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Authorization;
@@ -24,6 +25,7 @@ namespace MOPS.SmartConcrete.Mailbox
         private readonly IRepository<InboundMessage, Guid> _inboundRepository;
         private readonly IRepository<OutboundMessage, Guid> _outboundRepository;
         private readonly IRepository<OrderConstraint, Guid> _constraintRepository;
+        private readonly IRepository<SupplyOrder, Guid> _supplyRepository;
         private readonly AgentAnalysisService _analysis;
         private readonly MailboxRuntimeStatus _status;
         private readonly IConfiguration _configuration;
@@ -33,6 +35,7 @@ namespace MOPS.SmartConcrete.Mailbox
             IRepository<InboundMessage, Guid> inboundRepository,
             IRepository<OutboundMessage, Guid> outboundRepository,
             IRepository<OrderConstraint, Guid> constraintRepository,
+            IRepository<SupplyOrder, Guid> supplyRepository,
             AgentAnalysisService analysis,
             MailboxRuntimeStatus status,
             IConfiguration configuration,
@@ -41,6 +44,7 @@ namespace MOPS.SmartConcrete.Mailbox
             _inboundRepository = inboundRepository;
             _outboundRepository = outboundRepository;
             _constraintRepository = constraintRepository;
+            _supplyRepository = supplyRepository;
             _analysis = analysis;
             _status = status;
             _configuration = configuration;
@@ -87,7 +91,7 @@ namespace MOPS.SmartConcrete.Mailbox
             return list.Select(ToDto).ToList();
         }
 
-        // Serverul SMTP mock (python/agents/mailserver.py) sau un conector real livrează mesajele aici.
+        // aici livrează serverul SMTP mock (mailserver.py)
         [AllowAnonymous]
         public async Task<InboundMessageDto> Receive(ReceiveMessageInput input)
         {
@@ -115,7 +119,8 @@ namespace MOPS.SmartConcrete.Mailbox
             var now = Clock.Now;
             var orders = await _analysis.GetOpenOrdersAsync(now);
             var active = await _analysis.GetActiveConstraintsAsync(orders);
-            var draft = ScenarioCatalog.Build(input.Scenario, orders, active);
+            var sent = await _supplyRepository.GetListAsync(s => s.State == SupplyOrderStates.Sent || s.State == SupplyOrderStates.Confirmed || s.State == SupplyOrderStates.Delayed);
+            var draft = ScenarioCatalog.Build(input.Scenario, orders, active, sent);
             var message = await InsertAsync(InboundChannels.Simulator, draft.FromName, draft.FromAddress,
                 _configuration["Mailbox:PlantAddress"], draft.Subject, draft.Body, now, null);
             return ToDto(message);
@@ -158,7 +163,7 @@ namespace MOPS.SmartConcrete.Mailbox
                 Scenarios = ScenarioCatalog.All,
             };
             foreach (var state in new[] { InboundMessageStates.New, InboundMessageStates.Processing, InboundMessageStates.Processed,
-                         InboundMessageStates.Escalated, InboundMessageStates.Irrelevant, InboundMessageStates.Failed })
+                         InboundMessageStates.Escalated, InboundMessageStates.Negotiating, InboundMessageStates.Irrelevant, InboundMessageStates.Failed })
             {
                 dto.Counts[state] = (int)await _inboundRepository.CountAsync(m => m.State == state);
             }
@@ -218,6 +223,8 @@ namespace MOPS.SmartConcrete.Mailbox
             dto.ProposalsCount = m.ProposalsCount;
             dto.AutoAppliedCount = m.AutoAppliedCount;
             dto.EscalatedCount = m.EscalatedCount;
+            dto.NegotiatedCount = m.NegotiatedCount;
+            dto.Kind = m.Kind;
             dto.Summary = m.Summary;
             dto.ReplyId = m.ReplyId;
             dto.CreationTime = m.CreationTime;

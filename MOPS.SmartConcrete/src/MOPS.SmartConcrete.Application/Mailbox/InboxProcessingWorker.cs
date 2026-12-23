@@ -7,8 +7,7 @@ using Volo.Abp.Threading;
 
 namespace MOPS.SmartConcrete.Mailbox
 {
-    // Bucla agentică: la fiecare câteva secunde ia mesajele sosite (email, simulator) și le dă agenților.
-    // Nimeni nu mai lipește mesaje în aplicație; dispecerul vede doar ce a fost escaladat.
+    // worker: ia mesajele noi și le dă agenților
     public class InboxProcessingWorker : AsyncPeriodicBackgroundWorkerBase
     {
         public InboxProcessingWorker(AbpAsyncTimer timer, IServiceScopeFactory serviceScopeFactory, IConfiguration configuration)

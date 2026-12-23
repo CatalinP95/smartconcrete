@@ -1,13 +1,9 @@
-"""Baseline fără LLM: cuvinte-cheie și expresii regulate.
-
-Servește drept referință în evaluare și drept fallback când serverul LLM nu răspunde.
-Limitare voită: o singură constrângere pe mesaj. Nu aplică niciodată nimic automat.
-"""
+"""Baseline fără LLM (cuvinte-cheie + regex); e și fallback-ul. O constrângere pe mesaj, nimic automat."""
 import re
 import time
 from datetime import datetime, timedelta
 
-from agents import _norm, _received, decide, plan
+from agents import _accept_negotiations, _detect_acceptance, _norm, _received, decide, plan
 from schemas import DECISION_ESCALATE, AnalyzeRequest, AnalyzeResponse, Proposal, TraceStep, Usage
 
 KEYWORDS = [
@@ -28,7 +24,7 @@ def _find_order(request: AnalyzeRequest, text: str):
     for o in request.orders:
         if _norm(o.order_code) in text:
             return o
-    # Expeditorul identificat cu o singură comandă deschisă: aceea e comanda.
+    # expeditor cu o singură comandă deschisă: aceea e
     if request.sender and len(request.sender.client_order_codes) == 1:
         for o in request.orders:
             if o.order_code == request.sender.client_order_codes[0]:
@@ -73,7 +69,7 @@ def analyze_regex(request: AnalyzeRequest) -> AnalyzeResponse:
     kind = _find_kind(text)
     order = _find_order(request, text)
     if kind == "irelevant" and order and _norm(order.order_code) in text:
-        # Codul comenzii + o oră sau un volum, fără alt cuvânt-cheie („DEMO-B la ora 9, si 45 mc”): tot o modificare.
+        # cod + oră/volum fără alt cuvânt-cheie: tot modificare
         if TIME.search(text):
             kind = "amanare"
         elif VOLUME.search(text):
@@ -82,7 +78,7 @@ def analyze_regex(request: AnalyzeRequest) -> AnalyzeResponse:
     if kind != "irelevant":
         p = Proposal(type=kind, order_code=order.order_code if order else None, order_found=order is not None)
         if kind == "restrictie":
-            # Regulile nu pot rezuma; textul mesajului ajunge ca atare în câmpul Restricții al comenzii.
+            # regulile nu rezumă; textul ajunge ca atare în Restricții
             p.description = p.evidence = request.message.strip()
         if kind == "amanare":
             found_date = _find_date(text, received)
@@ -107,16 +103,22 @@ def analyze_regex(request: AnalyzeRequest) -> AnalyzeResponse:
         proposals.append(p)
         v = VOLUME.search(text)
         if kind == "amanare" and v and order and not any(w in text for w in ("inca ", "in plus", "suplimentar", "mai putin")):
-            # Amânare + volum nou în același mesaj: a doua propunere, pe aceeași comandă.
+            # amânare + volum nou: a doua propunere
             proposals.append(Proposal(type="modificare_volum", order_code=order.order_code, order_found=True,
                                       new_volume=float(v.group(1).replace(",", "."))))
+    # „ok, rămâne 11” pe o negociere alege alternativa (rămâne escaladat)
+    accepted = _detect_acceptance(request, text, proposals)
+    if accepted:
+        proposals.extend(accepted)
+        kind = kind if kind != "irelevant" else "confirmare"
+    _accept_negotiations(request, proposals, text)
     proposals = decide(request, plan(request, proposals))
     for p in proposals:
-        # Regulile greșesc 61% din mesaje în evaluare: niciodată aplicare automată.
+        # regulile greșesc des: niciodată auto
         p.decision = DECISION_ESCALATE
         p.decision_reasons.insert(0, "Varianta cu reguli (fără LLM) nu aplică nimic automat.")
     latency = int((time.perf_counter() - start) * 1000)
-    # Fără LLM nu se generează text; clientul primește totuși o confirmare de primire (nu și pe canalul manual).
+    # fără LLM nu generăm text; clientul primește confirmare de primire
     reply = None
     if request.channel != "manual" and (proposals or kind != "irelevant"):
         reply = ("Bună ziua, am primit mesajul dumneavoastră. Un dispecer îl verifică și revine cu confirmarea "

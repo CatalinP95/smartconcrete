@@ -1,8 +1,4 @@
-"""Apelurile către LLM, cu ieșire structurată (JSON pe schemă) și contorizarea tokenilor.
-
-Folosește endpoint-ul compatibil OpenAI al facultății (vLLM, modelul Qwen3.8-27B).
-Cheia se citește din variabila de mediu LLM_API_KEY; nu se scrie niciodată în cod.
-"""
+"""Apelurile LLM (endpoint compatibil OpenAI al facultății): JSON pe schemă, contor de tokeni. Cheia din LLM_API_KEY."""
 import json
 import os
 
@@ -29,8 +25,7 @@ def client() -> openai.OpenAI:
         key = os.environ.get("LLM_API_KEY")
         if not key:
             raise MissingApiKey("Setați LLM_API_KEY cu cheia primită de la facultate.")
-        # Un apel durează de obicei 5-20 s. Fără reîncercări: dacă serverul e blocat,
-        # eșuăm repede și dispecerul poate trece pe varianta cu reguli.
+        # fără reîncercări: dacă serverul e blocat eșuăm repede și se trece pe reguli
         _client = openai.OpenAI(base_url=BASE_URL, api_key=key, timeout=60, max_retries=0)
     return _client
 

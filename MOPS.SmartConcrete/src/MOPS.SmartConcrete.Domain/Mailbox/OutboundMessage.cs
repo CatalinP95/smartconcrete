@@ -3,8 +3,7 @@ using Volo.Abp.Domain.Entities.Auditing;
 
 namespace MOPS.SmartConcrete.Mailbox;
 
-// Comunicarea sintetizată de agenți (ieșirea din arhitectura articolului): răspunsul către client
-// sau o notificare către dispecer. Se păstrează în aplicație și, dacă SMTP e configurat, se trimite.
+// mesaj trimis de sistem: răspuns către client, alertă pentru dispecer, comandă către furnizor
 public class OutboundMessage : AuditedAggregateRoot<Guid>
 {
     public virtual Guid? InReplyToId { get; set; }

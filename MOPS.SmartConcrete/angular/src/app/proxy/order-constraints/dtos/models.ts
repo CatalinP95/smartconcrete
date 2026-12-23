@@ -1,5 +1,13 @@
 import type { TraceStepDto } from '../../mailbox/models';
 
+// interval alternativ (data yyyy-MM-dd, ora HH:mm, stația)
+export interface AlternativeSlotDto {
+  date: string;
+  time: string;
+  station?: string;
+  note?: string;
+}
+
 export interface OrderConstraintDto {
   id?: string;
   orderId?: string;
@@ -26,6 +34,9 @@ export interface OrderConstraintDto {
   decisionReasons: string[];
   appliedBy?: string;
   inboundMessageId?: string;
+  capacityNote?: string;
+  alternatives: AlternativeSlotDto[];
+  externalEventId?: string;
 }
 
 export interface GetAllOrderConstraintsInput {

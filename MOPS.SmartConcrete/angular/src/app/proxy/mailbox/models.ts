@@ -33,9 +33,12 @@ export interface InboundMessageDto {
   proposalsCount: number;
   autoAppliedCount: number;
   escalatedCount: number;
+  negotiatedCount: number;
   summary?: string;
   replyId?: string;
   creationTime: string;
+  // client | furnizor
+  kind: string;
 }
 
 export interface OutboundMessageDto {

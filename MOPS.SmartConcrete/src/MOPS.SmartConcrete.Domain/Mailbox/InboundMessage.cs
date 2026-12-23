@@ -3,8 +3,7 @@ using Volo.Abp.Domain.Entities.Auditing;
 
 namespace MOPS.SmartConcrete.Mailbox;
 
-// Un mesaj sosit singur în sistem (email, SMS, simulator): intrarea buclei agentice.
-// Workerul de fundal îl ia din starea Nou, îl dă agenților, aplică ce e sigur și escaladează restul.
+// mesaj sosit (email, simulator); workerul îl ia din starea Nou
 public class InboundMessage : AuditedAggregateRoot<Guid>
 {
     public virtual string Channel { get; set; } = InboundChannels.Email;
@@ -15,18 +14,20 @@ public class InboundMessage : AuditedAggregateRoot<Guid>
     public virtual string Body { get; set; } = string.Empty;
     public virtual DateTime ReceivedAt { get; set; }
     public virtual string? ExternalId { get; set; }
+    // client sau furnizor
+    public virtual string Kind { get; set; } = InboundKinds.Client;
 
     public virtual string State { get; set; } = InboundMessageStates.New;
     public virtual int Attempts { get; set; }
     public virtual DateTime? ProcessedAt { get; set; }
     public virtual string? Error { get; set; }
 
-    // Expeditorul, așa cum l-a identificat sistemul (după adresă sau nume).
+    // expeditorul identificat
     public virtual Guid? ClientId { get; set; }
     public virtual string? ClientName { get; set; }
     public virtual string? SenderResolution { get; set; }
 
-    // Ce au făcut agenții: varianta, jurnalul pașilor, consumul.
+    // ce au făcut agenții
     public virtual string? Mode { get; set; }
     public virtual string? FallbackReason { get; set; }
     public virtual int LlmCalls { get; set; }
@@ -38,6 +39,7 @@ public class InboundMessage : AuditedAggregateRoot<Guid>
     public virtual int ProposalsCount { get; set; }
     public virtual int AutoAppliedCount { get; set; }
     public virtual int EscalatedCount { get; set; }
+    public virtual int NegotiatedCount { get; set; }
     public virtual string? Summary { get; set; }
 
     public virtual Guid? ReplyId { get; set; }
@@ -54,19 +56,21 @@ public class InboundMessage : AuditedAggregateRoot<Guid>
     public void MarkFailed(string error, int maxAttempts)
     {
         Error = error.Length > 2000 ? error[..2000] : error;
-        // Reîncercăm automat de câteva ori (serviciul de agenți poate fi pornit mai târziu), apoi rămâne în Eroare.
+        // reîncercăm de câteva ori, apoi Eroare
         State = Attempts >= maxAttempts ? InboundMessageStates.Failed : InboundMessageStates.New;
     }
 
-    public void MarkDone(int proposals, int autoApplied, int escalated, DateTime now)
+    public void MarkDone(int proposals, int autoApplied, int escalated, DateTime now, int negotiated = 0)
     {
         ProposalsCount = proposals;
         AutoAppliedCount = autoApplied;
         EscalatedCount = escalated;
+        NegotiatedCount = negotiated;
         ProcessedAt = now;
         Error = null;
         State = proposals == 0 ? InboundMessageStates.Irrelevant
             : escalated > 0 ? InboundMessageStates.Escalated
+            : negotiated > 0 ? InboundMessageStates.Negotiating
             : InboundMessageStates.Processed;
     }
 }

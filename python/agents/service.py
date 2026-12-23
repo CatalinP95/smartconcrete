@@ -1,6 +1,11 @@
 """Serviciul HTTP apelat de backend-ul SmartConcrete.
 
-Pornire:  .venv\\Scripts\\python -m uvicorn service:app --port 8000
+POST /analyze?mode&fallback   mesaj client -> constrângeri, decizii, răspuns (agenții 1-5)
+POST /plan/lookahead          planul pe zile și stații
+POST /supply/plan             proiecția stocurilor și comenzile către furnizori (agentul 6)
+POST /supply/reply            răspunsul unui furnizor (agentul 6)
+POST /events/assess           impactul unui eveniment extern (agentul 7)
+GET  /health
 """
 from typing import Literal
 
@@ -8,12 +13,27 @@ import openai
 from fastapi import FastAPI, HTTPException
 
 import agents
+import events
 import llm
+import planning
+import supply
 from agents import analyze_multi_agent, analyze_single_agent
 from baselines import analyze_regex
-from schemas import AnalyzeRequest, AnalyzeResponse, TraceStep
+from schemas import (
+    AnalyzeRequest,
+    AnalyzeResponse,
+    EventAssessRequest,
+    EventAssessResponse,
+    LookaheadRequest,
+    LookaheadResponse,
+    SupplierReplyRequest,
+    SupplierReplyResponse,
+    SupplyPlanRequest,
+    SupplyPlanResponse,
+    TraceStep,
+)
 
-app = FastAPI(title="SmartConcrete – agenți pentru constrângeri")
+app = FastAPI(title="SmartConcrete – agenți pentru coordonarea livrărilor")
 
 MODES = {
     "multi_agent": analyze_multi_agent,
@@ -40,11 +60,7 @@ def _describe(error: Exception) -> tuple[int, str]:
 
 
 def run(request: AnalyzeRequest, mode: str, fallback: bool) -> AnalyzeResponse:
-    """Rulează varianta cerută; cu fallback=True, trece pe reguli dacă LLM-ul nu răspunde.
-
-    Future work din prezentare: sistemul nu se oprește când serverul facultății cade,
-    dar varianta cu reguli nu aplică nimic automat, totul ajunge la dispecer.
-    """
+    """Rulează varianta cerută; cu fallback=True trece pe reguli dacă LLM-ul nu răspunde."""
     try:
         return MODES[mode](request)
     except (llm.MissingApiKey, openai.OpenAIError, RuntimeError) as error:
@@ -58,6 +74,21 @@ def run(request: AnalyzeRequest, mode: str, fallback: bool) -> AnalyzeResponse:
         return response
 
 
+def _explain_fallback(response, fallback: bool):
+    """Agenții 6 și 7 au fallback propriu pe șabloane; aici doar traducem motivul."""
+    if response.fallback_reason is None:
+        return response
+    error = response.fallback_reason
+    reason = error
+    for cls, text in ((llm.MissingApiKey, error), (openai.APIConnectionError, "Nu se poate contacta endpoint-ul LLM al facultății.")):
+        if cls.__name__ in error:
+            reason = text
+    if not fallback:
+        raise HTTPException(status_code=503, detail=reason)
+    response.fallback_reason = reason
+    return response
+
+
 @app.get("/health")
 def health() -> dict:
     return {
@@ -67,9 +98,31 @@ def health() -> dict:
         "effort": llm.EFFORT,
         "api_key_set": llm.has_api_key(),
         "autonomy": {"plan_lead_hours": agents.PLAN_LEAD_HOURS, "max_volume_change_pct": agents.AUTO_MAX_VOLUME_CHANGE_PCT},
+        "agents": ["extract", "review", "plan", "decide", "reply", "supply", "events"],
     }
 
 
 @app.post("/analyze", response_model=AnalyzeResponse)
 def analyze(request: AnalyzeRequest, mode: Mode = "multi_agent", fallback: bool = False) -> AnalyzeResponse:
     return run(request, mode, fallback)
+
+
+@app.post("/plan/lookahead", response_model=LookaheadResponse)
+def plan_lookahead(request: LookaheadRequest) -> LookaheadResponse:
+    """Determinist, fără LLM: planul cu capacitate pe zilele următoare."""
+    return planning.lookahead(request)
+
+
+@app.post("/supply/plan", response_model=SupplyPlanResponse)
+def supply_plan(request: SupplyPlanRequest, fallback: bool = True) -> SupplyPlanResponse:
+    return _explain_fallback(supply.plan_supply(request), fallback)
+
+
+@app.post("/supply/reply", response_model=SupplierReplyResponse)
+def supply_reply(request: SupplierReplyRequest, fallback: bool = True) -> SupplierReplyResponse:
+    return _explain_fallback(supply.parse_supplier_reply(request), fallback)
+
+
+@app.post("/events/assess", response_model=EventAssessResponse)
+def events_assess(request: EventAssessRequest, fallback: bool = True) -> EventAssessResponse:
+    return _explain_fallback(events.assess_event(request), fallback)

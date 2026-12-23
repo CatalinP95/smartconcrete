@@ -14,8 +14,7 @@ import {
 } from '../proxy/mailbox';
 import { MailboxSignalrService } from './mailbox-signalr.service';
 
-// Centrul de coordonare: mesajele sosesc singure (email, simulator), agenții decid, dispecerul vede
-// ce s-a aplicat automat și intervine doar pe ce a fost escaladat.
+// Centru de coordonare: inbox procesat de agenți
 @Component({
   selector: 'app-mailbox',
   templateUrl: './mailbox.component.html',
@@ -32,6 +31,7 @@ export class MailboxComponent implements OnInit, OnDestroy {
     { value: '', label: 'Toate' },
     { value: 'Nou', label: 'Noi' },
     { value: 'Escaladat', label: 'Escaladate' },
+    { value: 'Negociere', label: 'În negociere' },
     { value: 'Procesat', label: 'Procesate' },
     { value: 'Irelevant', label: 'Irelevante' },
     { value: 'Eroare', label: 'Erori' },
@@ -41,6 +41,7 @@ export class MailboxComponent implements OnInit, OnDestroy {
     InLucru: 'bg-info text-dark',
     Procesat: 'bg-success',
     Escaladat: 'bg-warning text-dark',
+    Negociere: 'bg-secondary',
     Irelevant: 'bg-light text-dark border',
     Eroare: 'bg-danger',
   };
@@ -49,6 +50,7 @@ export class MailboxComponent implements OnInit, OnDestroy {
     InLucru: 'În lucru',
     Procesat: 'Aplicat automat',
     Escaladat: 'Așteaptă dispecerul',
+    Negociere: 'În negociere cu clientul',
     Irelevant: 'Irelevant',
     Eroare: 'Eroare',
   };
@@ -58,6 +60,7 @@ export class MailboxComponent implements OnInit, OnDestroy {
     anulare: 'Anulare',
     restrictie: 'Restricție',
     confirmare: 'Confirmare',
+    risc: 'Risc',
   };
   readonly typeColors: Record<string, string> = {
     amanare: 'bg-warning text-dark',
@@ -65,6 +68,23 @@ export class MailboxComponent implements OnInit, OnDestroy {
     anulare: 'bg-danger',
     restrictie: 'bg-secondary',
     confirmare: 'bg-success',
+    risc: 'bg-danger',
+  };
+  // auto / negotiate / escalate
+  readonly decisionColors: Record<string, string> = {
+    auto: 'bg-success',
+    negotiate: 'bg-secondary',
+    escalate: 'bg-warning text-dark',
+  };
+  readonly decisionIcons: Record<string, string> = {
+    auto: 'fa-bolt',
+    negotiate: 'fa-comments',
+    escalate: 'fa-user-clock',
+  };
+  readonly decisionLabels: Record<string, string> = {
+    auto: 'aplicare automată',
+    negotiate: 'negociere cu clientul',
+    escalate: 'escaladată',
   };
   readonly channelIcons: Record<string, string> = {
     email: 'fa-envelope',
@@ -172,13 +192,13 @@ export class MailboxComponent implements OnInit, OnDestroy {
     });
   }
 
-  // Rulează scenariile în ordine, așteptând ca fiecare mesaj să fie procesat, ca în demo-ul live.
+  // rulează scenariile pe rând
   async runAll() {
     if (this.autoplay || !this.status) {
       return;
     }
     this.autoplay = true;
-    const order = ['amanare', 'doua_schimbari', 'restrictie', 'confirmare', 'expeditor_necunoscut', 'anulare', 'irelevant'];
+    const order = ['amanare', 'doua_schimbari', 'negociere', 'acceptare', 'restrictie', 'confirmare', 'expeditor_necunoscut', 'anulare', 'irelevant'];
     for (const key of order) {
       if (!this.autoplay) {
         break;

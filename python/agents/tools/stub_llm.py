@@ -1,11 +1,7 @@
-"""STUB de LLM pentru teste cap-la-cap FĂRĂ serverul facultății. NU se folosește la demo sau în evaluare.
+"""LLM fals pentru teste fără cheie: endpoint compatibil OpenAI care răspunde pe reguli (baselines.py).
+Nu se folosește la demo sau evaluare.
 
-Expune un endpoint compatibil OpenAI (/v1/chat/completions) care răspunde pe schemele cerute de agenți
-folosind regulile din baselines.py. Scop: să putem porni tot lanțul (SMTP -> .NET -> worker -> agenți ->
-aplicare automată -> răspuns) pe o mașină fără cheie API, ca să testăm integrarea, nu calitatea LLM-ului.
-
-Pornire:  .venv\\Scripts\\python tools\\stub_llm.py           (port 8010)
-Folosire: setați LLM_BASE_URL=http://localhost:8010/v1 și LLM_API_KEY=stub înainte de a porni service.py.
+Pornire: python tools/stub_llm.py (port 8010), apoi LLM_BASE_URL=http://localhost:8010/v1 și LLM_API_KEY=stub.
 """
 import json
 import re
@@ -84,6 +80,18 @@ def _review(prompt: str) -> dict:
     return {"decisions": decisions}
 
 
+def _supplier_reply(prompt: str) -> dict:
+    """Răspunsul furnizorului, citit cu regulile din supply.py (același comportament ca fallback-ul)."""
+    from supply import _rules_reply  # noqa: E402
+    from schemas import SupplierReplyRequest, SupplyOrderRef  # noqa: E402
+    received = re.search(r"Momentul primirii: (\S+)", prompt)
+    orders = json.loads(_block(prompt, "Comenzi de aprovizionare deschise către acest furnizor:") or "[]")
+    message = prompt.split("Mesajul furnizorului:\n", 1)[-1]
+    request = SupplierReplyRequest(message=message, received_at=received.group(1) if received else "2026-01-01T08:00",
+                                   supply_orders=[SupplyOrderRef(**o) for o in orders])
+    return {"items": [i.model_dump() for i in _rules_reply(request)]}
+
+
 @app.post("/v1/chat/completions")
 async def completions(request: Request) -> dict:
     body = await request.json()
@@ -95,6 +103,8 @@ async def completions(request: Request) -> dict:
         content = json.dumps(_extraction(user, with_resolution=True), ensure_ascii=False)
     elif schema_name == "Review":
         content = json.dumps(_review(user), ensure_ascii=False)
+    elif schema_name == "SupplierReplyExtraction":
+        content = json.dumps(_supplier_reply(user), ensure_ascii=False)
     else:
         content = ("Bună ziua, am notat modificările cerute. Cele marcate ca aplicate sunt deja în programare; "
                    "pentru restul dispecerul revine cu o confirmare. [răspuns generat de stub, nu de LLM]")

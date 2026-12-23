@@ -6,7 +6,7 @@ using Volo.Abp.Application.Services;
 
 namespace MOPS.SmartConcrete.Mailbox
 {
-    // Centrul de coordonare: mesajele care sosesc singure, ce au decis agenții, ce s-a trimis înapoi.
+    // Centrul de coordonare
     public interface IMailboxAppService : IApplicationService
     {
         Task<List<InboundMessageDto>> GetInbound(GetInboundInput input);
@@ -15,10 +15,10 @@ namespace MOPS.SmartConcrete.Mailbox
 
         Task<List<OutboundMessageDto>> GetOutbound();
 
-        // Punctul de intrare al mesajelor din exterior (server SMTP mock, conector real). Anonim, cu cheie.
+        // intrarea mesajelor din exterior (server SMTP mock); anonim, cu cheie
         Task<InboundMessageDto> Receive(ReceiveMessageInput input);
 
-        // Simulatorul demo: creează un mesaj realist din comenzile deschise reale.
+        // simulator demo
         Task<InboundMessageDto> Simulate(SimulateScenarioInput input);
 
         Task<InboundMessageDto> Reprocess(Guid id);

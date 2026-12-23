@@ -14,8 +14,7 @@ using Volo.Abp.Domain.Repositories;
 
 namespace MOPS.SmartConcrete.OrderConstraints
 {
-    // Ecranul manual „Mesaje clienți”: dispecerul lipește un mesaj, agenții propun, el aprobă.
-    // Mesajele care sosesc singure (email, simulator) trec prin Mailbox.InboxProcessor, cu aceeași analiză.
+    // ecranul manual „Mesaje clienți”; mesajele automate trec prin InboxProcessor
     [Authorize(SmartConcretePermissions.Orders.Default)]
     public class OrderConstraintsAppService : ApplicationService, IOrderConstraintsAppService
     {
@@ -97,14 +96,29 @@ namespace MOPS.SmartConcrete.OrderConstraints
             constraint.ApplyTo(order, cancelledStatusId);
             constraint.AppliedBy = OrderConstraintAppliers.Dispatcher;
 
-            // O confirmare închide constrângerea activă pe care o rezolvă.
-            if (constraint.Type == OrderConstraintTypes.Confirmation && constraint.ResolvesConstraintId != null)
+            // confirmarea închide restricția; amânarea acceptată închide negocierea
+            if (constraint.ResolvesConstraintId != null)
             {
                 var resolved = await _constraintRepository.FindAsync(constraint.ResolvesConstraintId.Value);
                 if (resolved?.State == OrderConstraintStates.Active)
                 {
                     resolved.Resolve(order);
                     await _constraintRepository.UpdateAsync(resolved);
+                }
+                else if (resolved?.State == OrderConstraintStates.Negotiating)
+                {
+                    resolved.CloseNegotiation(true);
+                    await _constraintRepository.UpdateAsync(resolved);
+                }
+            }
+            if (constraint.Type == OrderConstraintTypes.Postpone)
+            {
+                var others = await _constraintRepository.GetListAsync(c =>
+                    c.OrderId == order.Id && c.State == OrderConstraintStates.Negotiating && c.Id != constraint.Id);
+                foreach (var neg in others.Where(n => n.State == OrderConstraintStates.Negotiating))
+                {
+                    neg.CloseNegotiation(true);
+                    await _constraintRepository.UpdateAsync(neg);
                 }
             }
 

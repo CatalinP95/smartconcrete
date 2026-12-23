@@ -1,5 +1,4 @@
-"""Teste fără API: LLM-ul e înlocuit cu răspunsuri fixe, ca să verificăm graful, verificările deterministe,
-politica de autonomie și fallback-ul pe reguli."""
+"""Teste fără API: LLM-ul e înlocuit cu răspunsuri fixe."""
 import sys
 from pathlib import Path
 
@@ -59,7 +58,7 @@ def fake_llm(monkeypatch, extracted, review=None, reply="Am notat."):
     return calls
 
 
-# ---------- graful și verificările (ca înainte) ----------
+# ---------- graful și verificările ----------
 
 def test_postpone_gets_lrm_and_no_warnings(monkeypatch):
     fake_llm(monkeypatch, [constraint(new_date="2026-11-30", new_time="09:00", evidence="mutam pe luni")])

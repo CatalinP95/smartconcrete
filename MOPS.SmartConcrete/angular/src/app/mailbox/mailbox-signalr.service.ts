@@ -3,8 +3,7 @@ import { HubConnection } from '@microsoft/signalr';
 
 declare const abp: any;
 
-// Conexiune la ordersHub cu abonare pe nume de eveniment (InboxUpdated, DatabaseUpdated).
-// Spre deosebire de OrderSignalrService, init() se poate apela de mai multe ori fără să deschidă conexiuni noi.
+// conexiune la ordersHub cu abonare pe eveniment; init() se poate apela de mai multe ori
 @Injectable({ providedIn: 'root' })
 export class MailboxSignalrService {
   private connection?: HubConnection;
